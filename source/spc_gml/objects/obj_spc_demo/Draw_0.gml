@@ -64,6 +64,7 @@ if (ui_button(_x + 90, _y, 110, 20, link_volume ? "L/R linked" : "L/R separate",
 if (ui_button(_x + 206, _y, 144, 20, "Try an echo", _off)) echo_preset();
 if (ui_button(_x + 400, _y, 230, 20, "Use the song's own echo", _off)) { spc_reset_echo(); message = ""; }
 if (ui_button(_x + 640, _y, 110, 20, "Unmute all", _off)) for (var _i = 0; _i < SPC_CHANNELS; _i++) spc_set_channel_mute(_i, false);
+if (ui_button(_x + 760, _y, 155, 20, "Restore song (R)", _off)) { spc_restore_song(); message = ""; }
 
 echo_row("Volume L", _x, 454, _echo.volume_left, -128, 127, set_volume_left);
 echo_row("Volume R", _x, 480, _echo.volume_right, -128, 127, set_volume_right);
@@ -88,4 +89,4 @@ ui_meter("echo L", _x + 90, 598, 260, 16, _heard.left, #C08030);
 ui_meter("echo R", _x + 90, 622, 260, 16, _heard.right, #C08030);
 ui_scope(_x + 400, 602, 516, 48, spc_get_echo_scope(), #C08030);
 
-ui_text(_x, 664, hint != "" ? hint : "Click a song to play it, or Up/Down and Enter.  Space: pause  S: stop  1-8: mute channel", c_ltgray);
+ui_text(_x, 664, hint != "" ? hint : "Click a song to play it, or Up/Down and Enter.  Space: pause  S: stop  R: restore  1-8: mute", c_ltgray);

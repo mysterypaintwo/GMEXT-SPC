@@ -123,6 +123,16 @@ function spc_is_paused()
     return global.__spc.paused;
 }
 
+/// @desc Undoes everything you changed about how the song sounds: echo settings, channel echo, muted channels, spc_set_echo() and spc_set_gain(). Volume, normalizing and the position in the song stay as they are.
+/// The song continues exactly as if it had never been changed, including anything it changed itself in the meantime. This is instant no matter how long it has been playing.
+function spc_restore_song()
+{
+    spc_reset_echo();
+    for (var _i = 0; _i < SPC_CHANNELS; _i++) spc_set_channel_mute(_i, false);
+    spc_set_echo(100);
+    spc_set_gain(0);
+}
+
 /// @desc Sets the player's volume. Kept for later songs.
 /// @param {Real} percent  0 (silent) to 100 (full)
 /// @param {Real} [fade_ms]  Time to glide to the new volume

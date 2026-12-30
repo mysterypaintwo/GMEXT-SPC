@@ -24,8 +24,10 @@ public:
     // turning echo down and up again is seamless and never disturbs the song.
     void set_echo_level(double level, bool immediate);
 
-    // Echo settings that can be taken over from the song. The song still sees
-    // its own values if it reads the registers back.
+    // Echo settings that can be taken over from the song. Underneath, the song's
+    // own echo carries on unheard, exactly as if nothing had been changed. So
+    // giving everything back restores the song as it should be at that moment,
+    // at no cost, however long it has been playing.
     enum EchoSetting {
         EchoVolumeLeft, EchoVolumeRight, EchoFeedback, EchoDelay,
         EchoFir0,                       // to EchoFir0 + 7
@@ -37,7 +39,7 @@ public:
     uint8_t echo_setting(int setting) const { return echo[setting]; } // in effect now
 
     // Silences a voice, including what it sends to the echo.
-    void set_mute(int voice, bool muted) { user.muted[voice] = muted; }
+    void set_mute(int voice, bool muted) { user.muted[voice] = muted; refresh_echo(); }
 
     // What has been heard since the last call to clear_monitor().
     static constexpr int kScopePoints = 64;
@@ -74,6 +76,7 @@ private:
 
     static constexpr int kEchoUnity = 1 << 15;
     static constexpr int kMuteSteps = 64;       // samples taken to mute, to avoid a click
+    static constexpr int kUserMix = 256;        // samples taken to crossfade the echoes
     static constexpr int kMaxEchoBytes = 15 * 0x800;
 
     // Survives loading another song.
@@ -85,6 +88,13 @@ private:
 
     int s8(uint8_t reg) const { return int8_t(regs[reg]); }
     uint16_t ram16(uint16_t a) const { return uint16_t(ram[a] | ram[uint16_t(a + 1)] << 8); }
+    // The state of an echo unit. Its memory and settings are passed in.
+    struct EchoUnit {
+        int fir_history[8][2] = {};
+        int fir_pos = 0;
+        int offset = 0, length = 0;
+    };
+
     bool rate_fires(int rate) const;
     int run_voice(int index, int previous_output);
     void run_envelope(Voice& v, const uint8_t* r);
@@ -92,10 +102,13 @@ private:
     int interpolate(const Voice& v) const;
     uint8_t song_echo_setting(int setting) const;
     void refresh_echo();
-    void move_echo_buffer(bool to_private);
-    void set_echo_length(int length);
+    void start_user_echo();
+    static void filter_echo(EchoUnit& unit, const uint8_t* settings, const int16_t stored[2],
+                            const int send[2], int wet[2], int16_t back[2]);
+    void run_song_echo(const int send[2], int part[2]);
+    void run_user_echo(const int send[2], int part[2]);
     void record(int row, int left, int right);
-    void run_echo(const int dry[2], const int send[2], int16_t out[2]);
+    void mix(const int dry[2], const int song_send[2], const int user_send[2], int16_t out[2]);
 
     uint8_t* ram;
     uint8_t regs[128] = {};
@@ -106,22 +119,23 @@ private:
     bool poll_keys = true;        // toggles; KON and KOFF are read every other sample
     uint8_t kon_pending = 0, kon_now = 0, koff_now = 0;
 
-    int fir_history[8][2] = {};
-    int fir_pos = 0;
-    int echo_offset = 0, echo_length = 0;
+    EchoUnit song_unit;
     uint8_t echo_page = 0;
     int echo_level = kEchoUnity, echo_target = kEchoUnity;
 
     UserSettings user;
-    uint8_t echo[EchoSettingCount] = {};    // the song's settings with overrides applied
+    uint8_t song_echo[EchoSettingCount] = {};   // what the song wants
+    uint8_t echo[EchoSettingCount] = {};        // the same with overrides applied
     int loudness_of[8] = { kMuteSteps, kMuteSteps, kMuteSteps, kMuteSteps,
                            kMuteSteps, kMuteSteps, kMuteSteps, kMuteSteps };
 
-    // The chip keeps its echo buffer in the RAM it shares with the song, at a
-    // place and size the song has reserved. With user settings that would
-    // overwrite the song, so the echo then moves to memory of its own.
-    bool echo_is_private = false;
-    uint8_t private_echo[kMaxEchoBytes] = {};
+    // A second echo unit, heard instead of the song's while the user has changed
+    // or muted anything. It has memory of its own: the song's buffer is in the RAM
+    // that also holds its code and samples, and is only as big as the song needs.
+    bool tweaked = false;
+    int user_mix = 0;                           // 0: song's echo heard; kUserMix: user's
+    EchoUnit user_unit;
+    uint8_t user_echo_ram[kMaxEchoBytes] = {};
 
     Monitor meters = {};
     int meter_pos = 0, meter_frames = 0;

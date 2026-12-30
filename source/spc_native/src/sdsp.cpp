@@ -86,12 +86,13 @@ uint8_t SDsp::song_echo_setting(int setting) const {
 }
 
 void SDsp::refresh_echo() {
-    bool any = false;
+    tweaked = false;
+    for (bool muted : user.muted) tweaked |= muted;
     for (int i = 0; i < EchoSettingCount; i++) {
-        any |= user.overridden[i];
-        echo[i] = user.overridden[i] ? user.value[i] : song_echo_setting(i);
+        tweaked |= user.overridden[i];
+        song_echo[i] = song_echo_setting(i);
+        echo[i] = user.overridden[i] ? user.value[i] : song_echo[i];
     }
-    if (any != echo_is_private) move_echo_buffer(any);
 }
 
 void SDsp::override_echo(int setting, uint8_t value) {
@@ -107,29 +108,13 @@ void SDsp::release_echo(int setting) {
     refresh_echo();
 }
 
-// Carries the sound still in the buffer across, so the switch is seamless.
-void SDsp::move_echo_buffer(bool to_private) {
-    const bool song_uses_echo = !(regs[FLG] & 0x20);
-    if (to_private) {
-        std::memset(private_echo, 0, sizeof private_echo);
-        const int length = echo_length > 4 ? echo_length : 4;
-        for (int i = 0; song_uses_echo && i < length; i++)
-            private_echo[i] = ram[uint16_t(echo_page * 256 + i)];
-    } else {
-        const int length = (regs[EDL] & 15) * 0x800;
-        set_echo_length(length);
-        for (int i = 0; song_uses_echo && i < length; i++)
-            ram[uint16_t(echo_page * 256 + i)] = private_echo[i];
-    }
-    echo_is_private = to_private;
-}
-
-void SDsp::set_echo_length(int length) {
-    // Never let old sound from beyond the previous end be heard again.
-    if (echo_is_private && length > echo_length)
-        std::memset(private_echo + echo_length, 0, size_t(length - echo_length));
-    echo_length = length;
-    if (echo_offset >= length) echo_offset = 0;
+// Starts out as a copy of the song's echo, so that the change is seamless.
+void SDsp::start_user_echo() {
+    user_unit = song_unit;
+    std::memset(user_echo_ram, 0, sizeof user_echo_ram);
+    if (regs[FLG] & 0x20) return; // echo writes off: the buffer is not in use
+    const int length = std::max(song_unit.length, 4);
+    for (int i = 0; i < length; i++) user_echo_ram[i] = ram[uint16_t(echo_page * 256 + i)];
 }
 
 void SDsp::record(int row, int left, int right) {
@@ -289,58 +274,95 @@ int SDsp::run_voice(int index, int previous_output) {
     return output;
 }
 
-void SDsp::run_echo(const int dry[2], const int send[2], int16_t out[2]) {
+// The part both echo units share: filters what comes out of the buffer, and
+// works out what goes back in.
+void SDsp::filter_echo(EchoUnit& unit, const uint8_t* settings, const int16_t stored[2],
+                       const int send[2], int wet[2], int16_t back[2]) {
+    for (int ch = 0; ch < 2; ch++) {
+        unit.fir_history[unit.fir_pos][ch] = stored[ch] >> 1;
+        int sum = 0;
+        for (int tap = 0; tap < 8; tap++) { // tap 0 is the oldest sample
+            const int product = unit.fir_history[(unit.fir_pos + 1 + tap) & 7][ch] * int8_t(settings[EchoFir0 + tap]) >> 6;
+            sum = tap < 7 ? sum + product : wrap16(sum) + wrap16(product);
+        }
+        wet[ch] = clamp16(sum) & ~1;
+        back[ch] = int16_t(clamp16(send[ch] + wrap16(wet[ch] * int8_t(settings[EchoFeedback]) >> 7)) & ~1);
+    }
+    unit.fir_pos = (unit.fir_pos + 1) & 7;
+}
+
+void SDsp::run_song_echo(const int send[2], int part[2]) {
+    const uint16_t address = uint16_t(echo_page * 256 + song_unit.offset);
+    const int16_t stored[2] = { int16_t(ram16(address)), int16_t(ram16(uint16_t(address + 2))) };
+    int wet[2];
+    int16_t back[2];
+    filter_echo(song_unit, song_echo, stored, send, wet, back);
+    for (int ch = 0; ch < 2; ch++) {
+        part[ch] = wrap16(wet[ch] * int8_t(song_echo[EchoVolumeLeft + ch]) >> 7);
+        if (regs[FLG] & 0x20) continue;
+        ram[uint16_t(address + ch * 2)] = uint8_t(back[ch]);
+        ram[uint16_t(address + ch * 2 + 1)] = uint8_t(back[ch] >> 8);
+    }
+
+    // A new start page applies from the next sample, but a new length only once
+    // the current pass over the buffer is complete.
+    echo_page = regs[ESA];
+    if (song_unit.offset == 0) song_unit.length = song_echo[EchoDelay] * 0x800;
+    song_unit.offset += 4;
+    if (song_unit.offset >= song_unit.length) song_unit.offset = 0;
+}
+
+void SDsp::run_user_echo(const int send[2], int part[2]) {
+    EchoUnit& unit = user_unit;
+    uint8_t* const cell = user_echo_ram + unit.offset;
+    const int16_t stored[2] = { int16_t(cell[0] | cell[1] << 8), int16_t(cell[2] | cell[3] << 8) };
+    int wet[2];
+    int16_t back[2];
+    filter_echo(unit, echo, stored, send, wet, back);
+    for (int ch = 0; ch < 2; ch++) {
+        part[ch] = wrap16(wet[ch] * int8_t(echo[EchoVolumeLeft + ch]) >> 7);
+        cell[ch * 2] = uint8_t(back[ch]);
+        cell[ch * 2 + 1] = uint8_t(back[ch] >> 8);
+    }
+
+    // A delay set by the user applies at once.
+    const int wanted = echo[EchoDelay] * 0x800;
+    if (unit.length != wanted && (unit.offset == 0 || user.overridden[EchoDelay])) {
+        // Never let old sound from beyond the previous end be heard again.
+        if (wanted > unit.length) std::memset(user_echo_ram + unit.length, 0, size_t(wanted - unit.length));
+        unit.length = wanted;
+    }
+    unit.offset += 4;
+    if (unit.offset >= unit.length) unit.offset = 0;
+}
+
+void SDsp::mix(const int dry[2], const int song_send[2], const int user_send[2], int16_t out[2]) {
     if (echo_level != echo_target) { // full sweep in 1024 samples, so no clicks
         const int gap = echo_target - echo_level;
         echo_level += gap > 32 ? 32 : gap < -32 ? -32 : gap;
     }
 
-    const uint16_t address = uint16_t(echo_page * 256 + echo_offset);
-    uint8_t* const own = private_echo + echo_offset;
-    int wet[2], back[2], heard[2];
+    if (tweaked && user_mix == 0) start_user_echo();
+    user_mix += tweaked ? user_mix < kUserMix : -(user_mix > 0);
+
+    int part[2];
+    run_song_echo(song_send, part);
+    if (tweaked || user_mix > 0) {
+        int user_part[2];
+        run_user_echo(user_send, user_part);
+        for (int ch = 0; ch < 2; ch++) part[ch] += (user_part[ch] - part[ch]) * user_mix / kUserMix;
+    }
+
+    const bool silent = regs[FLG] & 0x40;
     for (int ch = 0; ch < 2; ch++) {
-        const uint16_t stored = echo_is_private ? uint16_t(own[ch * 2] | own[ch * 2 + 1] << 8)
-                                                : ram16(uint16_t(address + ch * 2));
-        fir_history[fir_pos][ch] = int16_t(stored) >> 1;
-        int sum = 0;
-        for (int tap = 0; tap < 8; tap++) { // tap 0 is the oldest sample
-            const int product = fir_history[(fir_pos + 1 + tap) & 7][ch] * int8_t(echo[EchoFir0 + tap]) >> 6;
-            sum = tap < 7 ? sum + product : wrap16(sum) + wrap16(product);
-        }
-        wet[ch] = clamp16(sum) & ~1;
-        back[ch] = clamp16(send[ch] + wrap16(wet[ch] * int8_t(echo[EchoFeedback]) >> 7)) & ~1;
-
+        if (echo_level != kEchoUnity) part[ch] = part[ch] * echo_level / kEchoUnity;
+        if (silent) part[ch] = 0;
         const int main_part = wrap16(dry[ch] * s8(uint8_t(MVOLL + ch * 16)) >> 7);
-        int echo_part = wrap16(wet[ch] * int8_t(echo[EchoVolumeLeft + ch]) >> 7);
-        if (echo_level != kEchoUnity) echo_part = echo_part * echo_level / kEchoUnity;
-        heard[ch] = regs[FLG] & 0x40 ? 0 : echo_part;
-        out[ch] = regs[FLG] & 0x40 ? int16_t(0) : int16_t(clamp16(main_part + echo_part));
+        out[ch] = silent ? int16_t(0) : int16_t(clamp16(main_part + part[ch]));
     }
-    fir_pos = (fir_pos + 1) & 7;
-    meters.echo_left = std::max(meters.echo_left, std::abs(heard[0]));
-    meters.echo_right = std::max(meters.echo_right, std::abs(heard[1]));
-    record(8, heard[0], heard[1]);
-
-    if (echo_is_private) {
-        for (int ch = 0; ch < 2; ch++) {
-            own[ch * 2] = uint8_t(back[ch]);
-            own[ch * 2 + 1] = uint8_t(back[ch] >> 8);
-        }
-    } else if (!(regs[FLG] & 0x20)) {
-        for (int ch = 0; ch < 2; ch++) {
-            ram[uint16_t(address + ch * 2)] = uint8_t(back[ch]);
-            ram[uint16_t(address + ch * 2 + 1)] = uint8_t(back[ch] >> 8);
-        }
-    }
-
-    // A new start page applies from the next sample, but a new length only once
-    // the current pass over the buffer is complete. A delay set by the user does
-    // not wait for that.
-    echo_page = regs[ESA];
-    const int wanted = echo[EchoDelay] * 0x800;
-    if (echo_length != wanted && (echo_offset == 0 || user.overridden[EchoDelay])) set_echo_length(wanted);
-    echo_offset += 4;
-    if (echo_offset >= echo_length) echo_offset = 0;
+    meters.echo_left = std::max(meters.echo_left, std::abs(part[0]));
+    meters.echo_right = std::max(meters.echo_right, std::abs(part[1]));
+    record(8, part[0], part[1]);
 }
 
 void SDsp::tick(int16_t out[2]) {
@@ -356,7 +378,7 @@ void SDsp::tick(int16_t out[2]) {
         noise = noise >> 1 | ((noise << 14 ^ noise << 13) & 0x4000);
     }
 
-    int dry[2] = {}, send[2] = {}, output = 0;
+    int dry[2] = {}, song_send[2] = {}, user_send[2] = {}, output = 0;
     for (int i = 0; i < 8; i++) {
         output = run_voice(i, output);
         int& loudness = loudness_of[i];
@@ -365,9 +387,10 @@ void SDsp::tick(int16_t out[2]) {
         int amp[2];
         for (int ch = 0; ch < 2; ch++) {
             amp[ch] = output * s8(uint8_t(i * 16 + VOLL + ch)) >> 7;
+            if (song_echo[EchoChannel0 + i]) song_send[ch] = clamp16(song_send[ch] + amp[ch]);
             if (loudness < kMuteSteps) amp[ch] = amp[ch] * loudness / kMuteSteps;
             dry[ch] = clamp16(dry[ch] + amp[ch]);
-            if (sends) send[ch] = clamp16(send[ch] + amp[ch]);
+            if (sends) user_send[ch] = clamp16(user_send[ch] + amp[ch]);
         }
         Monitor::Channel& m = meters.channel[i];
         const int l = std::abs(amp[0]), r = std::abs(amp[1]);
@@ -379,6 +402,6 @@ void SDsp::tick(int16_t out[2]) {
         }
         record(i, amp[0], amp[1]);
     }
-    run_echo(dry, send, out);
+    mix(dry, song_send, user_send, out);
     meter_pos++;
 }

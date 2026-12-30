@@ -10,6 +10,7 @@ spc_set_normalize(true);           // make all songs equally loud
 spc_set_gain(3);                   // then add 3 dB
 spc_set_echo_feedback($50);        // change the echo itself, mid-song
 spc_set_channel_mute(2, true);     // silence one of the 8 channels
+spc_restore_song();                // undo all of that, keep playing
 spc_stop();
 ```
 
@@ -42,6 +43,7 @@ You don't need to place `obj_spc_player` in a room. It is created when the first
 | `spc_set_gain(db)`, `spc_get_gain()` | -60 to +24 decibels. 0 leaves songs as they are. Peaks that would clip are limited. |
 | `spc_set_normalize(enabled, [target_lufs])`, `spc_get_normalize()` | Plays all songs equally loud. The target is -40 to -8 LUFS, and -18 by default. |
 | `spc_get_normalize_gain()` | The decibels that normalizing gives the current song. |
+| `spc_restore_song()` | Undoes every change to how the song sounds: echo settings, channel echo, muted channels, `spc_set_echo()` and `spc_set_gain()`. Volume, normalizing and the position stay as they are. |
 | `spc_get_position()` | Seconds heard so far. |
 | `spc_get_info(source)` | A struct with `title`, `game`, `artist`, `dumper`, `comment`, `length` and `fade` (in seconds), or `undefined` if it isn't an SPC. Doesn't affect the current song. |
 
@@ -80,7 +82,8 @@ Volume, echo, muted channels, gain and normalizing keep their settings from song
 
 - **Delay:** volume, pause and stop are immediate. Echo, mute, gain and normalizing are heard about 0.1 seconds after you change them, because that much sound is prepared in advance. Lower `SPC_BUFFER_COUNT` in `SPC_Functions` to shorten this. Raise it if the music has gaps when your game freezes briefly, for example while loading a room.
 - **Normalizing** measures up to the first 30 seconds of a song in the background. The first time a song is played this delays its start a little (about a quarter of a second on an Apple silicon Mac). Songs with sharp peaks may end up quieter than the target, because they are never pushed into clipping.
-- **Changing the echo is safe for the song.** On a real SNES the echo shares memory with the song, so a longer delay would destroy it. As soon as you change an echo setting, the echo moves to memory of its own.
+- **Changing the echo is safe for the song.** On a real SNES the echo shares memory with the song, so a longer delay would destroy it. Here your echo gets memory of its own.
+- **Restoring is instant and exact.** The song's own settings and echo keep running unheard while yours are active. After `spc_restore_song()` it sounds exactly as if you had never changed anything, however long it has been playing or looping.
 - **Normalizing ignores your changes.** It measures the song as composed, without muted channels or changed echo settings.
 - **One song plays at a time.**
 

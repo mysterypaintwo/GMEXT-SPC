@@ -113,15 +113,18 @@ int main(int argc, char** argv) {
         for (int i = 0; i < 40; i++) { set(3, i * 7 % 16); set(2, i * 37); set(4 + i % 8, i * 53); render(800); }
         std::vector<char> monitor(64 * 1024);
         CHECK(__spc_native_monitor(monitor.data(), 16) == (64 + 2 + 9 * 64) * 4);
-        // Same dry sound as a run that was left alone.
+        // Giving it all back restores the song exactly as it would have been at
+        // this point, echo tail included, once the 8 ms crossfade is over.
+        __spc_native_set_channel_mute(0, 1);
+        __spc_native_set_channel_mute(5, 1);
+        render(6400);
+        for (int ch = 0; ch < 8; ch++) __spc_native_set_channel_mute(ch, 0);
         release_all();
-        for (int ch = 0; ch < 8; ch++) set(12 + ch, 0);
-        set(0, 0); set(1, 0);
-        const auto tampered = render(32000);
+        render(256);
+        const auto restored = render(32000);
         __spc_native_load(file.data(), size, 1);
-        render(32000 * 5 + 800 * 40);
-        CHECK(tampered == render(32000));
-        release_all();
+        render(32000 * 5 + 800 * 40 + 6400 + 256);
+        CHECK(restored == render(32000));
 
         // Muting everything leaves silence once the echo has died away; and
         // unmuting restores the song exactly.

@@ -7,6 +7,7 @@ if (editing == "")
     if (keyboard_check_pressed(vk_down)) move_selection(1);
     if (keyboard_check_pressed(vk_enter)) play_row(selected);
     if (keyboard_check_pressed(ord("S"))) spc_stop();
+    if (keyboard_check_pressed(ord("R"))) spc_restore_song();
     if (keyboard_check_pressed(vk_space))
     {
         if (spc_is_paused()) spc_resume(); else spc_pause();
