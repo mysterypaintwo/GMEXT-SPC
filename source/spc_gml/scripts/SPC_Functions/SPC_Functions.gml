@@ -435,11 +435,13 @@ function spc_get_normalize_gain()
     return __spc_native_normalize_db();
 }
 
-/// @desc Where in the current song we are, in seconds since its beginning. Keeps counting when the song repeats. Advances in steps of 16 ms.
+/// @desc Where in the current song we are, counted from its beginning. Keeps counting when the song repeats. Advances in steps of 16 ms.
+/// @param {Bool} [in_seconds]  false: in ticks, as spc_play() takes them. true: in seconds
 /// @returns {Real}
-function spc_get_position()
+function spc_get_position(_in_seconds = false)
 {
-    return global.__spc.frames_heard / SPC_SAMPLE_RATE;
+    var _seconds = global.__spc.frames_heard / SPC_SAMPLE_RATE;
+    return _in_seconds ? _seconds : _seconds * SPC_TICKS_PER_SECOND;
 }
 
 /// @desc Reads a song's tags. Does not affect the song that is playing.

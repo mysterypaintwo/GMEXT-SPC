@@ -36,6 +36,97 @@ Android and HTML5 games can't list the files inside them. There the demo reads t
 
 You don't need to place `obj_spc_player` in a room. It is created when the first song plays, and it is persistent. If your game calls `instance_deactivate_all()`, call `instance_activate_object(obj_spc_player)` afterwards, otherwise the music breaks off and continues when the object is active again.
 
+## Cheat sheet
+
+Every function and constant. `[ ]` marks optional arguments with their defaults, and `->` what a function returns. The [Functions](#functions) section has the details.
+
+```gml
+// ---- Playing ----
+spc_play(source, [position = 0], [gain = 1], [loop = true])  // -> true, or false if it can't be played
+                                     // source: file name, or buffer with a whole .spc file
+                                     // position: ticks, or spc_find_position(...)
+                                     // gain: 0 to 16, for this song only; 1 = unchanged, 2 = twice the amplitude
+                                     // loop: false = fade out at the length in the file's tags
+spc_stop()
+spc_pause()
+spc_resume()
+spc_is_playing()                     // -> bool; also true while paused or still preparing
+spc_is_paused()                      // -> bool
+
+// ---- Position ----
+spc_get_position([in_seconds = false])  // -> ticks since the song's beginning, or seconds if true
+                                     // keeps counting when the song repeats
+spc_get_start_position()             // -> ticks: where the song started; 0 until it can be heard
+spc_find_position(SPC_LOOP_POINT)    // -> position for spc_play(): the loop point, skipping the intro
+spc_find_position(channel, [note = 1])  // -> position for spc_play(): the channel's 1st, 2nd, ... note
+
+// ---- Sound (kept for later songs) ----
+spc_set_volume(percent, [fade_ms = 20])  // 0 to 100
+spc_get_volume()                     // -> 0 to 100
+spc_set_gain(db)                     // -60 to 24 decibels; 0 = unchanged
+spc_get_gain()                       // -> decibels
+spc_set_normalize(enabled, [target_lufs = -18])  // make all songs equally loud; target -40 to -8
+spc_get_normalize()                  // -> bool
+spc_get_normalize_gain()             // -> decibels it gives the current song
+spc_set_echo(percent)                // echo mix: 0 = none, 100 = as composed
+spc_get_echo()                       // -> 0 to 100
+
+// ---- Echo unit (kept for later songs; undefined = as the song wants) ----
+// value: -128 to 127, or $00 to $FF, or text such as "$C0". Setters -> false if it makes no sense
+spc_set_echo_volume(left, [right = left])
+spc_set_echo_volume_left(value)
+spc_set_echo_volume_right(value)
+spc_set_echo_feedback(value)
+spc_set_echo_delay(value)            // 0 to 15, in steps of 16 ms
+spc_set_echo_fir(values)             // array of 8 values
+spc_set_echo_fir_tap(tap, value)     // tap: 0 to 7
+spc_get_echo_settings()              // -> { volume_left, volume_right, feedback, delay, fir }
+spc_reset_echo()                     // give all of these, and channel echo, back to the song
+spc_parse_byte(text)                 // "$C0", "0xC0" or "-64" -> number, or undefined
+
+// ---- Channels (0 to 7) ----
+spc_set_channel_mute(channel, muted)     // kept for later songs
+spc_get_channel_mute(channel)            // -> bool
+spc_set_channel_echo(channel, enabled)   // kept for later songs; undefined = as the song wants
+spc_get_channel_echo(channel)            // -> bool
+
+// ---- Visualizers ----
+spc_get_channel_state(channel)       // -> { left, right, echo_left, echo_right, envelope, pitch, rate, sample }
+spc_get_channel_scope(channel)       // -> waveform: SPC_SCOPE_POINTS values, -1 to 1
+spc_get_echo_state()                 // -> { left, right }
+spc_get_echo_scope()                 // -> waveform, as above
+
+// ---- Other ----
+spc_restore_song()                   // undo changes to echo, channels and spc_set_gain(); keep playing
+spc_get_info(source)                 // -> { title, game, artist, dumper, comment, length, fade } or undefined
+```
+
+| Constant | Value | Use |
+|---|---|---|
+| `SPC_LOOP_POINT` | -1 | For `spc_find_position()`. |
+| `SPC_TICKS_PER_SECOND` | 64000 | Converts: `ticks = seconds * SPC_TICKS_PER_SECOND`. |
+| `SPC_CHANNELS` | 8 | Number of channels, for loops. |
+| `SPC_SCOPE_POINTS` | 64 | Length of the waveform arrays. |
+| `SPC_SAMPLE_RATE` | 32000 | Samples per second the SNES produces. |
+| `SPC_BUFFER_COUNT` | 6 | Can be edited: more survives longer freezes, fewer reacts faster. See [Good to know](#good-to-know). |
+
+`SPC_BUFFER_FRAMES`, `SPC_BUFFER_SETS`, `SPC_AUDIO_BYTES` and `SPC_MONITOR_BYTES` are internal. Don't change them.
+
+Common recipes:
+
+```gml
+// Save your place and come back to it later
+place = spc_get_position();
+spc_play(song, place);
+
+// Act when a song that doesn't loop is over
+spc_play("spc/my_game/fanfare.spc", 0, 1, false);
+if (!spc_is_playing()) room_goto_next();   // in a Step event
+
+// Fade out over a second
+spc_set_volume(0, 1000);
+```
+
 ## Functions
 
 | Function | What it does |
@@ -50,7 +141,7 @@ You don't need to place `obj_spc_player` in a room. It is created when the first
 | `spc_set_normalize(enabled, [target_lufs])`, `spc_get_normalize()` | Plays all songs equally loud. The target is -40 to -8 LUFS, and -18 by default. |
 | `spc_get_normalize_gain()` | The decibels that normalizing gives the current song. |
 | `spc_restore_song()` | Undoes every change to how the song sounds: echo settings, channel echo, muted channels, `spc_set_echo()` and `spc_set_gain()`. Volume, normalizing, the gain given to `spc_play()` and the position stay as they are. |
-| `spc_get_position()` | Where in the song you are, in seconds since its beginning. Keeps counting when the song repeats. |
+| `spc_get_position([in_seconds])` | Where in the song you are, counted from its beginning: in ticks, which you can give to `spc_play()`, or in seconds with `spc_get_position(true)`. Keeps counting when the song repeats. |
 | `spc_get_info(source)` | A struct with `title`, `game`, `artist`, `dumper`, `comment`, `length` and `fade` (in seconds), or `undefined` if it isn't an SPC. Doesn't affect the current song. |
 
 ### Starting later in a song
@@ -66,6 +157,7 @@ The `position` you give to `spc_play()` is one of these:
 The song sounds exactly as it would if it had played until there, including notes and echo that are still ringing.
 
 - **It takes a moment.** The song has to be played through in the background, much faster than it sounds. On an Apple silicon Mac, finding a loop point takes about half a second, or a second for long songs. In a browser it takes one to several seconds. The game keeps running meanwhile.
+- **Later positions take longer.** `spc_get_position()` keeps counting while a song repeats, so returning to a place an hour in means playing through that hour (roughly half a minute of waiting).
 - **The second time is quicker,** because places are remembered until the game closes. To never search at all, print `spc_get_start_position()` once the song can be heard, and give that number to `spc_play()` in the finished game.
 - **If there is no such place,** because the song doesn't loop or has fewer notes, it plays from the beginning and a debug message says so. `spc_get_start_position()` is then 0.
 - **Loop points are detected,** because SPC files don't contain them: the extension watches the song until it reads the same notes again. In a test with 121 songs from four games this found a loop in the 80 that have one. A music program that works very differently might defeat it.
