@@ -1,0 +1,263 @@
+// SPDX-License-Identifier: MIT
+// Copyright (c) 2026 mysterypaint
+//
+// Functions exported to GameMaker. GameMaker only passes doubles and strings;
+// buffer addresses arrive as char*. All calls come from the game thread.
+#include "apu.hpp"
+#include "loudness.hpp"
+#include "output_stage.hpp"
+#include "spc_file.hpp"
+#include <cmath>
+#include <cstring>
+#include <memory>
+#include <unordered_map>
+#include <vector>
+
+#if defined(_WIN32)
+#define GM_EXPORT extern "C" __declspec(dllexport)
+#else
+#define GM_EXPORT extern "C" __attribute__((visibility("default")))
+#endif
+
+namespace {
+
+struct Player {
+    Apu apu;
+    OutputStage output;
+    std::vector<uint8_t> file;      // the loaded song; empty if none
+    double echo_level = 1;
+
+    // Song end, in frames, when not looping. Negative means play forever.
+    int64_t position = 0, fade_start = -1, fade_length = 0;
+
+    double gain_db = 0;
+    bool normalize = false;
+    double target_lufs = -18;
+    double normalize_db = 0;
+    std::shared_ptr<LoudnessJob> job; // set while the song is being measured
+    uint64_t file_hash = 0;
+    std::unordered_map<uint64_t, Loudness> measured;
+
+    void update_gain() {
+        // Snap before the first sample; glide if already playing.
+        output.set_gain(std::pow(10, (gain_db + normalize_db) / 20), position == 0);
+    }
+
+    void stop_measuring() {
+        if (job) job->cancel();
+        job.reset();
+    }
+
+    // Recomputes the normalizing gain, first starting a measurement if needed.
+    void update_normalize() {
+        if (!normalize || file.empty()) {
+            stop_measuring();
+            normalize_db = 0;
+        } else {
+            const auto known = measured.find(file_hash);
+            if (known != measured.end()) {
+                const Loudness& m = known->second;
+                normalize_db = 0;
+                if (m.lufs > -70 && m.peak > 0) { // else silent
+                    // Never raise the song's own peak above -1 dBFS.
+                    const double headroom = -1 - 20 * std::log10(m.peak);
+                    normalize_db = std::fmin(target_lufs - m.lufs, headroom);
+                }
+            } else if (!job) {
+                try {
+                    job = LoudnessJob::start(file);
+                } catch (...) { // no thread to be had: play it as it is
+                    measured[file_hash] = Loudness();
+                }
+            }
+        }
+        update_gain();
+    }
+
+    // True once the song can be heard at its final level.
+    bool poll() {
+        if (job && job->finished()) {
+            measured[file_hash] = job->result();
+            job.reset();
+            update_normalize();
+        }
+        return !job;
+    }
+};
+
+// Never destroyed: a measurement may still be running when the game exits.
+Player& player = *new Player;
+spc_file::Tags& info = *new spc_file::Tags;
+
+uint64_t hash(const std::vector<uint8_t>& data) { // FNV-1a
+    uint64_t h = 14695981039346656037u;
+    for (uint8_t b : data) h = (h ^ b) * 1099511628211u;
+    return h;
+}
+
+} // namespace
+
+// Loads a song and rewinds to its start. Returns 1 on success, 0 if the data is
+// not an SPC file (in which case nothing is loaded).
+GM_EXPORT double __spc_native_load(const char* data, double size, double loop) {
+    Player& p = player;
+    const auto* bytes = reinterpret_cast<const uint8_t*>(data);
+    p.stop_measuring();
+    p.file.clear();
+    if (!(size > 0) || !p.apu.load_spc(bytes, size_t(size))) return 0;
+
+    p.file.assign(bytes, bytes + size_t(size));
+    p.file_hash = hash(p.file);
+    p.apu.dsp.set_echo_level(p.echo_level, true);
+    p.position = 0;
+    p.fade_start = -1;
+    if (loop < 0.5) {
+        const spc_file::Tags t = spc_file::read_tags(bytes, size_t(size));
+        if (t.seconds > 0) {
+            p.fade_start = int64_t(t.seconds * Apu::kSampleRate);
+            p.fade_length = int64_t(t.fade_seconds * Apu::kSampleRate);
+        }
+    }
+    p.update_normalize();
+    return 1;
+}
+
+// Gives up on any measurement in progress; the song is over.
+GM_EXPORT double __spc_native_unload() {
+    player.stop_measuring();
+    player.file.clear();
+    return 1;
+}
+
+// Fills `out` with 16-bit stereo frames, padding with silence past the end of
+// the song. Returns how many frames were actually music.
+GM_EXPORT double __spc_native_render(char* out, double frame_count) {
+    if (!out || !(frame_count > 0)) return 0;
+    Player& p = player;
+    p.poll();
+    const auto frames = int64_t(frame_count);
+    auto* samples = reinterpret_cast<int16_t*>(out);
+
+    int64_t live = p.file.empty() ? 0 : frames;
+    if (live && p.fade_start >= 0) {
+        const int64_t left = p.fade_start + p.fade_length - p.position;
+        if (left < live) live = left > 0 ? left : 0;
+    }
+    if (live) {
+        p.apu.dsp.clear_monitor(int(live));
+        p.apu.render(samples, size_t(live));
+        p.output.process(samples, size_t(live));
+    }
+    std::memset(samples + live * 2, 0, size_t(frames - live) * 4);
+
+    if (p.fade_start >= 0 && p.position + live > p.fade_start) {
+        for (int64_t i = 0; i < live; i++) {
+            const int64_t into = p.position + i - p.fade_start;
+            if (into <= 0) continue;
+            const double gain = 1.0 - double(into) / double(p.fade_length);
+            samples[i * 2] = int16_t(samples[i * 2] * gain);
+            samples[i * 2 + 1] = int16_t(samples[i * 2 + 1] * gain);
+        }
+    }
+    p.position += live;
+    return double(live);
+}
+
+GM_EXPORT double __spc_native_set_echo(double level) {
+    player.echo_level = level;
+    player.apu.dsp.set_echo_level(level, false);
+    return 1;
+}
+
+// Settings are numbered as in SDsp::EchoSetting. With `enabled` 0 the song's own
+// value applies again.
+GM_EXPORT double __spc_native_set_echo_param(double setting, double value, double enabled) {
+    const int i = int(setting);
+    if (i < 0 || i >= SDsp::EchoSettingCount) return 0;
+    if (enabled >= 0.5) player.apu.dsp.override_echo(i, uint8_t(int(value)));
+    else player.apu.dsp.release_echo(i);
+    return 1;
+}
+
+// The value in effect now, whoever set it: 0..255.
+GM_EXPORT double __spc_native_echo_param(double setting) {
+    const int i = int(setting);
+    return i < 0 || i >= SDsp::EchoSettingCount ? 0 : player.apu.dsp.echo_setting(i);
+}
+
+GM_EXPORT double __spc_native_set_channel_mute(double channel, double muted) {
+    const int i = int(channel);
+    if (i < 0 || i > 7) return 0;
+    player.apu.dsp.set_mute(i, muted >= 0.5);
+    return 1;
+}
+
+// Describes the sound made by the last render call, as 32-bit floats:
+//   8 x { left, right, echo send left, echo send right, envelope,
+//         playback rate, sample number, echo on }
+//   echo left, echo right
+//   9 x 64 waveform points: the eight channels, then the echo
+GM_EXPORT double __spc_native_monitor(char* out, double byte_offset) {
+    if (!out || !(byte_offset >= 0)) return 0;
+    const SDsp& dsp = player.apu.dsp;
+    const SDsp::Monitor& m = dsp.monitor();
+    float f[8 * 8 + 2 + 9 * SDsp::kScopePoints];
+    float* p = f;
+    for (int i = 0; i < 8; i++) {
+        const auto reg = [&](int r) { return dsp.read(uint8_t(i * 16 + r)); };
+        *p++ = float(m.channel[i].left) / 32768;
+        *p++ = float(m.channel[i].right) / 32768;
+        *p++ = float(m.channel[i].send_left) / 32768;
+        *p++ = float(m.channel[i].send_right) / 32768;
+        *p++ = float(dsp.envelope(i)) / 2047;
+        *p++ = float(reg(2) | (reg(3) & 0x3F) << 8) / 4096;
+        *p++ = reg(4);
+        *p++ = dsp.echo_setting(SDsp::EchoChannel0 + i);
+    }
+    *p++ = float(m.echo_left) / 32768;
+    *p++ = float(m.echo_right) / 32768;
+    for (const auto& row : m.scope)
+        for (int16_t point : row) *p++ = float(point) / 32768;
+    std::memcpy(out + size_t(byte_offset), f, sizeof f);
+    return sizeof f;
+}
+
+GM_EXPORT double __spc_native_set_gain(double db) {
+    player.gain_db = db;
+    player.update_gain();
+    return 1;
+}
+
+GM_EXPORT double __spc_native_set_normalize(double enabled, double target_lufs) {
+    player.normalize = enabled >= 0.5;
+    player.target_lufs = target_lufs;
+    player.update_normalize();
+    return 1;
+}
+
+// 0 while the loaded song is still being measured for normalizing.
+GM_EXPORT double __spc_native_ready() { return player.poll() ? 1 : 0; }
+
+// The gain normalizing applies to the loaded song, in dB.
+GM_EXPORT double __spc_native_normalize_db() { player.poll(); return player.normalize_db; }
+
+// Parses tags without touching the song that is playing.
+GM_EXPORT double __spc_native_info_load(const char* data, double size) {
+    const auto* file = reinterpret_cast<const uint8_t*>(data);
+    if (!(size > 0) || !spc_file::is_valid(file, size_t(size))) return 0;
+    info = spc_file::read_tags(file, size_t(size));
+    return 1;
+}
+GM_EXPORT const char* __spc_native_info_string(double field) {
+    switch (int(field)) {
+    case 0: return info.title.c_str();
+    case 1: return info.game.c_str();
+    case 2: return info.artist.c_str();
+    case 3: return info.dumper.c_str();
+    case 4: return info.comment.c_str();
+    default: return "";
+    }
+}
+GM_EXPORT double __spc_native_info_real(double field) {
+    return int(field) == 0 ? info.seconds : info.fade_seconds;
+}

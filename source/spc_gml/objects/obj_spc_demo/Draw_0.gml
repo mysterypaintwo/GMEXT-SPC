@@ -1,0 +1,91 @@
+var _on = #207040, _off = #404040, _red = #903030;
+hint = "";
+
+// ---- Song list ----
+for (var _i = 0; _i < list.rows && scroll + _i < array_length(rows); _i++)
+{
+    var _row = scroll + _i, _y = list.y + _i * row_height;
+    var _heading = rows[_row].file == "";
+    if (_row == selected) ui_box(list.x, _y, list.w, row_height, #404040);
+    var _indent = _heading ? 4 : 18;
+    ui_text(list.x + _indent, _y, ui_fit(rows[_row].label, list.w - _indent - 4),
+        _heading ? c_yellow : (_row == current && spc_is_playing() ? c_aqua : c_white));
+}
+
+// ---- Song and overall sound ----
+var _x = 355, _y = 10;
+var _state = !spc_is_playing() ? "Stopped" : (spc_is_paused() ? "Paused" : "Playing");
+if (info != undefined)
+    _state += ": " + info.title + " - " + info.artist + "   " + time_text(spc_get_position()) + " / " + time_text(info.length + info.fade);
+ui_text(_x, _y, ui_fit(message != "" ? message : _state, 640), message != "" ? #FF8080 : c_white);
+
+if (ui_button(1010, _y, 60, 20, spc_is_paused() ? "Resume" : "Pause", _off)) { if (spc_is_paused()) spc_resume(); else spc_pause(); }
+if (ui_button(1075, _y, 45, 20, "Stop", _off)) spc_stop();
+if (ui_button(1125, _y, 45, 20, "Loop", loop ? _on : _off)) loop = !loop; // for the next song
+if (ui_button(1175, _y, 95, 20, "Normalize", spc_get_normalize() ? _on : _off)) spc_set_normalize(!spc_get_normalize());
+
+draw_text(_x, 42, "Volume " + string(round(spc_get_volume())) + "%");
+var _new = ui_slider("volume", _x + 105, 42, 180, 20, spc_get_volume(), 0, 100);
+if (_new != undefined) spc_set_volume(_new);
+draw_text(_x + 310, 42, "Echo mix " + string(round(spc_get_echo())) + "%");
+_new = ui_slider("echo", _x + 435, 42, 165, 20, spc_get_echo(), 0, 100);
+if (_new != undefined) spc_set_echo(_new);
+draw_text(_x + 625, 42, "Gain " + string(round(spc_get_gain())) + " dB");
+_new = ui_slider("gain", _x + 725, 42, 190, 20, spc_get_gain(), -24, 24);
+if (_new != undefined) spc_set_gain(round(_new));
+
+// ---- Channels ----
+ui_text(_x + 170, 74, "Level (L / R)", c_ltgray);
+ui_text(_x + 310, 74, "Echo send (L / R)", c_ltgray);
+ui_text(_x + 480, 74, "Waveform", c_ltgray);
+ui_text(_x + 780, 74, "Sample   Speed", c_ltgray);
+for (var _i = 0; _i < SPC_CHANNELS; _i++)
+{
+    var _cy = 96 + _i * 40;
+    var _channel = spc_get_channel_state(_i);
+    var _muted = spc_get_channel_mute(_i), _echo = spc_get_channel_echo(_i);
+    draw_text(_x, _cy + 7, string(_i + 1));
+    if (ui_button(_x + 16, _cy + 3, 60, 28, _muted ? "Muted" : "Mute", _muted ? _red : _off)) spc_set_channel_mute(_i, !_muted);
+    if (ui_button(_x + 80, _cy + 3, 80, 28, _echo ? "Echo on" : "Echo off", _echo ? _on : _off)) spc_set_channel_echo(_i, !_echo);
+    ui_meter("L" + string(_i), _x + 170, _cy + 4, 130, 12, _channel.left, #40C060);
+    ui_meter("R" + string(_i), _x + 170, _cy + 18, 130, 12, _channel.right, #40C060);
+    ui_meter("EL" + string(_i), _x + 310, _cy + 4, 160, 12, _channel.echo_left, #C08030);
+    ui_meter("ER" + string(_i), _x + 310, _cy + 18, 160, 12, _channel.echo_right, #C08030);
+    ui_scope(_x + 480, _cy, 290, 34, spc_get_channel_scope(_i), _muted ? c_gray : #40C060);
+    if (_channel.envelope > 0)
+        draw_text(_x + 780, _cy + 7, string_format(_channel.sample, 3, 0) + "      x" + string_format(_channel.rate, 1, 2));
+}
+
+// ---- Echo unit ----
+var _echo = spc_get_echo_settings();
+_y = 424;
+ui_text(_x, _y, "Echo unit", c_yellow);
+if (ui_button(_x + 90, _y, 110, 20, link_volume ? "L/R linked" : "L/R separate", link_volume ? _on : _off)) link_volume = !link_volume;
+if (ui_button(_x + 206, _y, 144, 20, "Try an echo", _off)) echo_preset();
+if (ui_button(_x + 400, _y, 230, 20, "Use the song's own echo", _off)) { spc_reset_echo(); message = ""; }
+if (ui_button(_x + 640, _y, 110, 20, "Unmute all", _off)) for (var _i = 0; _i < SPC_CHANNELS; _i++) spc_set_channel_mute(_i, false);
+
+echo_row("Volume L", _x, 454, _echo.volume_left, -128, 127, set_volume_left);
+echo_row("Volume R", _x, 480, _echo.volume_right, -128, 127, set_volume_right);
+echo_row("Feedback", _x, 506, _echo.feedback, -128, 127, spc_set_echo_feedback);
+echo_row("Delay", _x, 532, _echo.delay, 0, 15, spc_set_echo_delay);
+draw_text(_x + 90, 556, string(_echo.delay * 16) + " ms between repeats");
+
+ui_text(_x + 400, 454, "Filter (FIR)", c_ltgray);
+for (var _i = 0; _i < 8; _i++)
+{
+    var _fx = _x + 400 + _i * 65, _name = "FIR " + string(_i);
+    _new = ui_slider(_name, _fx, 476, 61, 76, _echo.fir[_i], -128, 127, true);
+    if (_new != undefined) spc_set_echo_fir_tap(_i, round(_new));
+    _new = ui_value(_name, _fx, 554, 61, 38, _echo.fir[_i], "\n");
+    if (_new != undefined) message = spc_set_echo_fir_tap(_i, _new) ? "" : "Not a valid value: " + _new;
+}
+
+var _heard = spc_get_echo_state();
+draw_text(_x, 596, "Echo L");
+draw_text(_x, 620, "Echo R");
+ui_meter("echo L", _x + 90, 598, 260, 16, _heard.left, #C08030);
+ui_meter("echo R", _x + 90, 622, 260, 16, _heard.right, #C08030);
+ui_scope(_x + 400, 602, 516, 48, spc_get_echo_scope(), #C08030);
+
+ui_text(_x, 664, hint != "" ? hint : "Click a song to play it, or Up/Down and Enter.  Space: pause  S: stop  1-8: mute channel", c_ltgray);

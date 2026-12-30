@@ -1,0 +1,208 @@
+// Lists every song in the included files folder "spc", one subfolder per game.
+rows = [];          // { label, file }; file is "" for a heading
+var _games = [];
+for (var _dir = file_find_first("spc/*", fa_directory); _dir != ""; _dir = file_find_next())
+    if (directory_exists("spc/" + _dir)) array_push(_games, _dir);
+file_find_close();
+array_sort(_games, true);
+
+for (var _g = 0; _g < array_length(_games); _g++)
+{
+    var _path = "spc/" + _games[_g] + "/";
+    var _songs = [];
+    for (var _file = file_find_first(_path + "*.spc", 0); _file != ""; _file = file_find_next())
+        array_push(_songs, _file);
+    file_find_close();
+    array_sort(_songs, true);
+
+    // Labels come from the songs' own tags: some platforms rename included files.
+    for (var _s = 0; _s < array_length(_songs); _s++)
+    {
+        var _info = spc_get_info(_path + _songs[_s]);
+        if (_info == undefined) continue; // not an SPC
+        if (_s == 0) array_push(rows, { label: _info.game, file: "" });
+        array_push(rows, { label: _info.title, file: _path + _songs[_s] });
+    }
+}
+
+selected = min(1, array_length(rows) - 1);
+current = -1;
+info = undefined;
+message = array_length(rows) == 0 ? "No songs found. Add .spc files under Included Files, in spc/<game>/." : "";
+loop = true;
+scroll = 0;
+link_volume = true;     // left and right echo volume move together
+
+row_height = 20;
+list = { x: 10, y: 10, w: 330, rows: 35 };
+
+play_row = function(_row)
+{
+    if (_row < 0 || _row >= array_length(rows) || rows[_row].file == "") return;
+    selected = _row;
+    var _ok = spc_play(rows[_row].file, loop);
+    current = _ok ? _row : -1;
+    info = _ok ? spc_get_info(rows[_row].file) : undefined;
+    message = _ok ? "" : "Could not play " + rows[_row].file;
+}
+
+// Moves the selection, stepping over headings.
+move_selection = function(_direction)
+{
+    var _row = selected + _direction;
+    while (_row >= 0 && _row < array_length(rows) && rows[_row].file == "") _row += _direction;
+    if (_row >= 0 && _row < array_length(rows)) selected = _row;
+    scroll = clamp(scroll, selected - list.rows + 1, max(0, selected - 1));
+}
+
+time_text = function(_seconds)
+{
+    var _s = floor(_seconds);
+    return string(_s div 60) + ":" + (_s mod 60 < 10 ? "0" : "") + string(_s mod 60);
+}
+
+// ---- A tiny user interface. Everything is drawn and clicked in the Draw event;
+// a control is identified by a unique name. ----
+dragging = "";          // slider being dragged
+editing = "";           // value being typed
+hint = "";
+meter_levels = {};
+
+ui_over = function(_x, _y, _w, _h)
+{
+    return point_in_rectangle(mouse_x, mouse_y, _x, _y, _x + _w - 1, _y + _h - 1);
+}
+
+ui_box = function(_x, _y, _w, _h, _colour)
+{
+    draw_set_colour(_colour);
+    draw_rectangle(_x, _y, _x + _w - 1, _y + _h - 1, false);
+    draw_set_colour(c_white);
+}
+
+ui_text = function(_x, _y, _text, _colour = c_white)
+{
+    draw_set_colour(_colour);
+    draw_text(_x, _y, _text);
+    draw_set_colour(c_white);
+}
+
+// Shortens text to a width in pixels.
+ui_fit = function(_text, _w)
+{
+    if (string_width(_text) <= _w) return _text;
+    while (_text != "" && string_width(_text + "...") > _w) _text = string_delete(_text, string_length(_text), 1);
+    return _text + "...";
+}
+
+// Returns true when clicked.
+ui_button = function(_x, _y, _w, _h, _label, _colour)
+{
+    var _over = ui_over(_x, _y, _w, _h);
+    ui_box(_x, _y, _w, _h, _over ? merge_colour(_colour, c_white, 0.25) : _colour);
+    draw_set_halign(fa_center);
+    draw_set_valign(fa_middle);
+    draw_text(_x + _w div 2, _y + _h div 2, _label);
+    draw_set_halign(fa_left);
+    draw_set_valign(fa_top);
+    return _over && mouse_check_button_pressed(mb_left);
+}
+
+// Returns the new value while dragged, otherwise undefined.
+ui_slider = function(_name, _x, _y, _w, _h, _value, _low, _high, _vertical = false)
+{
+    ui_box(_x, _y, _w, _h, #303030);
+    if (ui_over(_x, _y, _w, _h) && mouse_check_button_pressed(mb_left)) dragging = _name;
+    var _at = clamp((_value - _low) / (_high - _low), 0, 1);
+    var _zero = clamp(-_low / (_high - _low), 0, 1);
+    draw_set_colour(#30A0C0);
+    if (_vertical) draw_rectangle(_x, _y + _h * (1 - max(_at, _zero)), _x + _w - 1, _y + _h * (1 - min(_at, _zero)), false);
+    else draw_rectangle(_x + _w * min(_at, _zero), _y, _x + _w * max(_at, _zero), _y + _h - 1, false);
+    draw_set_colour(c_white);
+    if (_vertical) draw_rectangle(_x, _y + _h * (1 - _at) - 1, _x + _w - 1, _y + _h * (1 - _at), false);
+    else draw_rectangle(_x + _w * _at - 1, _y, _x + _w * _at, _y + _h - 1, false);
+    if (dragging != _name) return undefined;
+    var _part = _vertical ? 1 - (mouse_y - _y) / _h : (mouse_x - _x) / _w;
+    return lerp(_low, _high, clamp(_part, 0, 1));
+}
+
+// A number that can be clicked and typed over, in decimal or hex. Returns the
+// text once Enter is pressed, otherwise undefined.
+ui_value = function(_name, _x, _y, _w, _h, _value, _between = " ")
+{
+    var _active = editing == _name;
+    ui_box(_x, _y, _w, _h, _active ? #604000 : #202020);
+    if (_active)
+    {
+        draw_text(_x + 4, _y, keyboard_string + (current_time mod 600 < 300 ? "_" : ""));
+        if (keyboard_check_pressed(vk_enter))
+        {
+            editing = "";
+            return keyboard_string;
+        }
+        if (keyboard_check_pressed(vk_escape)) editing = "";
+    }
+    else draw_text(_x + 4, _y, byte_text(_value, _between));
+    if (ui_over(_x, _y, _w, _h))
+    {
+        hint = "Click to type a value: decimal such as -64, or hex such as $C0. Enter to set, Escape to cancel.";
+        if (mouse_check_button_pressed(mb_left))
+        {
+            editing = _name;
+            keyboard_string = "";
+        }
+    }
+    return undefined;
+}
+
+// Level from 0 to 1, on a scale that shows quiet sounds too. Falls back slowly,
+// so that short notes can be seen.
+ui_meter = function(_name, _x, _y, _w, _h, _level, _colour)
+{
+    _level = max(_level, 0.88 * (meter_levels[$ _name] ?? 0));
+    meter_levels[$ _name] = _level;
+    ui_box(_x, _y, _w, _h, #202020);
+    var _length = _w * clamp(1 + log10(max(_level, 0.0001)) / 2.4, 0, 1); // 48 dB
+    if (_length >= 1) ui_box(_x, _y, _length, _h, _colour);
+}
+
+ui_scope = function(_x, _y, _w, _h, _points, _colour)
+{
+    ui_box(_x, _y, _w, _h, #181818);
+    draw_set_colour(_colour);
+    draw_primitive_begin(pr_linestrip);
+    var _count = array_length(_points);
+    for (var _i = 0; _i < _count; _i++)
+        draw_vertex(_x + _w * _i / (_count - 1), _y + _h / 2 - clamp(_points[_i] * 6, -1, 1) * (_h / 2 - 1));
+    draw_primitive_end();
+    draw_set_colour(c_white);
+}
+
+byte_text = function(_value, _between)
+{
+    var _byte = _value & 255, _hex = "0123456789ABCDEF";
+    return "$" + string_char_at(_hex, _byte div 16 + 1) + string_char_at(_hex, _byte mod 16 + 1) + _between + string(_value);
+}
+
+// One echo setting: name, slider and value. _set is called with a new value.
+echo_row = function(_name, _x, _y, _value, _low, _high, _set)
+{
+    draw_text(_x, _y, _name);
+    var _new = ui_slider(_name, _x + 90, _y, 170, 20, _value, _low, _high);
+    if (_new != undefined) _set(round(_new));
+    _new = ui_value(_name, _x + 266, _y, 84, 20, _value);
+    if (_new != undefined) message = _set(_new) ? "" : "Not a valid value: " + _new;
+}
+
+set_volume_left = function(_v) { return link_volume ? spc_set_echo_volume(_v) : spc_set_echo_volume_left(_v); }
+set_volume_right = function(_v) { return link_volume ? spc_set_echo_volume(_v) : spc_set_echo_volume_right(_v); }
+
+// A plain, unfiltered echo on every channel, also for songs that have none.
+echo_preset = function()
+{
+    spc_set_echo_volume(50);
+    spc_set_echo_feedback(70);
+    spc_set_echo_delay(6);
+    spc_set_echo_fir([127, 0, 0, 0, 0, 0, 0, 0]);
+    for (var _i = 0; _i < SPC_CHANNELS; _i++) spc_set_channel_echo(_i, true);
+}

@@ -1,0 +1,28 @@
+# Songs belong to their composers and publishers and are not covered by this
+# repository's licence. The demo project expects them here on your own machine.
+/source/spc_gml/datafiles/spc/
+*.spc
+
+# Native build output. The finished libraries in extensions/SPC are committed,
+# so that the extension works without a compiler.
+/source/spc_native/build/
+
+# GameMaker
+*.yyp.bak
+*.old
+*.yymps
+*.yyz
+/source/spc_gml/tmp/
+/source/spc_gml/cache/
+
+# Editors and operating systems
+.vs/
+.vscode/
+.idea/
+*.user
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Python
+__pycache__/

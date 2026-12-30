@@ -1,2 +1,109 @@
 # GMEXT-SPC
-An SPC Player extension for GMS2
+
+Plays SNES music (`.spc` files) in GameMaker. The extension emulates the SNES sound hardware and feeds the result to GameMaker's own audio engine.
+
+```gml
+spc_play("spc/my_game/title.spc"); // loops forever
+spc_set_volume(80);                // 0 to 100 %
+spc_set_echo(50);                  // 0 to 100 %, 100 = as composed
+spc_set_normalize(true);           // make all songs equally loud
+spc_set_gain(3);                   // then add 3 dB
+spc_set_echo_feedback($50);        // change the echo itself, mid-song
+spc_set_channel_mute(2, true);     // silence one of the 8 channels
+spc_stop();
+```
+
+**Platforms:** macOS (Apple silicon and Intel), Windows x64 and Linux x64.
+
+## Trying the demo
+
+Open `source/spc_gml/SPC.yyp` and run it. The demo lists every song in `source/spc_gml/datafiles/spc/<game>/`. It shows the level, echo send and waveform of all eight channels, and has a control for everything the extension can do.
+
+Songs are not part of this repository, because they are copyrighted. After cloning, the project still lists the author's songs as Included Files. Builds skip the missing ones with a warning. Remove those entries and add your own `.spc` files.
+
+## Adding it to your game
+
+1. In the demo project, choose **Tools > Create Local Package** and select the extension `SPC`, the script `SPC_Functions` and the object `obj_spc_player`.
+2. In your game, choose **Tools > Import Local Package** and import everything.
+3. Add your `.spc` files as Included Files and call `spc_play()`. Don't use spaces in folder names: finished macOS builds can't find files in such folders.
+
+You don't need to place `obj_spc_player` in a room. It is created when the first song plays, and it is persistent. If your game calls `instance_deactivate_all()`, call `instance_activate_object(obj_spc_player)` afterwards, otherwise the music breaks off and continues when the object is active again.
+
+## Functions
+
+| Function | What it does |
+|---|---|
+| `spc_play(source, [loop])` | Plays a song from the start, replacing the current one. `source` is a file name or a buffer containing a whole `.spc` file. With `loop` set to `false`, the song fades out and stops at the length in its tags. Returns `false` if the file can't be played. |
+| `spc_stop()` | Stops the song. |
+| `spc_pause()`, `spc_resume()` | Pauses, and continues from the same place. |
+| `spc_is_playing()`, `spc_is_paused()` | `spc_is_playing()` stays `true` while paused. |
+| `spc_set_volume(percent, [fade_ms])`, `spc_get_volume()` | 0 to 100. `fade_ms` makes the change gradual. |
+| `spc_set_echo(percent)`, `spc_get_echo()` | Scales the echo, 0 to 100. Has no effect on songs that don't use the SNES's echo. |
+| `spc_set_gain(db)`, `spc_get_gain()` | -60 to +24 decibels. 0 leaves songs as they are. Peaks that would clip are limited. |
+| `spc_set_normalize(enabled, [target_lufs])`, `spc_get_normalize()` | Plays all songs equally loud. The target is -40 to -8 LUFS, and -18 by default. |
+| `spc_get_normalize_gain()` | The decibels that normalizing gives the current song. |
+| `spc_get_position()` | Seconds heard so far. |
+| `spc_get_info(source)` | A struct with `title`, `game`, `artist`, `dumper`, `comment`, `length` and `fade` (in seconds), or `undefined` if it isn't an SPC. Doesn't affect the current song. |
+
+### Echo unit
+
+These functions take single settings of the SNES's echo unit over from the song. They work mid-song. The song can't change a setting you have set until you pass `undefined`, which gives that setting back. They return `false` and change nothing if a value makes no sense.
+
+| Function | Values |
+|---|---|
+| `spc_set_echo_volume(left, [right])` | -128 to 127. `right` is the same as `left` if you leave it out. Negative values invert the wave. |
+| `spc_set_echo_volume_left(value)`, `spc_set_echo_volume_right(value)` | -128 to 127. |
+| `spc_set_echo_feedback(value)` | -128 to 127. How much of the echo repeats. Extreme values build up to a howl. |
+| `spc_set_echo_delay(value)` | 0 to 15, in steps of 16 ms. |
+| `spc_set_echo_fir(values)` | An array of eight values from -128 to 127: the filter each repeat passes through. `[127, 0, 0, 0, 0, 0, 0, 0]` is no filtering, and all zeros is no echo. |
+| `spc_set_echo_fir_tap(tap, value)` | One of the eight filter values. `tap` is 0 to 7. |
+| `spc_set_channel_echo(channel, enabled)`, `spc_get_channel_echo(channel)` | Whether a channel (0 to 7) is sent to the echo. |
+| `spc_reset_echo()` | Gives everything above back to the song. |
+| `spc_get_echo_settings()` | A struct with the settings in effect now: `volume_left`, `volume_right`, `feedback`, `delay` and `fir`. |
+
+You can write values signed (`-64`) or as unsigned hex (`$C0`), and both mean the same. Text works as well: `"-64"`, `"$C0"` or `"0xC0"`. Use `spc_parse_byte(text)` to check what a player typed.
+
+A song that has no echo of its own needs all of them: volume, delay, filter, and at least one channel switched on. See `echo_preset` in the demo's `obj_spc_demo`.
+
+### Channels
+
+| Function | What it does |
+|---|---|
+| `spc_set_channel_mute(channel, muted)`, `spc_get_channel_mute(channel)` | Silences one of the channels, 0 to 7. |
+| `spc_get_channel_state(channel)` | For visualizers: a struct with `left`, `right`, `echo_left`, `echo_right` (peak levels, 0 to 1), `envelope` (0 to 1), `rate` (playback speed) and `sample` (its number). |
+| `spc_get_channel_scope(channel)` | The current waveform: an array of `SPC_SCOPE_POINTS` values from -1 to 1. |
+| `spc_get_echo_state()`, `spc_get_echo_scope()` | The same for the echo: `left` and `right` levels, and the waveform. |
+
+Volume, echo, muted channels, gain and normalizing keep their settings from song to song. They are applied in this order: echo, normalizing and gain, limiter, volume.
+
+### Good to know
+
+- **Delay:** volume, pause and stop are immediate. Echo, mute, gain and normalizing are heard about 0.1 seconds after you change them, because that much sound is prepared in advance. Lower `SPC_BUFFER_COUNT` in `SPC_Functions` to shorten this. Raise it if the music has gaps when your game freezes briefly, for example while loading a room.
+- **Normalizing** measures up to the first 30 seconds of a song in the background. The first time a song is played this delays its start a little (about a quarter of a second on an Apple silicon Mac). Songs with sharp peaks may end up quieter than the target, because they are never pushed into clipping.
+- **Changing the echo is safe for the song.** On a real SNES the echo shares memory with the song, so a longer delay would destroy it. As soon as you change an echo setting, the echo moves to memory of its own.
+- **Normalizing ignores your changes.** It measures the song as composed, without muted channels or changed echo settings.
+- **One song plays at a time.**
+
+## Building the native library
+
+The finished libraries are included, so you only need this if you change the C++ code in `source/spc_native`.
+
+```sh
+source/spc_native/build.sh                # mac, windows and linux
+source/spc_native/build.sh mac            # just one
+```
+
+The script runs on macOS and lists what each target needs. On Windows you can use CMake with `source/spc_native/CMakeLists.txt` and copy the resulting `SPC_x64.dll` to `source/spc_gml/extensions/SPC`.
+
+### Tests
+
+Configure CMake with `-DSPC_TESTS=ON` to build these:
+
+- `api_test <song.spc>...` runs the exported functions on real songs.
+- `cpu_vectors` checks the SPC700 processor core, including the timing of each memory access, against the [SingleStepTests](https://github.com/SingleStepTests/spc700) vectors. Run it with `tests/run_cpu_vectors.py`.
+
+## Licence
+
+[MIT](LICENSE). Songs are not covered.
+
+The emulator was written for this project and contains no code from other players. [spcplay](https://github.com/dgrfactory/spcplay) (GPL-2.0-or-later) and Shay Green's SPC_DSP as shipped in [Furnace](https://github.com/tildearrow/furnace) (LGPL-2.1-or-later) were consulted as references. SPC_DSP was read to learn how the hardware behaves, and its output was compared with this emulator's during development.
