@@ -7,6 +7,8 @@
 extern "C" {
 double __spc_native_load(const char*, double, double);
 double __spc_native_unload();
+double __spc_native_start_at(double, double, double);
+double __spc_native_start_tick();
 double __spc_native_render(char*, double);
 double __spc_native_set_echo(double);
 double __spc_native_set_echo_param(double, double, double);
@@ -75,6 +77,8 @@ extern "C" JNIEXPORT jint JNICALL JNI_OnLoad(JavaVM* vm, void*) {
     const JNINativeMethod methods[] = {
         method("load", "(Ljava/nio/ByteBuffer;DD)D", load),
         method("unload", "()D", call0<__spc_native_unload>),
+        method("startAt", "(DDD)D", call3<__spc_native_start_at>),
+        method("startTick", "()D", call0<__spc_native_start_tick>),
         method("render", "(Ljava/nio/ByteBuffer;D)D", render),
         method("setEcho", "(D)D", call1<__spc_native_set_echo>),
         method("setEchoParam", "(DDD)D", call3<__spc_native_set_echo_param>),

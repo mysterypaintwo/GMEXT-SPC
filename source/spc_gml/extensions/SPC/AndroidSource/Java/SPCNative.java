@@ -10,6 +10,8 @@ public class SPCNative {
 
     public static native double load(ByteBuffer file, double size, double loop);
     public static native double unload();
+    public static native double startAt(double kind, double a, double b);
+    public static native double startTick();
     public static native double render(ByteBuffer out, double frames);
     public static native double setEcho(double level);
     public static native double setEchoParam(double setting, double value, double enabled);

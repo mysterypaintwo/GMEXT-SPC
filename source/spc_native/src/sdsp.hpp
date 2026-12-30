@@ -19,6 +19,16 @@ public:
     // Produces one stereo sample.
     void tick(int16_t out[2]);
 
+    // Channels that the last tick started a note on, one bit each.
+    uint8_t notes_started() const { return poll_keys ? kon_now : 0; }
+
+    // While silent, only what steers the song is worked out, not how it sounds.
+    void set_silent(bool on) { silent = on; }
+
+    // Takes over everything from another chip except the user's settings. That
+    // chip must not have been given any.
+    void continue_from(const SDsp& other);
+
     // Loudness of the echo in the final mix, 0..1. 1 is what the song asks for.
     // Only the output is scaled: the echo written back to RAM is untouched, so
     // turning echo down and up again is seamless and never disturbs the song.
@@ -119,6 +129,7 @@ private:
     bool poll_keys = true;        // toggles; KON and KOFF are read every other sample
     uint8_t kon_pending = 0, kon_now = 0, koff_now = 0;
 
+    bool silent = false;
     EchoUnit song_unit;
     uint8_t echo_page = 0;
     int echo_level = kEchoUnity, echo_target = kEchoUnity;

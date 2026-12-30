@@ -16,6 +16,8 @@ double __spc_native_load(const char*, double, double);
 double __spc_native_render(char*, double);
 double __spc_native_set_echo(double);
 double __spc_native_unload();
+double __spc_native_start_at(double, double, double);
+double __spc_native_start_tick();
 double __spc_native_set_echo_param(double, double, double);
 double __spc_native_echo_param(double);
 double __spc_native_set_channel_mute(double, double);
@@ -51,6 +53,10 @@ static Loudness measure(const std::vector<int16_t>& v) {
     LoudnessMeter m(32000);
     m.add(v.data(), v.size() / 2);
     return m.result();
+}
+
+static void wait_until_ready() {
+    while (!__spc_native_ready()) std::this_thread::sleep_for(std::chrono::milliseconds(2));
 }
 
 int main(int argc, char** argv) {
@@ -153,7 +159,7 @@ int main(int argc, char** argv) {
         // Normalizing hits the target, or stops at -1 dBFS peaks.
         __spc_native_set_normalize(1, -18);
         CHECK(__spc_native_load(file.data(), size, 1) == 1);
-        while (!__spc_native_ready()) std::this_thread::sleep_for(std::chrono::milliseconds(5));
+        wait_until_ready();
         const double applied = __spc_native_normalize_db();
         const double span = seconds < 30 ? seconds : 30;
         const Loudness after = measure(render(int(std::ceil(span * 32000 / 1024)) * 1024));
@@ -171,6 +177,56 @@ int main(int argc, char** argv) {
         CHECK(full == render(32000 * 5));
         __spc_native_unload();
         CHECK(rms(render(100)) == 0);
+
+        // Started at a tick, a song continues as if it had played until there,
+        // with the user's settings in place from the start.
+        const auto start_at = [&](double kind, double a, double b) {
+            CHECK(__spc_native_load(file.data(), size, 1) == 1);
+            CHECK(__spc_native_start_at(kind, a, b) == 1);
+            wait_until_ready();
+            return __spc_native_start_tick();
+        };
+        CHECK(start_at(0, 2 * 64000 + 2, 0) == 2 * 64000 + 2);
+        const auto later = render(32000 * 2);
+        CHECK(std::equal(later.begin(), later.end(), full.begin() + (2 * 32000 + 1) * 2));
+        for (int ch = 0; ch < 8; ch++) __spc_native_set_channel_mute(ch, 1);
+        set(0, 0); set(1, 0);
+        start_at(0, 64000, 0);
+        CHECK(rms(render(32000)) == 0);
+        for (int ch = 0; ch < 8; ch++) __spc_native_set_channel_mute(ch, 0);
+        release_all();
+        CHECK(start_at(0, 0, 0) == 0);
+        CHECK(full == render(32000 * 5));
+
+        // Notes come in order, and a place found once is the same the next time.
+        double previous = -1;
+        for (int note = 1; note <= 4; note++) {
+            const double tick = start_at(2, 0, note);
+            if (tick < 0) { CHECK(render(32000 * 5) == full); break; } // no such note
+            CHECK(tick > previous);
+            previous = tick;
+            const auto found = render(3200);
+            CHECK(start_at(2, 0, note) == tick && found == render(3200));
+            CHECK(start_at(0, tick, 0) == tick && found == render(3200));
+        }
+
+        // The song sounds much the same one round after its loop point. Which
+        // notes come is exact, but envelopes and echo need not be.
+        const double loop_tick = start_at(1, 0, 0);
+        printf("       loop point: %.3f s%s\n", loop_tick < 0 ? 0 : loop_tick / 64000, loop_tick < 0 ? " (none)" : "");
+        if (loop_tick < 0) CHECK(render(32000 * 5) == full);
+        else CHECK(rms(render(32000)) > 5);
+        CHECK(start_at(1, 0, 0) == loop_tick);
+
+        // Nonsense, and changing one's mind halfway.
+        __spc_native_load(file.data(), size, 1);
+        CHECK(__spc_native_start_at(2, 8, 1) == 0 && __spc_native_start_tick() == -1 && __spc_native_ready() == 1);
+        CHECK(__spc_native_start_at(0, NAN, 0) == 1 && __spc_native_ready() == 1);
+        __spc_native_start_at(0, 1e300, 0);
+        CHECK(__spc_native_ready() == 0);
+        __spc_native_load(file.data(), size, 1);
+        CHECK(__spc_native_ready() == 1 && __spc_native_start_tick() == 0);
+        CHECK(full == render(32000 * 5));
 
         // Without looping, a song ends at its tagged length and then is silent.
         if (seconds + fade < 40) {

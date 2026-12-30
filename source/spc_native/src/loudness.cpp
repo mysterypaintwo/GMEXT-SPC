@@ -4,9 +4,6 @@
 #include "apu.hpp"
 #include "spc_file.hpp"
 #include <cmath>
-#ifndef SPC_NO_THREADS
-#include <thread>
-#endif
 
 namespace {
 const double kPi = 3.14159265358979323846;
@@ -75,37 +72,29 @@ Loudness LoudnessMeter::result() const {
     return out;
 }
 
-LoudnessJob::LoudnessJob() : apu(new Apu), meter(Apu::kSampleRate) {}
+LoudnessJob::LoudnessJob(const std::vector<uint8_t>& file) : apu(new Apu), meter(Apu::kSampleRate) {
+    if (!apu->load_spc(file.data(), file.size())) return;
+    double seconds = spc_file::read_tags(file.data(), file.size()).seconds;
+    if (seconds <= 0 || seconds > kMeasureSeconds) seconds = kMeasureSeconds;
+    left = size_t(seconds * Apu::kSampleRate);
+}
 LoudnessJob::~LoudnessJob() = default;
 
 std::shared_ptr<LoudnessJob> LoudnessJob::start(const std::vector<uint8_t>& file) {
-    auto job = std::make_shared<LoudnessJob>();
-    if (job->apu->load_spc(file.data(), file.size())) {
-        double seconds = spc_file::read_tags(file.data(), file.size()).seconds;
-        if (seconds <= 0 || seconds > kMeasureSeconds) seconds = kMeasureSeconds;
-        job->left = size_t(seconds * Apu::kSampleRate);
-    }
-#ifndef SPC_NO_THREADS
-    std::thread([job] {
-        try {
-            job->advance(kMeasureSeconds);
-        } catch (...) { // out of memory: report silence, which means "leave as is"
-            job->done.store(true, std::memory_order_release);
-        }
-    }).detach();
-#endif
+    auto job = std::make_shared<LoudnessJob>(file);
+    BackgroundJob::start(job);
     return job;
 }
 
-void LoudnessJob::advance(double seconds) {
+bool LoudnessJob::work(double seconds) {
     const size_t kChunk = 1024;
     int16_t chunk[kChunk * 2];
-    for (auto now = int64_t(seconds * Apu::kSampleRate); now > 0 && left && !cancelled; now -= kChunk) {
+    for (auto now = int64_t(seconds * Apu::kSampleRate); now > 0 && left; now -= kChunk) {
         apu->render(chunk, kChunk);
         meter.add(chunk, kChunk);
         left -= left < kChunk ? left : kChunk;
     }
-    if (left && !cancelled) return;
+    if (left) return false;
     loudness = meter.result();
-    done.store(true, std::memory_order_release);
+    return true;
 }

@@ -7,6 +7,8 @@
 #include "spc700.hpp"
 #include <cstddef>
 
+class LoopFinder;
+
 class Apu {
 public:
     static constexpr int kSampleRate = 32000;
@@ -21,6 +23,20 @@ public:
 
     // Renders interleaved 16-bit stereo at 32 kHz.
     void render(int16_t* out, size_t frames);
+
+    // Runs for one frame that nobody hears. Leaving the sound out is faster, but
+    // then the echo is missing if the song is heard afterwards.
+    void skip(bool with_sound);
+
+    // Carries on exactly where another machine is, but with this one's user settings.
+    void continue_from(const Apu& other);
+
+    // Reports what the song does while it plays; null to stop.
+    void watch(LoopFinder* new_watcher) { watcher = new_watcher; }
+
+    // Notes started since loading: on one channel, and the frame of the last one.
+    int note_count(int channel) const { return notes[channel]; }
+    int64_t last_note() const { return last_note_frame; }
 
     // Bus interface for the CPU; each call is one cycle.
     uint8_t read(uint16_t addr);
@@ -48,6 +64,7 @@ private:
     void clock() { if ((++cycle & 15) == 0) clock_devices(); }
     void clock_devices();
     void write_control(uint8_t value);
+    void run_frame();
 
     Spc700<Apu> cpu;
     Timer timers[3];
@@ -62,4 +79,10 @@ private:
     // one sample is ever waiting.
     int16_t ready[2] = {};
     bool has_ready = false;
+
+    int64_t frame = 0;          // since loading
+    int notes[8] = {};
+    int64_t last_note_frame = 0;
+    LoopFinder* watcher = nullptr;
+    uint16_t instruction = 0;   // address of the current one
 };

@@ -7,6 +7,8 @@
 extern "C" {
 double __spc_native_load(const char*, double, double);
 double __spc_native_unload();
+double __spc_native_start_at(double, double, double);
+double __spc_native_start_tick();
 double __spc_native_render(char*, double);
 double __spc_native_set_echo(double);
 double __spc_native_set_echo_param(double, double, double);
@@ -28,6 +30,8 @@ const char* __spc_native_web_fetch(double);
 
 - (double)__spc_native_load:(char*)data arg1:(double)size arg2:(double)loop { return __spc_native_load(data, size, loop); }
 - (double)__spc_native_unload { return __spc_native_unload(); }
+- (double)__spc_native_start_at:(double)kind arg1:(double)a arg2:(double)b { return __spc_native_start_at(kind, a, b); }
+- (double)__spc_native_start_tick { return __spc_native_start_tick(); }
 - (double)__spc_native_render:(char*)out arg1:(double)frames { return __spc_native_render(out, frames); }
 - (double)__spc_native_set_echo:(double)level { return __spc_native_set_echo(level); }
 - (double)__spc_native_set_echo_param:(double)setting arg1:(double)value arg2:(double)enabled { return __spc_native_set_echo_param(setting, value, enabled); }

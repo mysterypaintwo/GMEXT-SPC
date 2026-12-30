@@ -44,18 +44,28 @@ const int kCounterRange = 30720; // common multiple of every period
 
 } // namespace
 
-void SDsp::load(const uint8_t* registers128) {
+void SDsp::continue_from(const SDsp& other) {
     uint8_t* const memory = ram;
     const int level = echo_target;
     const UserSettings settings = user;
-    *this = SDsp(memory);
+    *this = other;
+    ram = memory;
     echo_level = echo_target = level;
     user = settings;
     for (int i = 0; i < 8; i++) if (user.muted[i]) loudness_of[i] = 0;
-    std::memcpy(regs, registers128, sizeof regs);
-    kon_pending = regs[KON];
-    echo_page = regs[ESA];
     refresh_echo();
+    if (tweaked) { // nothing has been heard yet to crossfade from
+        start_user_echo();
+        user_mix = kUserMix;
+    }
+}
+
+void SDsp::load(const uint8_t* registers128) {
+    SDsp fresh(ram);
+    std::memcpy(fresh.regs, registers128, sizeof regs);
+    fresh.kon_pending = fresh.regs[KON];
+    fresh.echo_page = fresh.regs[ESA];
+    continue_from(fresh);
 }
 
 void SDsp::write(uint8_t reg, uint8_t value) {
@@ -235,7 +245,7 @@ int SDsp::run_voice(int index, int previous_output) {
 
     int output = 0;
     if (v.env > 0) {
-        const int source = regs[NON] & bit ? wrap16(noise * 2) : interpolate(v);
+        const int source = silent ? 0 : regs[NON] & bit ? wrap16(noise * 2) : interpolate(v);
         output = (source * v.env >> 11) & ~1;
     }
     r[ENVX] = uint8_t(v.env >> 4);
@@ -353,12 +363,12 @@ void SDsp::mix(const int dry[2], const int song_send[2], const int user_send[2],
         for (int ch = 0; ch < 2; ch++) part[ch] += (user_part[ch] - part[ch]) * user_mix / kUserMix;
     }
 
-    const bool silent = regs[FLG] & 0x40;
+    const bool mute_all = regs[FLG] & 0x40;
     for (int ch = 0; ch < 2; ch++) {
         if (echo_level != kEchoUnity) part[ch] = part[ch] * echo_level / kEchoUnity;
-        if (silent) part[ch] = 0;
+        if (mute_all) part[ch] = 0;
         const int main_part = wrap16(dry[ch] * s8(uint8_t(MVOLL + ch * 16)) >> 7);
-        out[ch] = silent ? int16_t(0) : int16_t(clamp16(main_part + part[ch]));
+        out[ch] = mute_all ? int16_t(0) : int16_t(clamp16(main_part + part[ch]));
     }
     meters.echo_left = std::max(meters.echo_left, std::abs(part[0]));
     meters.echo_right = std::max(meters.echo_right, std::abs(part[1]));
@@ -381,6 +391,7 @@ void SDsp::tick(int16_t out[2]) {
     int dry[2] = {}, song_send[2] = {}, user_send[2] = {}, output = 0;
     for (int i = 0; i < 8; i++) {
         output = run_voice(i, output);
+        if (silent) continue;
         int& loudness = loudness_of[i];
         loudness += user.muted[i] ? -(loudness > 0) : loudness < kMuteSteps;
         const bool sends = echo[EchoChannel0 + i];
@@ -402,6 +413,7 @@ void SDsp::tick(int16_t out[2]) {
         }
         record(i, amp[0], amp[1]);
     }
+    if (silent) return;
     mix(dry, song_send, user_send, out);
     meter_pos++;
 }

@@ -17,17 +17,21 @@
 #macro SPC_MONITOR_BYTES 2568
 #macro SPC_CHANNELS 8
 #macro SPC_SCOPE_POINTS 64
+#macro SPC_TICKS_PER_SECOND 64000 // positions in a song are counted in these
+#macro SPC_LOOP_POINT -1          // for spc_find_position()
 
 global.__spc = {
     volume: 100,
     echo: 100,
     gain: 0,
+    song_gain: 1,           // given to spc_play()
     normalize: false,
     target_lufs: -18,
     playing: false,
     paused: false,
     ending: false,          // the last of the song has been queued
-    queue: -1,              // -1 while playing: waiting for the song to be measured
+    queue: -1,              // -1 while playing: the song is still being prepared
+    start_tick: 0,          // where the song started
     voice: -1,
     // Buffers are reused for every song. GameMaker also reuses queue ids, so an
     // event from the previous queue can arrive looking like it is from the new
@@ -45,11 +49,14 @@ global.__spc = {
     silent_steps: 0,        // web only: how long nothing has been playing
 };
 
-/// @desc Plays an SPC song from the beginning, replacing any current one.
+/// @desc Plays an SPC song, replacing any current one.
+/// Starting later in the song takes a moment, because it has to be worked out in the background what it sounds like there.
 /// @param {String|Id.Buffer} source  File name, or a buffer holding a whole .spc file
+/// @param {Real|Struct} [position]  Where to start: a number of ticks (SPC_TICKS_PER_SECOND make a second), or what spc_find_position() returns
+/// @param {Real} [gain]  Makes only this song louder or quieter: 1 is unchanged, 2 is twice the amplitude, up to 16. Comes on top of spc_set_gain() and normalizing
 /// @param {Bool} [loop]  true: play forever. false: fade out and stop at the length in the file's tags (forever if it has none)
 /// @returns {Bool} false if the file is missing or is not an SPC; nothing plays in that case
-function spc_play(_source, _loop = true)
+function spc_play(_source, _position = 0, _gain = 1, _loop = true)
 {
     spc_stop();
 
@@ -61,6 +68,12 @@ function spc_play(_source, _loop = true)
     var _ok = __spc_native_load(__spc_file_argument(_data), buffer_get_size(_data), _loop);
     if (_is_file) buffer_delete(_data);
     if (!_ok) return false;
+
+    global.__spc.song_gain = clamp(_gain, 0, 16);
+    __spc_apply_gain();
+    if (is_struct(_position)) __spc_native_start_at(_position.kind, _position.channel, _position.note);
+    else if (_position == SPC_LOOP_POINT) __spc_native_start_at(1, 0, 0);
+    else if (_position > 0) __spc_native_start_at(0, _position, 0);
 
     if (instance_number(obj_spc_player) == 0)
     {
@@ -74,9 +87,30 @@ function spc_play(_source, _loop = true)
         paused = false;
         ending = false;
         frames_heard = 0;
+        start_tick = 0;
     }
-    if (__spc_native_ready()) __spc_open_queue(); // else __spc_step() does it
+    __spc_start_when_ready();
     return true;
+}
+
+/// @desc Describes a place in a song, for spc_play() to start from. It works for any song: spc_play() finds out where that place is.
+///   spc_play(song, spc_find_position(SPC_LOOP_POINT)) skips the intro
+///   spc_play(song, spc_find_position(4, 6)) starts on the 6th note of channel 4
+/// If the song has no such place, because it doesn't loop or has fewer notes, it plays from the beginning.
+/// @param {Real} channel  0 to 7, or SPC_LOOP_POINT for the place the song goes back to when it repeats
+/// @param {Real} [note]  1 for the channel's first note, 2 for the second, and so on
+/// @returns {Struct}
+function spc_find_position(_channel, _note = 1)
+{
+    if (_channel == SPC_LOOP_POINT) return { kind: 1, channel: 0, note: 0 };
+    return { kind: 2, channel: floor(_channel), note: floor(_note) };
+}
+
+/// @desc Where the current song started, in ticks. Pass this number to spc_play() to start there again without a search. 0 until the song can be heard.
+/// @returns {Real}
+function spc_get_start_position()
+{
+    return global.__spc.start_tick;
 }
 
 /// @desc Stops the song.
@@ -128,7 +162,7 @@ function spc_is_paused()
     return global.__spc.paused;
 }
 
-/// @desc Undoes everything you changed about how the song sounds: echo settings, channel echo, muted channels, spc_set_echo() and spc_set_gain(). Volume, normalizing and the position in the song stay as they are.
+/// @desc Undoes everything you changed about how the song sounds: echo settings, channel echo, muted channels, spc_set_echo() and spc_set_gain(). Volume, normalizing, the gain given to spc_play() and the position in the song stay as they are.
 /// The song continues exactly as if it had never been changed, including anything it changed itself in the meantime. This is instant no matter how long it has been playing.
 function spc_restore_song()
 {
@@ -365,7 +399,7 @@ function spc_get_echo_scope()
 function spc_set_gain(_db)
 {
     global.__spc.gain = clamp(_db, -60, 24);
-    __spc_native_set_gain(global.__spc.gain);
+    __spc_apply_gain();
 }
 
 /// @returns {Real} Decibels, -60 to 24
@@ -401,7 +435,7 @@ function spc_get_normalize_gain()
     return __spc_native_normalize_db();
 }
 
-/// @desc Seconds of the current song heard so far. Advances in steps of 16 ms.
+/// @desc Where in the current song we are, in seconds since its beginning. Keeps counting when the song repeats. Advances in steps of 16 ms.
 /// @returns {Real}
 function spc_get_position()
 {
@@ -441,6 +475,26 @@ function __spc_file_argument(_buffer)
     global.__spc.web_rate ??= __spc_native_web_rate();
     if (global.__spc.web_rate > 0) return buffer_base64_encode(_buffer, 0, buffer_get_size(_buffer));
     return buffer_get_address(_buffer);
+}
+
+/// @ignore
+function __spc_apply_gain()
+{
+    with (global.__spc) __spc_native_set_gain(gain + 20 * log10(max(song_gain, 0.00001)));
+}
+
+/// @ignore Opens the queue once the song has been measured and has got to where it starts.
+function __spc_start_when_ready()
+{
+    if (!__spc_native_ready()) return; // __spc_step() asks again
+    var _tick = __spc_native_start_tick();
+    if (_tick < 0) show_debug_message("SPC: the song has no such position, so it plays from the beginning.");
+    with (global.__spc)
+    {
+        start_tick = max(_tick, 0);
+        frames_heard = start_tick * SPC_SAMPLE_RATE / SPC_TICKS_PER_SECOND;
+    }
+    __spc_open_queue();
 }
 
 /// @ignore undefined counts: it hands the setting back to the song.
@@ -593,7 +647,7 @@ function __spc_on_audio_playback()
     }
 }
 
-/// @ignore Step event. Starts a song once it has been measured. If the queue ran dry (a long freeze, or obj_spc_player was
+/// @ignore Step event. Starts a song once it is ready. If the queue ran dry (a long freeze, or obj_spc_player was
 /// deactivated for a while), carries on from where the sound broke off.
 function __spc_step()
 {
@@ -602,7 +656,7 @@ function __spc_step()
         if (!playing || paused) return;
         if (queue == -1)
         {
-            if (__spc_native_ready()) __spc_open_queue();
+            __spc_start_when_ready();
             return;
         }
         if (audio_is_playing(voice))

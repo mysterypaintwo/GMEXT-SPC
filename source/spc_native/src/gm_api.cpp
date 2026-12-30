@@ -6,10 +6,13 @@
 #include "apu.hpp"
 #include "loudness.hpp"
 #include "output_stage.hpp"
+#include "seek_job.hpp"
 #include "spc_file.hpp"
 #include <cmath>
 #include <cstring>
+#include <map>
 #include <memory>
+#include <tuple>
 #include <unordered_map>
 #include <vector>
 
@@ -21,6 +24,8 @@
 
 namespace {
 
+const int kTicksPerFrame = 2; // the time unit of xid6 tags, 1/64000 s
+
 struct Player {
     Apu apu;
     OutputStage output;
@@ -29,6 +34,15 @@ struct Player {
 
     // Song end, in frames, when not looping. Negative means play forever.
     int64_t position = 0, fade_start = -1, fade_length = 0;
+    bool started = false;           // some of it has been rendered
+
+    // Set while looking for the place to start from. Places that took a search
+    // are remembered per song, as { file, kind, channel, number }; -1 is nowhere.
+    using Place = std::tuple<uint64_t, int, int, int>;
+    std::shared_ptr<SeekJob> seek;
+    Place seeking;
+    std::map<Place, int64_t> places;
+    int64_t start_frame = 0;        // -1 if the song has no such place
 
     double gain_db = 0;
     bool normalize = false;
@@ -40,12 +54,42 @@ struct Player {
 
     void update_gain() {
         // Snap before the first sample; glide if already playing.
-        output.set_gain(std::pow(10, (gain_db + normalize_db) / 20), position == 0);
+        output.set_gain(std::pow(10, (gain_db + normalize_db) / 20), !started);
     }
 
     void stop_measuring() {
         if (job) job->cancel();
         job.reset();
+    }
+
+    void stop_seeking() {
+        if (seek) seek->cancel();
+        seek.reset();
+    }
+
+    void start_seeking(StartPoint start) {
+        stop_seeking();
+        start_frame = 0;
+        if (file.empty()) return;
+        seeking = Place(file_hash, start.kind, start.channel, start.number);
+        if (start.kind != StartPoint::Frame) {
+            const auto known = places.find(seeking);
+            if (known != places.end()) {
+                start_frame = known->second;
+                start = StartPoint();
+                start.frame = start_frame;
+            }
+        }
+        if (start.kind == StartPoint::Frame && start.frame <= 0) return;
+#ifdef SPC_NO_THREADS
+        seek = SeekJob::start(file, start);
+#else
+        try {
+            seek = SeekJob::start(file, start);
+        } catch (...) { // no thread to be had: play it from the beginning
+            start_frame = 0;
+        }
+#endif
     }
 
     // Recomputes the normalizing gain, first starting a measurement if needed.
@@ -85,7 +129,14 @@ struct Player {
             job.reset();
             update_normalize();
         }
-        return !job;
+        if (seek && seek->finished()) {
+            apu.continue_from(seek->apu());
+            position = seek->frame();
+            start_frame = seek->found() ? position : -1;
+            if (std::get<1>(seeking) != StartPoint::Frame) places[seeking] = start_frame;
+            seek.reset();
+        }
+        return !job && !seek;
     }
 };
 
@@ -107,13 +158,15 @@ GM_EXPORT double __spc_native_load(const char* data, double size, double loop) {
     Player& p = player;
     const auto* bytes = reinterpret_cast<const uint8_t*>(data);
     p.stop_measuring();
+    p.stop_seeking();
     p.file.clear();
     if (!(size > 0) || !p.apu.load_spc(bytes, size_t(size))) return 0;
 
     p.file.assign(bytes, bytes + size_t(size));
     p.file_hash = hash(p.file);
     p.apu.dsp.set_echo_level(p.echo_level, true);
-    p.position = 0;
+    p.position = p.start_frame = 0;
+    p.started = false;
     p.fade_start = -1;
     if (loop < 0.5) {
         const spc_file::Tags t = spc_file::read_tags(bytes, size_t(size));
@@ -126,9 +179,40 @@ GM_EXPORT double __spc_native_load(const char* data, double size, double loop) {
     return 1;
 }
 
-// Gives up on any measurement in progress; the song is over.
+// Makes the song just loaded start somewhere else. It is ready a little later.
+// Kinds, numbered as in StartPoint: 0 is the tick `a` (1/64000 s), 1 the loop
+// point, 2 the note-on number `b` (from 1) of channel `a`.
+GM_EXPORT double __spc_native_start_at(double kind, double a, double b) {
+    StartPoint start;
+    if (kind == 1) {
+        start.kind = StartPoint::LoopPoint;
+    } else if (kind == 2) {
+        if (!(a >= 0 && a < 8 && b >= 1 && b < 1e9)) {
+            player.stop_seeking();
+            player.start_frame = -1;
+            return 0;
+        }
+        start.kind = StartPoint::Note;
+        start.channel = int(a);
+        start.number = int(b);
+    } else if (a > 0) {
+        start.frame = int64_t(std::fmin(a, 1e12) / kTicksPerFrame);
+    }
+    player.start_seeking(start);
+    return 1;
+}
+
+// The tick the song started at, once it is ready. -1 if it has no loop, or not
+// that many notes; then it plays from the beginning.
+GM_EXPORT double __spc_native_start_tick() {
+    player.poll();
+    return player.start_frame < 0 ? -1 : double(player.start_frame) * kTicksPerFrame;
+}
+
+// Gives up on any work in progress; the song is over.
 GM_EXPORT double __spc_native_unload() {
     player.stop_measuring();
+    player.stop_seeking();
     player.file.clear();
     return 1;
 }
@@ -148,6 +232,7 @@ GM_EXPORT double __spc_native_render(char* out, double frame_count) {
         if (left < live) live = left > 0 ? left : 0;
     }
     if (live) {
+        p.started = true;
         p.apu.dsp.clear_monitor(int(live));
         p.apu.render(samples, size_t(live));
         p.output.process(samples, size_t(live));
@@ -239,11 +324,13 @@ GM_EXPORT double __spc_native_set_normalize(double enabled, double target_lufs) 
     return 1;
 }
 
-// 0 while the loaded song is still being measured for normalizing.
+// 0 while the loaded song is still being measured for normalizing, or on its way
+// to where it should start.
 // The player calls this every step.
 GM_EXPORT double __spc_native_ready() {
 #ifdef SPC_NO_THREADS
     if (player.job) player.job->advance(0.5);
+    if (player.seek) player.seek->advance(1);
 #endif
     return player.poll() ? 1 : 0;
 }

@@ -106,6 +106,8 @@ var __spc_web = (function () {
 
 function __spc_native_load(file, size, loop) { return __spc_web.load(file, loop); }
 function __spc_native_unload() { return __spc_web.call("__spc_native_unload"); }
+function __spc_native_start_at(kind, a, b) { return __spc_web.call("__spc_native_start_at", kind, a, b); }
+function __spc_native_start_tick() { return __spc_web.call("__spc_native_start_tick"); }
 function __spc_native_render(unused, frames) { return __spc_web.render(frames); }
 function __spc_native_set_echo(level) { return __spc_web.call("__spc_native_set_echo", level); }
 function __spc_native_set_echo_param(setting, value, enabled) { return __spc_web.call("__spc_native_set_echo_param", setting, value, enabled); }

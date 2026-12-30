@@ -3,7 +3,7 @@
 //
 // Song loudness, measured by playing the start of the song in the background.
 #pragma once
-#include <atomic>
+#include "background_job.hpp"
 #include <cstddef>
 #include <cstdint>
 #include <memory>
@@ -42,25 +42,19 @@ private:
     int peak = 0;
 };
 
-// One background measurement. Dropping the last reference does not stop it;
-// call cancel() first. Nothing ever has to wait for the thread.
-//
-// With SPC_NO_THREADS (web browsers) there is no background: the game gets the
-// work done bit by bit, by calling advance() until finished().
-class LoudnessJob {
+// Measures a song in the background.
+class LoudnessJob : public BackgroundJob {
 public:
-    LoudnessJob();
-    ~LoudnessJob();
     static std::shared_ptr<LoudnessJob> start(const std::vector<uint8_t>& spc_file);
-    void advance(double seconds);
-    void cancel() { cancelled = true; }
-    bool finished() const { return done.load(std::memory_order_acquire); }
     const Loudness& result() const { return loudness; } // once finished
 
+    explicit LoudnessJob(const std::vector<uint8_t>& spc_file);
+    ~LoudnessJob() override;
+
 private:
+    bool work(double seconds) override;
     std::unique_ptr<Apu> apu;
     LoudnessMeter meter;
     size_t left = 0; // frames still to measure
-    std::atomic<bool> cancelled{ false }, done{ false };
     Loudness loudness;
 };

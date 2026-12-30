@@ -11,6 +11,8 @@ import java.nio.charset.Charset;
 public class SPC_Android {
     public double __spc_native_load(ByteBuffer file, double size, double loop) { return SPCNative.load(file, size, loop); }
     public double __spc_native_unload() { return SPCNative.unload(); }
+    public double __spc_native_start_at(double kind, double a, double b) { return SPCNative.startAt(kind, a, b); }
+    public double __spc_native_start_tick() { return SPCNative.startTick(); }
     public double __spc_native_render(ByteBuffer out, double frames) { return SPCNative.render(out, frames); }
     public double __spc_native_set_echo(double level) { return SPCNative.setEcho(level); }
     public double __spc_native_set_echo_param(double setting, double value, double enabled) { return SPCNative.setEchoParam(setting, value, enabled); }

@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: MIT
 // Copyright (c) 2026 mysterypaint
 #include "apu.hpp"
+#include "loop_finder.hpp"
 #include "spc_file.hpp"
 #include <cstring>
 
@@ -13,13 +14,53 @@ void Apu::clock_devices() {
     if (cycle % kCyclesPerSample == 0) {
         dsp.tick(ready);
         has_ready = true;
+        if (const uint8_t started = dsp.notes_started()) {
+            for (int i = 0; i < 8; i++) notes[i] += started >> i & 1;
+            last_note_frame = frame;
+            if (watcher) watcher->on_note(frame);
+        }
+        frame++;
     }
+}
+
+void Apu::run_frame() {
+    while (!has_ready) {
+        instruction = cpu.pc;
+        cpu.step();
+    }
+    has_ready = false;
+}
+
+void Apu::skip(bool with_sound) {
+    dsp.set_silent(!with_sound);
+    run_frame();
+    dsp.set_silent(false);
+}
+
+void Apu::continue_from(const Apu& other) {
+    std::memcpy(ram, other.ram, sizeof ram);
+    dsp.continue_from(other.dsp);
+    cpu.pc = other.cpu.pc;
+    cpu.a = other.cpu.a; cpu.x = other.cpu.x; cpu.y = other.cpu.y;
+    cpu.psw = other.cpu.psw; cpu.sp = other.cpu.sp;
+    cpu.halted = other.cpu.halted;
+    for (int i = 0; i < 3; i++) timers[i] = other.timers[i];
+    std::memcpy(input_ports, other.input_ports, sizeof input_ports);
+    std::memcpy(boot_view, other.boot_view, sizeof boot_view);
+    boot_mapped = other.boot_mapped;
+    dsp_address = other.dsp_address;
+    cycle = other.cycle;
+    ready[0] = other.ready[0];
+    ready[1] = other.ready[1];
+    has_ready = other.has_ready;
+    frame = other.frame;
+    std::memcpy(notes, other.notes, sizeof notes);
+    last_note_frame = other.last_note_frame;
 }
 
 void Apu::render(int16_t* out, size_t frames) {
     for (; frames; frames--, out += 2) {
-        while (!has_ready) cpu.step();
-        has_ready = false;
+        run_frame();
         out[0] = ready[0];
         out[1] = ready[1];
     }
@@ -27,6 +68,8 @@ void Apu::render(int16_t* out, size_t frames) {
 
 uint8_t Apu::read(uint16_t addr) {
     clock();
+    // The program itself is read at pc, or just before it once pc has moved on.
+    if (watcher && addr != cpu.pc && addr != uint16_t(cpu.pc - 1)) watcher->on_read(instruction, addr, frame);
     if (addr >= 0xFFC0) return boot_mapped ? boot_view[addr - 0xFFC0] : ram[addr];
     if (addr < 0xF0 || addr > 0xFF) return ram[addr];
     switch (addr) {
@@ -46,6 +89,7 @@ uint8_t Apu::read(uint16_t addr) {
 
 void Apu::write(uint16_t addr, uint8_t value) {
     clock();
+    if (watcher) watcher->on_write(addr);
     ram[addr] = value; // RAM lies under both the registers and the boot ROM
     if (addr < 0xF0 || addr > 0xFF) return;
     switch (addr) {
@@ -106,5 +150,7 @@ bool Apu::load_spc(const uint8_t* file, size_t size) {
     cpu.halted = false;
     cycle = 0;
     has_ready = false;
+    frame = last_note_frame = 0;
+    std::memset(notes, 0, sizeof notes);
     return true;
 }

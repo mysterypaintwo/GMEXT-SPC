@@ -90,3 +90,24 @@ ui_meter("echo R", _x + 90, 622, 260, 16, _heard.right, #C08030);
 ui_scope(_x + 400, 602, 516, 48, spc_get_echo_scope(), #C08030);
 
 ui_text(_x, 664, hint != "" ? hint : "Click a song to play it, or Up/Down and Enter.  Space: pause  S: stop  R: restore  1-8: mute", c_ltgray);
+
+// ---- Where songs start ----
+_y = 690;
+draw_text(_x, _y, "Start at");
+var _places = ["Beginning", "Loop point", "Note"], _px = _x + 80;
+for (var _i = 0; _i < 3; _i++)
+{
+    var _w = _i == 2 ? 55 : 95;
+    if (ui_button(_px, _y, _w, 20, _places[_i], start_from == _places[_i] ? _on : _off))
+    {
+        start_from = _places[_i];
+        play_row(selected);
+    }
+    _px += _w + 5;
+}
+start_note = ui_stepper(_px, _y, start_note, 1, 999);
+draw_text(_px + 80, _y, "of channel");
+start_channel = ui_stepper(_px + 175, _y, start_channel + 1, 1, 8) - 1; // shown as 1 to 8
+draw_text(_x + 600, _y, "Song gain " + string_format(song_gain, 1, 1));
+_new = ui_slider("song gain", _x + 740, _y, 175, 20, song_gain, 0, 4);
+if (_new != undefined) song_gain = round(_new * 10) / 10; // for the next song

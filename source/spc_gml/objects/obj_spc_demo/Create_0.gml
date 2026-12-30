@@ -48,6 +48,10 @@ info = undefined;
 message = array_length(rows) == 0 ? "No songs found. Add .spc files under Included Files, in spc/<game>/." : "";
 loop = true;
 scroll = 0;
+start_from = "Beginning"; // or "Loop point" or "Note"
+start_channel = 0;
+start_note = 1;
+song_gain = 1;          // for the next song
 link_volume = true;     // left and right echo volume move together
 
 row_height = 20;
@@ -57,7 +61,10 @@ play_row = function(_row)
 {
     if (_row < 0 || _row >= array_length(rows) || rows[_row].file == "") return;
     selected = _row;
-    var _ok = spc_play(rows[_row].file, loop);
+    var _position = 0;
+    if (start_from == "Loop point") _position = spc_find_position(SPC_LOOP_POINT);
+    if (start_from == "Note") _position = spc_find_position(start_channel, start_note);
+    var _ok = spc_play(rows[_row].file, _position, song_gain, loop);
     current = _ok ? _row : -1;
     info = _ok ? spc_get_info(rows[_row].file) : undefined;
     message = _ok ? "" : "Could not play " + rows[_row].file;
@@ -123,6 +130,16 @@ ui_button = function(_x, _y, _w, _h, _label, _colour)
     draw_set_halign(fa_left);
     draw_set_valign(fa_top);
     return _over && mouse_check_button_pressed(mb_left);
+}
+
+// A number with buttons to change it. Returns the new number.
+ui_stepper = function(_x, _y, _value, _low, _high)
+{
+    if (ui_button(_x, _y, 20, 20, "-", #404040)) _value--;
+    if (ui_button(_x + 52, _y, 20, 20, "+", #404040)) _value++;
+    _value = clamp(_value, _low, _high);
+    draw_text(_x + 26, _y, string(_value));
+    return _value;
 }
 
 // Returns the new value while dragged, otherwise undefined.

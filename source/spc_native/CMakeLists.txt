@@ -9,7 +9,7 @@ if(NOT CMAKE_BUILD_TYPE)
   set(CMAKE_BUILD_TYPE Release)
 endif()
 
-set(SPC_SOURCES src/apu.cpp src/sdsp.cpp src/spc_file.cpp src/loudness.cpp src/gm_api.cpp)
+set(SPC_SOURCES src/apu.cpp src/sdsp.cpp src/spc_file.cpp src/loudness.cpp src/loop_finder.cpp src/seek_job.cpp src/gm_api.cpp)
 find_package(Threads REQUIRED)
 
 add_library(SPC SHARED ${SPC_SOURCES})

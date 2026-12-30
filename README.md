@@ -12,6 +12,10 @@ spc_set_echo_feedback($50);        // change the echo itself, mid-song
 spc_set_channel_mute(2, true);     // silence one of the 8 channels
 spc_restore_song();                // undo all of that, keep playing
 spc_stop();
+
+spc_play(song, spc_find_position(SPC_LOOP_POINT)); // skip the intro
+spc_play(song, spc_find_position(4, 6));           // start on the 6th note of channel 4
+spc_play(song, 0, 1.5);                            // from the beginning, but louder
 ```
 
 **Platforms:** Windows, macOS, Linux, HTML5, GX.games, Android, iOS and tvOS. Not all of them have been tested yet; see [Platforms](#platforms).
@@ -36,7 +40,7 @@ You don't need to place `obj_spc_player` in a room. It is created when the first
 
 | Function | What it does |
 |---|---|
-| `spc_play(source, [loop])` | Plays a song from the start, replacing the current one. `source` is a file name or a buffer containing a whole `.spc` file. With `loop` set to `false`, the song fades out and stops at the length in its tags. Returns `false` if the file can't be played. |
+| `spc_play(source, [position], [gain], [loop])` | Plays a song, replacing the current one. `source` is a file name or a buffer containing a whole `.spc` file. `position` is where to [start](#starting-later-in-a-song), 0 by default. `gain` makes only this song louder or quieter: 1 is unchanged, 2 is twice the amplitude, up to 16. With `loop` set to `false`, the song fades out and stops at the length in its tags. Returns `false` if the file can't be played. |
 | `spc_stop()` | Stops the song. |
 | `spc_pause()`, `spc_resume()` | Pauses, and continues from the same place. |
 | `spc_is_playing()`, `spc_is_paused()` | `spc_is_playing()` stays `true` while paused. |
@@ -45,9 +49,26 @@ You don't need to place `obj_spc_player` in a room. It is created when the first
 | `spc_set_gain(db)`, `spc_get_gain()` | -60 to +24 decibels. 0 leaves songs as they are. Peaks that would clip are limited. |
 | `spc_set_normalize(enabled, [target_lufs])`, `spc_get_normalize()` | Plays all songs equally loud. The target is -40 to -8 LUFS, and -18 by default. |
 | `spc_get_normalize_gain()` | The decibels that normalizing gives the current song. |
-| `spc_restore_song()` | Undoes every change to how the song sounds: echo settings, channel echo, muted channels, `spc_set_echo()` and `spc_set_gain()`. Volume, normalizing and the position stay as they are. |
-| `spc_get_position()` | Seconds heard so far. |
+| `spc_restore_song()` | Undoes every change to how the song sounds: echo settings, channel echo, muted channels, `spc_set_echo()` and `spc_set_gain()`. Volume, normalizing, the gain given to `spc_play()` and the position stay as they are. |
+| `spc_get_position()` | Where in the song you are, in seconds since its beginning. Keeps counting when the song repeats. |
 | `spc_get_info(source)` | A struct with `title`, `game`, `artist`, `dumper`, `comment`, `length` and `fade` (in seconds), or `undefined` if it isn't an SPC. Doesn't affect the current song. |
+
+### Starting later in a song
+
+The `position` you give to `spc_play()` is one of these:
+
+| Position | Where the song starts |
+|---|---|
+| A number | At this tick. A tick is 1/64000 of a second, so 1.5 seconds is `1.5 * SPC_TICKS_PER_SECOND`. |
+| `spc_find_position(SPC_LOOP_POINT)` | Where the song goes back to when it repeats, which skips the intro. |
+| `spc_find_position(channel, note)` | On a note of a channel. Channels are 0 to 7. Notes count from 1, so `spc_find_position(4, 6)` is the 6th note of channel 4. |
+
+The song sounds exactly as it would if it had played until there, including notes and echo that are still ringing.
+
+- **It takes a moment.** The song has to be played through in the background, much faster than it sounds. On an Apple silicon Mac, finding a loop point takes about half a second, or a second for long songs. In a browser it takes one to several seconds. The game keeps running meanwhile.
+- **The second time is quicker,** because places are remembered until the game closes. To never search at all, print `spc_get_start_position()` once the song can be heard, and give that number to `spc_play()` in the finished game.
+- **If there is no such place,** because the song doesn't loop or has fewer notes, it plays from the beginning and a debug message says so. `spc_get_start_position()` is then 0.
+- **Loop points are detected,** because SPC files don't contain them: the extension watches the song until it reads the same notes again. In a test with 121 songs from four games this found a loop in the 80 that have one. A music program that works very differently might defeat it.
 
 ### Echo unit
 

@@ -12,7 +12,7 @@
 set -eu
 cd "$(dirname "$0")"
 dest=../spc_gml/extensions/SPC
-sources="src/apu.cpp src/sdsp.cpp src/spc_file.cpp src/loudness.cpp src/gm_api.cpp"
+sources="src/apu.cpp src/sdsp.cpp src/spc_file.cpp src/loudness.cpp src/loop_finder.cpp src/seek_job.cpp src/gm_api.cpp"
 flags="-std=c++17 -O2 -fvisibility=hidden -fvisibility-inlines-hidden"
 zig=${ZIG:-zig}
 
