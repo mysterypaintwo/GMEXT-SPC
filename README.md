@@ -2,21 +2,7 @@
 
 Plays SNES music (`.spc` files) in GameMaker. The extension emulates the SNES sound hardware and feeds the result to GameMaker's own audio engine.
 
-```gml
-spc_play("spc/my_game/title.spc"); // loops forever
-spc_set_volume(80);                // 0 to 100 %
-spc_set_echo(50);                  // 0 to 100 %, 100 = as composed
-spc_set_normalize(true);           // make all songs equally loud
-spc_set_gain(3);                   // then add 3 dB
-spc_set_echo_feedback($50);        // change the echo itself, mid-song
-spc_set_channel_mute(2, true);     // silence one of the 8 channels
-spc_restore_song();                // undo all of that, keep playing
-spc_stop();
-
-spc_play(song, spc_find_position(SPC_LOOP_POINT)); // skip the intro
-spc_play(song, spc_find_position(4, 6));           // start on the 6th note of channel 4
-spc_play(song, 0, 1.5);                            // from the beginning, but louder
-```
+**[Quickstart: every function and constant at a glance](#cheat-sheet)**
 
 **Platforms:** Windows, macOS, Linux, HTML5, GX.games, Android, iOS and tvOS. Not all of them have been tested yet; see [Platforms](#platforms).
 
