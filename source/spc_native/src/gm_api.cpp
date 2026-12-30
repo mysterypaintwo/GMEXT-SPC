@@ -64,11 +64,15 @@ struct Player {
                     normalize_db = std::fmin(target_lufs - m.lufs, headroom);
                 }
             } else if (!job) {
+#ifdef SPC_NO_THREADS
+                job = LoudnessJob::start(file);
+#else
                 try {
                     job = LoudnessJob::start(file);
                 } catch (...) { // no thread to be had: play it as it is
                     measured[file_hash] = Loudness();
                 }
+#endif
             }
         }
         update_gain();
@@ -236,7 +240,13 @@ GM_EXPORT double __spc_native_set_normalize(double enabled, double target_lufs) 
 }
 
 // 0 while the loaded song is still being measured for normalizing.
-GM_EXPORT double __spc_native_ready() { return player.poll() ? 1 : 0; }
+// The player calls this every step.
+GM_EXPORT double __spc_native_ready() {
+#ifdef SPC_NO_THREADS
+    if (player.job) player.job->advance(0.5);
+#endif
+    return player.poll() ? 1 : 0;
+}
 
 // The gain normalizing applies to the loaded song, in dB.
 GM_EXPORT double __spc_native_normalize_db() { player.poll(); return player.normalize_db; }
@@ -261,3 +271,8 @@ GM_EXPORT const char* __spc_native_info_string(double field) {
 GM_EXPORT double __spc_native_info_real(double field) {
     return int(field) == 0 ? info.seconds : info.fade_seconds;
 }
+
+// Web browsers can't hand over memory addresses, so there everything travels as
+// text instead; see platform/web.js. These two only do something in that version.
+GM_EXPORT double __spc_native_web_rate() { return 0; }
+GM_EXPORT const char* __spc_native_web_fetch(double) { return ""; }

@@ -25,6 +25,23 @@ for (var _g = 0; _g < array_length(_games); _g++)
     }
 }
 
+// Android and web browsers can't list included files. There, take the names from
+// a text file with one song per line, and don't open them all just for their tags.
+if (array_length(rows) == 0 && file_exists("spc_songs.txt"))
+{
+    var _list = file_text_open_read("spc_songs.txt");
+    var _game = "";
+    while (!file_text_eof(_list))
+    {
+        var _parts = string_split(string_trim(file_text_readln(_list)), "/");
+        if (array_length(_parts) != 3) continue;
+        if (_parts[1] != _game) array_push(rows, { label: _parts[1], file: "" });
+        _game = _parts[1];
+        array_push(rows, { label: filename_change_ext(_parts[2], ""), file: string_join_ext("/", _parts) });
+    }
+    file_text_close(_list);
+}
+
 selected = min(1, array_length(rows) - 1);
 current = -1;
 info = undefined;
@@ -178,10 +195,20 @@ ui_scope = function(_x, _y, _w, _h, _points, _colour)
     draw_set_colour(c_white);
 }
 
+hex_text = function(_value, _digits)
+{
+    var _text = "";
+    repeat (_digits)
+    {
+        _text = string_char_at("0123456789ABCDEF", (_value & 15) + 1) + _text;
+        _value = _value >> 4;
+    }
+    return "$" + _text;
+}
+
 byte_text = function(_value, _between)
 {
-    var _byte = _value & 255, _hex = "0123456789ABCDEF";
-    return "$" + string_char_at(_hex, _byte div 16 + 1) + string_char_at(_hex, _byte mod 16 + 1) + _between + string(_value);
+    return hex_text(_value & 255, 2) + _between + string(_value);
 }
 
 // One echo setting: name, slider and value. _set is called with a new value.

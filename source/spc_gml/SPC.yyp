@@ -15,6 +15,7 @@
   ],
   "ForcedPrefabProjectReferences":[],
   "IncludedFiles":[
+    {"$GMIncludedFile":"","%Name":"spc_songs.txt","CopyToMask":-1,"filePath":"datafiles","name":"spc_songs.txt","resourceType":"GMIncludedFile","resourceVersion":"2.0",},
     {"$GMIncludedFile":"","%Name":"01 Opening.spc","CopyToMask":-1,"filePath":"datafiles/spc/pilotwings","name":"01 Opening.spc","resourceType":"GMIncludedFile","resourceVersion":"2.0",},
     {"$GMIncludedFile":"","%Name":"02 Flight Club.spc","CopyToMask":-1,"filePath":"datafiles/spc/pilotwings","name":"02 Flight Club.spc","resourceType":"GMIncludedFile","resourceVersion":"2.0",},
     {"$GMIncludedFile":"","%Name":"03 Choose Aircraft.spc","CopyToMask":-1,"filePath":"datafiles/spc/pilotwings","name":"03 Choose Aircraft.spc","resourceType":"GMIncludedFile","resourceVersion":"2.0",},

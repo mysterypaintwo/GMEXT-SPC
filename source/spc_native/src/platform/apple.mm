@@ -1,0 +1,48 @@
+// SPDX-License-Identifier: MIT
+// Copyright (c) 2026 mysterypaint
+//
+// iOS and tvOS: passes GameMaker's method calls on to gm_api.cpp.
+#import "apple.h"
+
+extern "C" {
+double __spc_native_load(const char*, double, double);
+double __spc_native_unload();
+double __spc_native_render(char*, double);
+double __spc_native_set_echo(double);
+double __spc_native_set_echo_param(double, double, double);
+double __spc_native_echo_param(double);
+double __spc_native_set_channel_mute(double, double);
+double __spc_native_monitor(char*, double);
+double __spc_native_set_gain(double);
+double __spc_native_set_normalize(double, double);
+double __spc_native_ready();
+double __spc_native_normalize_db();
+double __spc_native_info_load(const char*, double);
+const char* __spc_native_info_string(double);
+double __spc_native_info_real(double);
+double __spc_native_web_rate();
+const char* __spc_native_web_fetch(double);
+}
+
+@implementation SPC_Apple
+
+- (double)__spc_native_load:(char*)data arg1:(double)size arg2:(double)loop { return __spc_native_load(data, size, loop); }
+- (double)__spc_native_unload { return __spc_native_unload(); }
+- (double)__spc_native_render:(char*)out arg1:(double)frames { return __spc_native_render(out, frames); }
+- (double)__spc_native_set_echo:(double)level { return __spc_native_set_echo(level); }
+- (double)__spc_native_set_echo_param:(double)setting arg1:(double)value arg2:(double)enabled { return __spc_native_set_echo_param(setting, value, enabled); }
+- (double)__spc_native_echo_param:(double)setting { return __spc_native_echo_param(setting); }
+- (double)__spc_native_set_channel_mute:(double)channel arg1:(double)muted { return __spc_native_set_channel_mute(channel, muted); }
+- (double)__spc_native_monitor:(char*)out arg1:(double)offset { return __spc_native_monitor(out, offset); }
+- (double)__spc_native_set_gain:(double)db { return __spc_native_set_gain(db); }
+- (double)__spc_native_set_normalize:(double)enabled arg1:(double)target { return __spc_native_set_normalize(enabled, target); }
+- (double)__spc_native_ready { return __spc_native_ready(); }
+- (double)__spc_native_normalize_db { return __spc_native_normalize_db(); }
+- (double)__spc_native_info_load:(char*)data arg1:(double)size { return __spc_native_info_load(data, size); }
+- (double)__spc_native_info_real:(double)field { return __spc_native_info_real(field); }
+- (double)__spc_native_web_rate { return __spc_native_web_rate(); }
+
+- (NSString*)__spc_native_info_string:(double)field { return [NSString stringWithUTF8String:__spc_native_info_string(field)] ?: @""; }
+- (NSString*)__spc_native_web_fetch:(double)what { return @""; }
+
+@end

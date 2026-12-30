@@ -1,0 +1,121 @@
+spc/pilotwings/01 Opening.spc
+spc/pilotwings/02 Flight Club.spc
+spc/pilotwings/03 Choose Aircraft.spc
+spc/pilotwings/04 Light Plane.spc
+spc/pilotwings/05 Sky Diving.spc
+spc/pilotwings/06 Rocketbelt.spc
+spc/pilotwings/07 Hangglider.spc
+spc/pilotwings/08 Failure.spc
+spc/pilotwings/09 Rough Landing.spc
+spc/pilotwings/10 Great Landing.spc
+spc/pilotwings/11 Bad Points.spc
+spc/pilotwings/12 Good Points.spc
+spc/pilotwings/13 Licence.spc
+spc/pilotwings/14 Bonus Game.spc
+spc/pilotwings/15 Game Over.spc
+spc/pilotwings/16 Secret Command.spc
+spc/pilotwings/17 Helicopter.spc
+spc/pilotwings/18 Mission Finished.spc
+spc/pilotwings/19 Successfully Rescued.spc
+spc/pilotwings/20 Pilotwing Medal.spc
+spc/pilotwings/21 Staff Roll.spc
+spc/simcity/01 Title.spc
+spc/simcity/02 Menu.spc
+spc/simcity/03a Dr. Wright.spc
+spc/simcity/03b Bonus.spc
+spc/simcity/04a Problem.spc
+spc/simcity/04b Alert.spc
+spc/simcity/05 Growth.spc
+spc/simcity/06 Village.spc
+spc/simcity/07 Town.spc
+spc/simcity/08 City.spc
+spc/simcity/09 Capital.spc
+spc/simcity/10 Metropolis.spc
+spc/simcity/11 Megalopolis.spc
+spc/simcity/12 Bad Evaluation.spc
+spc/simcity/13 Good Evaluation.spc
+spc/simcity/14 Budget.spc
+spc/simcity/15 Fired.spc
+spc/simcity/16 Congratulations.spc
+spc/simcity/17 Congratulations on Megalopolis.spc
+spc/simcity/18 Good Night.spc
+spc/simcity/99 Mario.spc
+spc/simcity/99 Park Construction.spc
+spc/tmnt_turtles_in_time/01 Turtle Power.spc
+spc/tmnt_turtles_in_time/02 Turtle Select.spc
+spc/tmnt_turtles_in_time/03 The Lady Liberty Vanishes.spc
+spc/tmnt_turtles_in_time/04 Big Apple, 3 A.M..spc
+spc/tmnt_turtles_in_time/05 Alleycat Blues.spc
+spc/tmnt_turtles_in_time/06 Sewer Surfin'.spc
+spc/tmnt_turtles_in_time/07 The Technodrome Appears.spc
+spc/tmnt_turtles_in_time/08 Technodrome ~ Let's Kick Shell!.spc
+spc/tmnt_turtles_in_time/09 Going Up.spc
+spc/tmnt_turtles_in_time/10 Shredder's Trump Card.spc
+spc/tmnt_turtles_in_time/11 Turning Back the Clock.spc
+spc/tmnt_turtles_in_time/12 Prehistoric Turtlesaurus.spc
+spc/tmnt_turtles_in_time/13 Let's Do the Time Warp Again.spc
+spc/tmnt_turtles_in_time/14 Skull & Crossbones.spc
+spc/tmnt_turtles_in_time/15 Bury My Shell at Wounded Knee.spc
+spc/tmnt_turtles_in_time/16 Neon Night-Riders.spc
+spc/tmnt_turtles_in_time/17 Star Base ~ Where No Turtle Has Gone Before.spc
+spc/tmnt_turtles_in_time/18 Climactic Battle.spc
+spc/tmnt_turtles_in_time/19 Technodrome ~ The Final Shell Shock.spc
+spc/tmnt_turtles_in_time/20 Bouncing Back.spc
+spc/tmnt_turtles_in_time/21 Bummer....spc
+spc/tmnt_turtles_in_time/22 All Clear!.spc
+spc/tmnt_turtles_in_time/23 Signing Off.spc
+spc/tmnt_turtles_in_time/24 Try Harder.spc
+spc/tmnt_turtles_in_time/25 Flying High.spc
+spc/tmnt_turtles_in_time/26 Warming Up.spc
+spc/tmnt_turtles_in_time/27 Under Pressure.spc
+spc/tmnt_turtles_in_time/28 In the Nick of Time.spc
+spc/tmnt_turtles_in_time/29 Sparring Match.spc
+spc/tmnt_turtles_in_time/30 Eye of the Turtle.spc
+spc/tmnt_turtles_in_time/31 Thanks For the Memories.spc
+spc/tmnt_turtles_in_time/99 ''Alleycat Blues''.spc
+spc/tmnt_turtles_in_time/99 ''Big Apple, 3 A.M.''.spc
+spc/tmnt_turtles_in_time/99 ''Bury My Shell at Wounded Knee''.spc
+spc/tmnt_turtles_in_time/99 ''Cowabunga!''.spc
+spc/tmnt_turtles_in_time/99 ''Neon Night-Riders''.spc
+spc/tmnt_turtles_in_time/99 ''Prehistoric Turtlesaurus''.spc
+spc/tmnt_turtles_in_time/99 ''Sewer Surfin'''.spc
+spc/tmnt_turtles_in_time/99 ''Skull & Crossbones''.spc
+spc/tmnt_turtles_in_time/99 ''Star Base ~ Where No Turtle Has Gone Before''.spc
+spc/tmnt_turtles_in_time/99 ''Technodrome ~ Let's Kick Shell!''.spc
+spc/tmnt_turtles_in_time/99 ''Technodrome ~ The Final Shell Shock''.spc
+spc/zelda_link_to_the_past/01 Title ~ Link to the Past.spc
+spc/zelda_link_to_the_past/02 Beginning of the Journey.spc
+spc/zelda_link_to_the_past/03 Seal of Seven Maidens.spc
+spc/zelda_link_to_the_past/04a Time of the Falling Rain.spc
+spc/zelda_link_to_the_past/04b Time of the Falling Rain (Storm).spc
+spc/zelda_link_to_the_past/05a Majestic Castle.spc
+spc/zelda_link_to_the_past/05b Majestic Castle (Storm).spc
+spc/zelda_link_to_the_past/06 Princess Zelda's Rescue.spc
+spc/zelda_link_to_the_past/07 Safety in the Sanctuary.spc
+spc/zelda_link_to_the_past/08 Hyrule Field Main Theme.spc
+spc/zelda_link_to_the_past/09 Kakariko Village.spc
+spc/zelda_link_to_the_past/10 Guessing-Game House.spc
+spc/zelda_link_to_the_past/11 Fortune Teller.spc
+spc/zelda_link_to_the_past/12 Soldiers of Kakariko Village.spc
+spc/zelda_link_to_the_past/13 Dank Dungeons.spc
+spc/zelda_link_to_the_past/14 Lost Ancient Ruins.spc
+spc/zelda_link_to_the_past/15 Anger of the Guardians.spc
+spc/zelda_link_to_the_past/16 Great Victory!.spc
+spc/zelda_link_to_the_past/17a The Silly Pink Rabbit!.spc
+spc/zelda_link_to_the_past/17b The Silly Pink Rabbit! (Storm).spc
+spc/zelda_link_to_the_past/18 Forest of Mystery.spc
+spc/zelda_link_to_the_past/19 Unsealing the Master Sword.spc
+spc/zelda_link_to_the_past/20 Priest of the Dark Order.spc
+spc/zelda_link_to_the_past/21 Dark Golden Land.spc
+spc/zelda_link_to_the_past/22a Black Mist.spc
+spc/zelda_link_to_the_past/22b Black Mist (Storm).spc
+spc/zelda_link_to_the_past/23 Dungeon of Shadows.spc
+spc/zelda_link_to_the_past/24 Meeting the Maidens.spc
+spc/zelda_link_to_the_past/25 The Goddess Appears.spc
+spc/zelda_link_to_the_past/26 Release of Ganon.spc
+spc/zelda_link_to_the_past/27 Ganon's Message.spc
+spc/zelda_link_to_the_past/28 The Prince of Darkness.spc
+spc/zelda_link_to_the_past/29 Power of the Gods.spc
+spc/zelda_link_to_the_past/30 Epilogue ~ Beautiful Hyrule.spc
+spc/zelda_link_to_the_past/31 Staff Roll.spc
+spc/zelda_link_to_the_past/99 Unused Sound.spc

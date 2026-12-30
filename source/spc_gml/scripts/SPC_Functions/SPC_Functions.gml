@@ -13,7 +13,7 @@
 #macro SPC_BUFFER_FRAMES 512
 #macro SPC_SAMPLE_RATE 32000
 #macro SPC_BUFFER_SETS 4
-#macro SPC_AUDIO_BYTES (SPC_BUFFER_FRAMES * 4)
+#macro SPC_AUDIO_BYTES (SPC_BUFFER_FRAMES * 8) // room for more frames: browsers play at a higher rate
 #macro SPC_MONITOR_BYTES 2568
 #macro SPC_CHANNELS 8
 #macro SPC_SCOPE_POINTS 64
@@ -38,6 +38,11 @@ global.__spc = {
     in_flight: 0,           // buffers queued and not yet heard
     muted: array_create(8, false),
     frames_heard: 0,
+    // 0, or in web browsers the rate to play at. There the extension can't reach
+    // GameMaker's memory, so files and sound go back and forth as base64 text.
+    // Unknown until the first file is opened: extensions can't be called yet here.
+    web_rate: undefined,
+    silent_steps: 0,        // web only: how long nothing has been playing
 };
 
 /// @desc Plays an SPC song from the beginning, replacing any current one.
@@ -53,7 +58,7 @@ function spc_play(_source, _loop = true)
     var _data = _is_file ? buffer_load(_source) : _source;
     if (!buffer_exists(_data)) return false;
 
-    var _ok = __spc_native_load(buffer_get_address(_data), buffer_get_size(_data), _loop);
+    var _ok = __spc_native_load(__spc_file_argument(_data), buffer_get_size(_data), _loop);
     if (_is_file) buffer_delete(_data);
     if (!_ok) return false;
 
@@ -317,7 +322,7 @@ function spc_get_channel_mute(_channel)
 
 /// @desc What a channel sounds like right now, for visualizers. All zero when stopped.
 /// @param {Real} channel  0 to 7
-/// @returns {Struct} { left, right, echo_left, echo_right, envelope, rate, sample }. left and right are peak levels from 0 to 1, echo_left and echo_right the part sent to the echo; envelope is 0 to 1; rate is the sample's playback speed (1 = 32 kHz); sample is its number
+/// @returns {Struct} { left, right, echo_left, echo_right, envelope, pitch, rate, sample }. left and right are peak levels from 0 to 1, echo_left and echo_right the part sent to the echo; envelope is 0 to 1; pitch is the SNES's pitch register, $0000 to $3FFF, where $1000 plays the sample at 32 kHz; rate is the same as a factor: the sample's playback speed (1 = 32 kHz); sample is its number
 function spc_get_channel_state(_channel)
 {
     var _at = clamp(floor(_channel), 0, 7) * 8;
@@ -327,6 +332,7 @@ function spc_get_channel_state(_channel)
         echo_left: __spc_monitor(_at + 2),
         echo_right: __spc_monitor(_at + 3),
         envelope: __spc_monitor(_at + 4),
+        pitch: round(__spc_monitor(_at + 5) * $1000),
         rate: __spc_monitor(_at + 5),
         sample: __spc_monitor(_at + 6),
     };
@@ -412,7 +418,7 @@ function spc_get_info(_source)
     var _data = _is_file ? buffer_load(_source) : _source;
     if (!buffer_exists(_data)) return undefined;
 
-    var _ok = __spc_native_info_load(buffer_get_address(_data), buffer_get_size(_data));
+    var _ok = __spc_native_info_load(__spc_file_argument(_data), buffer_get_size(_data));
     if (_is_file) buffer_delete(_data);
     if (!_ok) return undefined;
 
@@ -428,6 +434,14 @@ function spc_get_info(_source)
 }
 
 // ---- Internal: called by obj_spc_player and the functions above ----
+
+/// @ignore A whole file in a buffer, in the form the extension takes it.
+function __spc_file_argument(_buffer)
+{
+    global.__spc.web_rate ??= __spc_native_web_rate();
+    if (global.__spc.web_rate > 0) return buffer_base64_encode(_buffer, 0, buffer_get_size(_buffer));
+    return buffer_get_address(_buffer);
+}
 
 /// @ignore undefined counts: it hands the setting back to the song.
 function __spc_is_byte(_value)
@@ -495,9 +509,27 @@ function __spc_open_queue()
         set = (set + 1) mod SPC_BUFFER_SETS;
         head = 0;
         in_flight = 0;
-        queue = audio_create_play_queue(buffer_s16, SPC_SAMPLE_RATE, audio_stereo);
+        silent_steps = 0;
+        queue = audio_create_play_queue(buffer_s16, web_rate > 0 ? web_rate : SPC_SAMPLE_RATE, audio_stereo);
         for (var _i = 0; _i < SPC_BUFFER_COUNT; _i++) __spc_queue_buffer(sets[set][_i]);
-        voice = audio_play_sound(queue, 100, false, volume / 100);
+        __spc_start_voice();
+    }
+}
+
+/// @ignore
+function __spc_start_voice()
+{
+    with (global.__spc)
+    {
+        if (web_rate > 0)
+        {
+            // The HTML5 runner has no voice handles for queues. The queue itself
+            // is the handle there, and carries the volume.
+            audio_play_sound(queue, 100, false);
+            voice = queue;
+            audio_sound_gain(voice, volume / 100, 0);
+        }
+        else voice = audio_play_sound(queue, 100, false, volume / 100);
     }
 }
 
@@ -519,12 +551,23 @@ function __spc_queue_buffer(_buffer)
 {
     with (global.__spc)
     {
-        var _frames = __spc_native_render(buffer_get_address(_buffer), SPC_BUFFER_FRAMES);
+        var _web = web_rate > 0;
+        var _frames = __spc_native_render(_web ? "" : buffer_get_address(_buffer), SPC_BUFFER_FRAMES);
         if (_frames < SPC_BUFFER_FRAMES) ending = true;
         if (_frames <= 0) return;
+
         // Meters for this stretch of sound travel behind it in the same buffer.
-        __spc_native_monitor(buffer_get_address(_buffer), SPC_AUDIO_BYTES);
-        audio_queue_sound(queue, _buffer, 0, SPC_AUDIO_BYTES);
+        var _bytes = SPC_BUFFER_FRAMES * 4;
+        if (_web)
+        {
+            var _sound = __spc_native_web_fetch(0);
+            _bytes = string_length(_sound) div 4 * 3 - string_count("=", _sound);
+            buffer_base64_decode_ext(_buffer, _sound, 0);
+            buffer_base64_decode_ext(_buffer, __spc_native_web_fetch(1), SPC_AUDIO_BYTES);
+        }
+        else __spc_native_monitor(buffer_get_address(_buffer), SPC_AUDIO_BYTES);
+
+        audio_queue_sound(queue, _buffer, 0, _bytes);
         in_flight++;
     }
 }
@@ -562,7 +605,20 @@ function __spc_step()
             if (__spc_native_ready()) __spc_open_queue();
             return;
         }
-        if (audio_is_playing(voice)) return;
+        if (audio_is_playing(voice))
+        {
+            silent_steps = 0;
+            return;
+        }
+        // Browsers decode queued sound in the background, and a queue can't start
+        // (or go on, after running dry) before that is done. So keep asking.
+        if (web_rate > 0 && silent_steps < 30)
+        {
+            silent_steps++;
+            audio_stop_sound(voice);
+            __spc_start_voice();
+            return;
+        }
         if (ending) { spc_stop(); return; }
         frames_heard += in_flight * SPC_BUFFER_FRAMES; // their events were missed
         __spc_close_queue();

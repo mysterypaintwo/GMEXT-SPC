@@ -9,6 +9,8 @@
 #include <memory>
 #include <vector>
 
+class Apu;
+
 struct Loudness {
     double lufs = -70;  // integrated loudness (ITU-R BS.1770); -70 means silent
     double peak = 0;    // highest absolute sample, 1.0 = full scale
@@ -42,16 +44,23 @@ private:
 
 // One background measurement. Dropping the last reference does not stop it;
 // call cancel() first. Nothing ever has to wait for the thread.
+//
+// With SPC_NO_THREADS (web browsers) there is no background: the game gets the
+// work done bit by bit, by calling advance() until finished().
 class LoudnessJob {
 public:
-    static std::shared_ptr<LoudnessJob> start(std::vector<uint8_t> spc_file);
+    LoudnessJob();
+    ~LoudnessJob();
+    static std::shared_ptr<LoudnessJob> start(const std::vector<uint8_t>& spc_file);
+    void advance(double seconds);
     void cancel() { cancelled = true; }
     bool finished() const { return done.load(std::memory_order_acquire); }
     const Loudness& result() const { return loudness; } // once finished
 
 private:
-    void run();
-    std::vector<uint8_t> file;
+    std::unique_ptr<Apu> apu;
+    LoudnessMeter meter;
+    size_t left = 0; // frames still to measure
     std::atomic<bool> cancelled{ false }, done{ false };
     Loudness loudness;
 };

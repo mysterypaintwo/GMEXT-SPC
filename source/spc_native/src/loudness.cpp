@@ -4,7 +4,9 @@
 #include "apu.hpp"
 #include "spc_file.hpp"
 #include <cmath>
+#ifndef SPC_NO_THREADS
 #include <thread>
+#endif
 
 namespace {
 const double kPi = 3.14159265358979323846;
@@ -73,29 +75,37 @@ Loudness LoudnessMeter::result() const {
     return out;
 }
 
-std::shared_ptr<LoudnessJob> LoudnessJob::start(std::vector<uint8_t> spc_file) {
+LoudnessJob::LoudnessJob() : apu(new Apu), meter(Apu::kSampleRate) {}
+LoudnessJob::~LoudnessJob() = default;
+
+std::shared_ptr<LoudnessJob> LoudnessJob::start(const std::vector<uint8_t>& file) {
     auto job = std::make_shared<LoudnessJob>();
-    job->file = std::move(spc_file);
-    std::thread([job] { job->run(); }).detach();
+    if (job->apu->load_spc(file.data(), file.size())) {
+        double seconds = spc_file::read_tags(file.data(), file.size()).seconds;
+        if (seconds <= 0 || seconds > kMeasureSeconds) seconds = kMeasureSeconds;
+        job->left = size_t(seconds * Apu::kSampleRate);
+    }
+#ifndef SPC_NO_THREADS
+    std::thread([job] {
+        try {
+            job->advance(kMeasureSeconds);
+        } catch (...) { // out of memory: report silence, which means "leave as is"
+            job->done.store(true, std::memory_order_release);
+        }
+    }).detach();
+#endif
     return job;
 }
 
-void LoudnessJob::run() {
-    try {
-        auto apu = std::make_unique<Apu>();
-        if (apu->load_spc(file.data(), file.size())) {
-            double seconds = spc_file::read_tags(file.data(), file.size()).seconds;
-            if (seconds <= 0 || seconds > kMeasureSeconds) seconds = kMeasureSeconds;
-
-            LoudnessMeter meter(Apu::kSampleRate);
-            int16_t chunk[1024 * 2];
-            const auto total = size_t(seconds * Apu::kSampleRate);
-            for (size_t played = 0; played < total && !cancelled; played += 1024) {
-                apu->render(chunk, 1024);
-                meter.add(chunk, 1024);
-            }
-            loudness = meter.result();
-        }
-    } catch (...) {} // out of memory: report silence, which means "leave as is"
+void LoudnessJob::advance(double seconds) {
+    const size_t kChunk = 1024;
+    int16_t chunk[kChunk * 2];
+    for (auto now = int64_t(seconds * Apu::kSampleRate); now > 0 && left && !cancelled; now -= kChunk) {
+        apu->render(chunk, kChunk);
+        meter.add(chunk, kChunk);
+        left -= left < kChunk ? left : kChunk;
+    }
+    if (left && !cancelled) return;
+    loudness = meter.result();
     done.store(true, std::memory_order_release);
 }

@@ -38,7 +38,7 @@ if (_new != undefined) spc_set_gain(round(_new));
 ui_text(_x + 170, 74, "Level (L / R)", c_ltgray);
 ui_text(_x + 310, 74, "Echo send (L / R)", c_ltgray);
 ui_text(_x + 480, 74, "Waveform", c_ltgray);
-ui_text(_x + 780, 74, "Sample   Speed", c_ltgray);
+ui_text(_x + 780, 74, "Sample   Pitch", c_ltgray);
 for (var _i = 0; _i < SPC_CHANNELS; _i++)
 {
     var _cy = 96 + _i * 40;
@@ -53,7 +53,7 @@ for (var _i = 0; _i < SPC_CHANNELS; _i++)
     ui_meter("ER" + string(_i), _x + 310, _cy + 18, 160, 12, _channel.echo_right, #C08030);
     ui_scope(_x + 480, _cy, 290, 34, spc_get_channel_scope(_i), _muted ? c_gray : #40C060);
     if (_channel.envelope > 0)
-        draw_text(_x + 780, _cy + 7, string_format(_channel.sample, 3, 0) + "      x" + string_format(_channel.rate, 1, 2));
+        draw_text(_x + 780, _cy + 7, hex_text(_channel.sample, 2) + "      " + hex_text(_channel.pitch, 4));
 }
 
 // ---- Echo unit ----

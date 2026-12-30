@@ -14,13 +14,15 @@ spc_restore_song();                // undo all of that, keep playing
 spc_stop();
 ```
 
-**Platforms:** macOS (Apple silicon and Intel), Windows x64 and Linux x64.
+**Platforms:** Windows, macOS, Linux, HTML5, GX.games, Android, iOS and tvOS. Not all of them have been tested yet; see [Platforms](#platforms).
 
 ## Trying the demo
 
 Open `source/spc_gml/SPC.yyp` and run it. The demo lists every song in `source/spc_gml/datafiles/spc/<game>/`. It shows the level, echo send and waveform of all eight channels, and has a control for everything the extension can do.
 
 Songs are not part of this repository, because they are copyrighted. After cloning, the project still lists the author's songs as Included Files. Builds skip the missing ones with a warning. Remove those entries and add your own `.spc` files.
+
+Android and HTML5 games can't list the files inside them. There the demo reads the names from the included file `spc_songs.txt`, so update that too.
 
 ## Adding it to your game
 
@@ -72,7 +74,7 @@ A song that has no echo of its own needs all of them: volume, delay, filter, and
 | Function | What it does |
 |---|---|
 | `spc_set_channel_mute(channel, muted)`, `spc_get_channel_mute(channel)` | Silences one of the channels, 0 to 7. |
-| `spc_get_channel_state(channel)` | For visualizers: a struct with `left`, `right`, `echo_left`, `echo_right` (peak levels, 0 to 1), `envelope` (0 to 1), `rate` (playback speed) and `sample` (its number). |
+| `spc_get_channel_state(channel)` | For visualizers: a struct with `left`, `right`, `echo_left`, `echo_right` (peak levels, 0 to 1), `envelope` (0 to 1), `pitch` (the SNES's pitch register, `$0000` to `$3FFF`; `$1000` is normal speed), `rate` (the same as a factor, 1 is normal speed) and `sample` (its number). |
 | `spc_get_channel_scope(channel)` | The current waveform: an array of `SPC_SCOPE_POINTS` values from -1 to 1. |
 | `spc_get_echo_state()`, `spc_get_echo_scope()` | The same for the echo: `left` and `right` levels, and the waveform. |
 
@@ -87,22 +89,46 @@ Volume, echo, muted channels, gain and normalizing keep their settings from song
 - **Normalizing ignores your changes.** It measures the song as composed, without muted channels or changed echo settings.
 - **One song plays at a time.**
 
+## Platforms
+
+| Platform | State |
+|---|---|
+| macOS (Apple silicon and Intel) | Tested in GameMaker, VM and YYC. |
+| GX.games | Tested in GameMaker's own runner, in WebKit (Safari's engine). |
+| HTML5 | Tested with GameMaker's compiler and open-source HTML5 runner, in WebKit. |
+| Linux x64 | The library passes its tests on Linux. Not tried in GameMaker yet. |
+| Linux ARM64 | The library passes its tests on Linux. Not tried in GameMaker yet. |
+| Windows x64 | Compiled, never run. |
+| Linux ARM (32-bit) | Compiled, never run. |
+| Android (arm64-v8a, armeabi-v7a, x86_64) | Compiled. The Java and native parts work together in a desktop Java VM. Never run on Android. |
+| iOS, tvOS (devices and simulators) | Compiled. The same code works on macOS. Never run on a device. |
+| Consoles | Not supported. They need libraries built with each console's private SDK. The C++ code has no dependencies, so licensed developers can compile it themselves. |
+
+If you try one of the untested platforms, please open an issue and say how it went.
+
+On the web:
+
+- Browsers only allow sound after the player has clicked or pressed a key, so start the music after that.
+- Normalizing takes about a second to measure a song the first time, because browsers have no background threads for it.
+- HTML5 logs "Audio queue has no queued buffers" when a song starts. It is harmless.
+
 ## Building the native library
 
 The finished libraries are included, so you only need this if you change the C++ code in `source/spc_native`.
 
 ```sh
-source/spc_native/build.sh                # mac, windows and linux
-source/spc_native/build.sh mac            # just one
+source/spc_native/build.sh                # everything
+source/spc_native/build.sh mac web        # just these
 ```
 
-The script runs on macOS and lists what each target needs. On Windows you can use CMake with `source/spc_native/CMakeLists.txt` and copy the resulting `SPC_x64.dll` to `source/spc_gml/extensions/SPC`.
+The script runs on macOS and lists the targets and what each one needs. On Windows you can use CMake with `source/spc_native/CMakeLists.txt` and copy the resulting `SPC_x64.dll` to `source/spc_gml/extensions/SPC`.
 
 ### Tests
 
 Configure CMake with `-DSPC_TESTS=ON` to build these:
 
 - `api_test <song.spc>...` runs the exported functions on real songs.
+- `node tests/web_test.js <song.spc>...` does the same for the web version, `SPC.js`. It needs no CMake.
 - `cpu_vectors` checks the SPC700 processor core, including the timing of each memory access, against the [SingleStepTests](https://github.com/SingleStepTests/spc700) vectors. Run it with `tests/run_cpu_vectors.py`.
 
 ## Licence
