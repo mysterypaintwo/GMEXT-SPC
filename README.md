@@ -8,9 +8,9 @@ Plays SNES music (`.spc` files) in GameMaker. The extension emulates the SNES so
 
 ## Trying the demo
 
-Open `source/spc_gml/SPC.yyp` and run it. The demo lists every song in `source/spc_gml/datafiles/spc/<game>/`. It shows the level, echo send and waveform of all eight channels, and has a control for everything the extension can do.
+Open `source/spc_gml/SPC.yyp` and run it. The demo lists every song in `source/spc_gml/datafiles/spc/<game>/music/`. [Below](#getting-songs-and-effects-from-your-own-roms) is how to make them from your own ROMs. It shows the level, echo send and waveform of all eight channels, and has a control for everything the extension can do.
 
-Songs are not part of this repository, because they are copyrighted. After cloning, the project still lists the author's songs as Included Files. Builds skip the missing ones with a warning. Remove those entries and add your own `.spc` files.
+Songs are not part of this repository, because they are copyrighted. After cloning, the project still lists the songs of all supported games as Included Files. Builds skip the missing ones with a warning. To use other `.spc` files, put them in the same folders and add them as Included Files.
 
 Android and HTML5 games can't list the files inside them. There the demo reads the names from the included file `spc_songs.txt`, so update that too.
 
@@ -43,8 +43,18 @@ The folder can be left out if it is `dungeons-of-infinity`, next to this reposit
 `tools/dump_spc.py` makes `.spc` files of all the music and sound effects in a game, straight from a ROM that you own. It needs Python 3.8 or newer and nothing else. No game data comes with it.
 
 ```sh
-python3 tools/dump_spc.py "SimCity (USA).sfc" "Pilotwings (USA).sfc" -o source/spc_sfx_demo/datafiles/spc
+python3 tools/dump_spc.py "SimCity (USA).sfc" "Pilotwings (USA).sfc"
 ```
+
+This fills all three projects at once. Each gets the files that it lists as Included Files, under the names that it lists:
+
+| Project | Gets | Names |
+|---|---|---|
+| Music demo | all songs | `zelda3/music/02 Hyrule Field.spc` |
+| Sound effects demo | all songs and effects | `zelda3/music/02 Hyrule Field.spc` |
+| Zdoi sound test | what the game uses | `zelda3/music/02_hyrule_field.spc` |
+
+At the end it says which games each project still lacks. To fill the game itself too, add `--also ../dungeons-of-infinity`. To get every file in a folder of your own instead, add `-o folder`.
 
 | Game | Songs | Effects | Tried with |
 |---|---|---|---|
@@ -57,9 +67,9 @@ python3 tools/dump_spc.py "SimCity (USA).sfc" "Pilotwings (USA).sfc" -o source/s
 | Super Metroid | 39 | 220 | Japan/USA |
 | Teenage Mutant Ninja Turtles IV: Turtles in Time | 35 | 120 | USA |
 
-- With these versions, the sound effects demo already lists every file as an Included File. Entries without a file only cause a warning.
+- The projects already list the files of these versions. Entries without a file only cause a warning.
 - `--only music` or `--only sfx` dumps just one kind.
-- `--lowercase` names files like `02_hyrule_field.spc` instead of `02 Hyrule Field.spc`. *Dungeons of Infinity* and the Zdoi sound test use these names. The sound effects demo lists the names without it. The game lists only the files it uses, so dump to another folder and copy those to `game/datafiles/spc/`.
+- `--lowercase`, together with `-o`, names files like `02_hyrule_field.spc` instead of `02 Hyrule Field.spc`.
 - Files are named after the number the game itself uses, in hex. In names such as `2-0A`, the first digit is the port of the sound chip that the game sends the number to. Songs of games that load them in sets have the set in front, as in `2-0E P Switch` or `SMB3-10 Airship`. The files are tagged with title and game, but not with a length, so `spc_play()` never fades them out.
 - Numbers that make no sound are skipped and listed.
 - Other games need to be added to `tools/games.py`: where the game keeps its sound data, and how its sound program is told to play something.

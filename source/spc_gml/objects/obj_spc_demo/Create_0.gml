@@ -1,4 +1,5 @@
-// Lists every song in the included files folder "spc", one subfolder per game.
+// Lists every song in the included files folder "spc", as tools/dump_spc.py writes
+// them: spc/<game>/music.
 rows = [];          // { label, file }; file is "" for a heading
 var _games = [];
 for (var _dir = file_find_first("spc/*", fa_directory); _dir != ""; _dir = file_find_next())
@@ -8,7 +9,7 @@ array_sort(_games, true);
 
 for (var _g = 0; _g < array_length(_games); _g++)
 {
-    var _path = "spc/" + _games[_g] + "/";
+    var _path = "spc/" + _games[_g] + "/music/";
     var _songs = [];
     for (var _file = file_find_first(_path + "*.spc", 0); _file != ""; _file = file_find_next())
         array_push(_songs, _file);
@@ -26,7 +27,7 @@ for (var _g = 0; _g < array_length(_games); _g++)
 }
 
 // Android and web browsers can't list included files. There, take the names from
-// a text file with one song per line, and don't open them all just for their tags.
+// a text file with one song per line, such as spc/zelda3/music/01 Title.spc, and don't open them all just for their tags.
 if (array_length(rows) == 0 && file_exists("spc_songs.txt"))
 {
     var _list = file_text_open_read("spc_songs.txt");
@@ -34,10 +35,10 @@ if (array_length(rows) == 0 && file_exists("spc_songs.txt"))
     while (!file_text_eof(_list))
     {
         var _parts = string_split(string_trim(file_text_readln(_list)), "/");
-        if (array_length(_parts) != 3) continue;
+        if (array_length(_parts) != 4 || _parts[2] != "music") continue;
         if (_parts[1] != _game) array_push(rows, { label: _parts[1], file: "" });
         _game = _parts[1];
-        array_push(rows, { label: filename_change_ext(_parts[2], ""), file: string_join_ext("/", _parts) });
+        array_push(rows, { label: filename_change_ext(_parts[3], ""), file: string_join_ext("/", _parts) });
     }
     file_text_close(_list);
 }
@@ -45,7 +46,7 @@ if (array_length(rows) == 0 && file_exists("spc_songs.txt"))
 selected = min(1, array_length(rows) - 1);
 current = -1;
 info = undefined;
-message = array_length(rows) == 0 ? "No songs found. Add .spc files under Included Files, in spc/<game>/." : "";
+message = array_length(rows) == 0 ? "No songs found. Add .spc files under Included Files, in spc/<game>/music/." : "";
 loop = true;
 scroll = 0;
 start_from = "Beginning"; // or "Loop point" or "Note"

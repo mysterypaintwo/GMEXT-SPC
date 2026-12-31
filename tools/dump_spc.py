@@ -4,7 +4,11 @@
 """Makes .spc files of all the music and sound effects in a SNES game, straight
 from a ROM of your own. Needs Python 3.8 or newer and nothing else.
 
-    python3 dump_spc.py game.sfc [more.sfc ...] [-o folder]
+    python3 dump_spc.py game.sfc [more.sfc ...]
+
+This puts them in all the projects of this repository. Each gets the files that it
+lists as Included Files, under the names that it lists. To get everything in a
+folder of your own instead, add -o folder.
 """
 import argparse
 import copy
@@ -16,6 +20,45 @@ from games import UnsupportedRom, identify
 from spc700 import Apu
 
 SECOND = 1024000  # cycles
+SOURCE = pathlib.Path(__file__).resolve().parents[1] / "source"
+PROJECTS = ("spc_gml", "spc_sfx_demo", "zdoi_sound_test")
+
+
+class Project:
+    """A GameMaker project, which gets the files that it lists."""
+
+    def __init__(self, folder):
+        found = [*folder.glob("*.yyp"), *folder.glob("game/*.yyp")]
+        if not found:
+            raise OSError("no GameMaker project in %s" % folder)
+        self.name = found[0].stem
+        self.out = found[0].parent / "datafiles/spc"
+        self.listed = {"/".join(path) for path in re.findall(
+            r'"filePath":"datafiles/spc/([^"]*)","name":"([^"]*[.]spc)"', found[0].read_text(encoding="utf-8"))}
+        self.written = 0
+
+    def names(self, sound_folder, name):
+        return {path for path in (sound_folder + name + ".spc", sound_folder + lowercase(name) + ".spc")
+                if path in self.listed}
+
+    def report(self):
+        missing = sorted(path for path in self.listed if not (self.out / path).exists())
+        print("%s: wrote %d files" % (self.name, self.written)
+              + (", still lacks %d of %d (%s)" % (len(missing), len(self.listed),
+                 ", ".join(sorted({path.split("/")[0] for path in missing}))) if missing else ", has all %d" % len(self.listed)))
+
+
+class Folder:
+    """A plain folder, which gets everything."""
+
+    def __init__(self, out, lower):
+        self.name, self.out, self.lower, self.written = out, out, lower, 0
+
+    def names(self, sound_folder, name):
+        return {sound_folder + (lowercase(name) if self.lower else name) + ".spc"}
+
+    def report(self):
+        print("%s: wrote %d files" % (self.name, self.written))
 
 
 def boot(game):
@@ -60,7 +103,7 @@ def lowercase(name):
     return re.sub(r"[^a-z0-9-]+", "_", re.sub(r"['.!]", "", name.lower())).strip("_")
 
 
-def dump(path, out, only, lower):
+def dump(path, targets, only):
     game = identify(path.read_bytes())
     ready = boot(game)
     counts, silent = {"music": 0, "sfx": 0}, []
@@ -72,12 +115,15 @@ def dump(path, out, only, lower):
         if not makes_sound(apu, 10 if sound.folder == "music" else 3):  # some songs fade in
             silent.append("%s/%s" % (sound.folder, sound.name))
             continue
-        target = out / game.folder / sound.folder / ((lowercase(sound.name) if lower else sound.name) + ".spc")
-        target.parent.mkdir(parents=True, exist_ok=True)
-        target.write_bytes(data)
+        for target in targets:
+            for name in target.names("%s/%s/" % (game.folder, sound.folder), sound.name):
+                file = target.out / name
+                file.parent.mkdir(parents=True, exist_ok=True)
+                file.write_bytes(data)
+                target.written += 1
         counts[sound.folder] += 1
-    print("%s: %d songs and %d sound effects in %s"
-          % (path.name, counts["music"], counts["sfx"], out / game.folder))
+    print("%s: %d songs and %d sound effects"
+          % (path.name, counts["music"], counts["sfx"]))
     if silent:
         print("  skipped, because nothing is heard: " + ", ".join(silent))
 
@@ -88,20 +134,34 @@ def main():
                                             "Kirby Super Star, Super Mario World, Super Metroid, "
                                             "Super Mario All-Stars.")
     parser.add_argument("roms", nargs="+", type=pathlib.Path, metavar="rom")
-    parser.add_argument("-o", "--out", type=pathlib.Path, default=pathlib.Path("spc"),
-                        help="folder to write to (default: spc)")
+    parser.add_argument("-o", "--out", type=pathlib.Path,
+                        help="write everything to this folder instead of to the projects")
+    parser.add_argument("--also", type=pathlib.Path, action="append", default=[], metavar="PROJECT",
+                        help="folder of another GameMaker project to fill as well, "
+                             "such as ../dungeons-of-infinity")
     parser.add_argument("--only", choices=("music", "sfx"))
     parser.add_argument("--lowercase", action="store_true",
-                        help="name files like 02_hyrule_field.spc instead of 02 Hyrule Field.spc, "
+                        help="with -o: name files like 02_hyrule_field.spc instead of 02 Hyrule Field.spc, "
                              "as Dungeons of Infinity does")
     args = parser.parse_args()
+    if args.out and args.also:
+        parser.error("--also cannot be used with -o")
+    if args.lowercase and not args.out:
+        parser.error("--lowercase only works with -o: projects get the names that they list")
+    try:
+        targets = ([Folder(args.out, args.lowercase)] if args.out
+                   else [Project(folder) for folder in [SOURCE / name for name in PROJECTS] + args.also])
+    except OSError as error:
+        sys.exit(str(error))
     failed = False
     for path in args.roms:
         try:
-            dump(path, args.out, args.only, args.lowercase)
+            dump(path, targets, args.only)
         except (UnsupportedRom, OSError, RuntimeError) as error:
             print("%s: %s" % (path.name, error), file=sys.stderr)
             failed = True
+    for target in targets:
+        target.report()
     return failed
 
 

@@ -18,7 +18,11 @@ for (var _i = 0; _i < list.rows && scroll + _i < array_length(rows); _i++)
 var _x = 355, _y = 10;
 var _state = !spc_is_playing() ? "Stopped" : (spc_is_paused() ? "Paused" : "Playing");
 if (info != undefined)
-    _state += ": " + info.title + " - " + info.artist + "   " + time_text(spc_get_position(true)) + " / " + time_text(info.length + info.fade);
+{
+    // Songs from tools/dump_spc.py have no artist or length in their tags.
+    _state += ": " + info.title + (info.artist != "" ? " - " + info.artist : "") + "   " + time_text(spc_get_position(true));
+    if (info.length > 0) _state += " / " + time_text(info.length + info.fade);
+}
 ui_text(_x, _y, ui_fit(message != "" ? message : _state, 640), message != "" ? #FF8080 : c_white);
 
 if (ui_button(1010, _y, 60, 20, spc_is_paused() ? "Resume" : "Pause", _off)) { if (spc_is_paused()) spc_resume(); else spc_pause(); }
