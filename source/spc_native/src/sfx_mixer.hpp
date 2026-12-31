@@ -26,9 +26,15 @@ public:
     // The times are in seconds, and 0 turns them off. Delay: it waits this long from
     // now. Length: it ends this long after play(), no sooner and no later. Repeat: it
     // starts over each time this has passed. GainTime: how long the next changes of
-    // the gain take. SongEcho, 0 or 1: the song's settings of the channels it is on
-    // decide whether it goes to the echo, not its own.
-    enum Setting { Pitch, Speed, Pan, Gain, Paused, Delay, Length, Repeat, GainTime, SongEcho };
+    // the gain take. Echo: one of the modes below.
+    enum Setting { Pitch, Speed, Pan, Gain, Paused, Delay, Length, Repeat, GainTime, Echo };
+
+    // Whether an effect goes to the song's echo: if it was made to, if the song's own
+    // voice on the same channel does, always, or never.
+    enum EchoMode { EchoAsMade, EchoAsSong, EchoOn, EchoOff };
+
+    // Makes up for a gain that is applied to the echo later. See OutputStage.
+    double echo_scale = 1;
     bool set(int id, int setting, double value);    // false if there is no such effect
 
     void stop(int id);                      // 0: all. Fades out within 8 ms
@@ -66,7 +72,7 @@ private:
         int fade = kFade;                   // counts down once stopped
         // In samples. The last two are 0 if not set.
         int64_t delay = 0, age = 0, since_start = 0, length = 0, repeat = 0;
-        bool song_echo = false;
+        int echo = EchoAsMade;
     };
     struct Owner { int id = 0, voice = 0, silence = 0; };
 

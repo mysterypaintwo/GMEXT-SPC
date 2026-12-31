@@ -55,7 +55,7 @@ void SDsp::continue_from(const SDsp& other) {
     echo_level = echo_target = level;
     user = settings;
     takeover = effects;
-    waiting = 0;
+    waiting = effects.taken; // or the channels would never come back if the effects are over by now
     for (int i = 0; i < 8; i++) yielded[i] = effects.taken >> i & 1 ? kMuteSteps : 0;
     for (int i = 0; i < 8; i++) if (user.muted[i]) loudness_of[i] = 0;
     refresh_echo();
@@ -441,8 +441,9 @@ bool SDsp::add_effect(int channel, int amp[2], int song_send[2], int user_send[2
     const bool sends = user.overridden[setting] ? user.value[setting] : wants;
     for (int ch = 0; ch < 2; ch++) {
         const int effect = takeover.amp[channel][ch];
-        if (wants) song_send[ch] = clamp16(song_send[ch] + effect);
-        if (sends) user_send[ch] = clamp16(user_send[ch] + effect);
+        const int echoed = takeover.echo_amp[channel][ch];
+        if (wants) song_send[ch] = clamp16(song_send[ch] + echoed);
+        if (sends) user_send[ch] = clamp16(user_send[ch] + echoed);
         amp[ch] = clamp16(amp[ch] + effect); // for the meters
     }
     return sends;

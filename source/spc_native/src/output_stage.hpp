@@ -20,6 +20,13 @@ public:
         if (immediate) effects_gain = linear;
     }
 
+    // The echo of effects comes out with the song, so it gets the song's gain. What
+    // goes into it is multiplied by this, which keeps it in proportion to the effects.
+    // Within limits: a song that is faded out takes the echo with it.
+    double echo_correction() const {
+        return gain * 8 > effects_gain ? effects_gain / gain : 8;
+    }
+
     // Adds the effects, if any, to the song. Without a song, `samples` is just the
     // echo of the effects. Leaves the samples exactly as they are when there is
     // nothing to add and the gain is 1.

@@ -59,6 +59,7 @@ public:
         uint8_t taken = 0, sends = 0;   // one bit per channel; sends: to the echo
         uint8_t follows = 0;            // to the echo if the song's own voice is
         int amp[8][2] = {};             // after the voice's own volume
+        int echo_amp[8][2] = {};        // the same for what goes to the echo
     } takeover;
 
     // What a voice contributed to the last tick, before the main volume.

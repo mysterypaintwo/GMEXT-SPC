@@ -17,6 +17,10 @@ const int kNeverHeard = 3 * kSecond;
 // Games take a moment to start a note. That much is left out.
 const int kLeadIn = kSecond / 10;
 const double kGlide = 1.0 / 800; // of what is left to the new gain, per sample
+// Below this gain an effect is not worth taking a channel from the song.
+const double kUnheard = 1e-3;
+// More than this, unless its own gain is higher, would overload the echo.
+const double kMostEchoGain = 4;
 const int kRepeatFade = 64; // samples before it starts over, against clicks
 }
 
@@ -66,7 +70,7 @@ bool SfxMixer::set(int id, int setting, double value) {
         case Length: e->length = std::llround(value * kSecond); return true;
         case Repeat: e->repeat = std::llround(value * kSecond); return true;
         case GainTime: e->gain_time = int(std::lround(value * kSecond)); return true;
-        case SongEcho: e->song_echo = value != 0; return true;
+        case Echo: e->echo = int(value); return true;
         default: return false;
         }
     }
@@ -169,13 +173,21 @@ void SfxMixer::tick(SDsp::Takeover& takeover, int dry[2]) {
         int sum[2] = {};
         double gain = e.gain * e.fade / kFade * e.presence / kFade;
         if (left < kRepeatFade) gain = gain * double(left) / kRepeatFade;
+        const bool turned_down = e.gain < kUnheard;
+        const double echo_gain = echo_scale == 1 ? gain
+            : std::min(gain * echo_scale, std::max(gain, kMostEchoGain));
         for (int v = 0; v < 8; v++) {
             const int* const amp = dsp.voice_output(v);
             const bool audible = amp[0] || amp[1];
             sounds |= audible;
-            // A note can also go silent and swell up again.
-            const bool back = audible && e.target[v] >= 0 && owners[e.target[v]].id == 0;
-            if (new_note(e, v) || back) claim(e, v);
+            const bool starts = new_note(e, v);
+            if (turned_down) {
+                if (e.target[v] >= 0 && owners[e.target[v]].id == e.id) owners[e.target[v]] = Owner();
+                continue;
+            }
+            // A note can also go silent and swell up again, or the whole effect.
+            const bool back = audible && e.notes[v] > 0 && (e.target[v] < 0 || owners[e.target[v]].id == 0);
+            if (starts || back) claim(e, v);
             if (e.target[v] < 0) continue;
             Owner& owner = owners[e.target[v]];
             if (owner.id != e.id || owner.voice != v) continue;
@@ -184,10 +196,12 @@ void SfxMixer::tick(SDsp::Takeover& takeover, int dry[2]) {
 
             const uint8_t bit = uint8_t(1 << e.target[v]);
             takeover.taken |= bit;
-            if (e.song_echo) takeover.follows |= bit;
-            else if (dsp.echo_setting(SDsp::EchoChannel0 + v)) takeover.sends |= bit;
+            if (e.echo == EchoAsSong) takeover.follows |= bit;
+            else if (e.echo == EchoOn) takeover.sends |= bit;
+            else if (e.echo == EchoAsMade && dsp.echo_setting(SDsp::EchoChannel0 + v)) takeover.sends |= bit;
             for (int ch = 0; ch < 2; ch++) {
                 takeover.amp[e.target[v]][ch] = int(amp[ch] * gain);
+                takeover.echo_amp[e.target[v]][ch] = int(amp[ch] * echo_gain);
                 // The chip clips the sum of its voices. Some effects make use of that.
                 sum[ch] = std::max(-0x8000, std::min(0x7FFF, sum[ch] + amp[ch]));
             }

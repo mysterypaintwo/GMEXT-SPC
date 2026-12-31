@@ -16,6 +16,7 @@ double __spc_native_render(char*, double);
 double __spc_native_monitor(char*, double);
 double __spc_native_set_channel_mute(double, double);
 double __spc_native_set_echo(double);
+double __spc_native_set_echo_param(double, double, double);
 double __spc_native_set_gain(double);
 double __spc_native_sfx_play(const char*, double, double, double);
 double __spc_native_sfx_stop(double);
@@ -59,7 +60,7 @@ struct Meters {
 static double play(const File& f, int channel, double gain = 1) {
     return __spc_native_sfx_play(f.data(), double(f.size()), channel, gain);
 }
-enum { Pitch, Speed, Pan, Gain, Paused, Delay, Length, Repeat, GainTime, SongEcho };
+enum { Pitch, Speed, Pan, Gain, Paused, Delay, Length, Repeat, GainTime, Echo };
 static double level(const Sound& v, int side) {
     double s = 0;
     for (size_t k = size_t(side); k < v.size(); k += 2) s += double(v[k]) * v[k];
@@ -372,7 +373,7 @@ int main(int argc, char** argv) {
         start_song();
         render_chunks(125);
         const double id = play(effect, channel);
-        __spc_native_sfx_set(id, SongEcho, 1);
+        __spc_native_sfx_set(id, Echo, 1);
         bool steady = false; // the first and last bits have some of the song in them
         for (const Meters& expected : plain) {
             render_chunks(1);
@@ -384,6 +385,84 @@ int main(int argc, char** argv) {
         __spc_native_sfx_stop(0);
         render_chunks(1);
     }
+
+    // A song that starts later gets all its channels, wherever effects were before:
+    // during the song before it, and while there was none.
+    std::vector<Meters> fresh;
+    start_song();
+    for (int k = 0; k < 200; k++) { render_chunks(1); fresh.emplace_back(); }
+    for (int gap : { 0, 1, 40 }) {
+        start_song();
+        render_chunks(20);
+        for (int channel = 0; channel < 8; channel++) play(effect, channel);
+        for (int k = 0; k < 60 && Meters().taken() == 0; k++) render_chunks(1);
+        render_chunks(2);
+        __spc_native_unload();
+        if (gap) render_chunks(1);
+        __spc_native_sfx_stop(0);
+        if (gap > 1) render_chunks(gap);
+        start_song();
+        for (const Meters& expected : fresh) {
+            render_chunks(1);
+            const Meters now;
+            if (&expected - &fresh[0] < 3) continue; // the effects may be fading out
+            for (int c = 0; c < 8; c++) CHECK(std::fabs(now.channel[c][0] - expected.channel[c][0]) < 0.02 || &expected - &fresh[0] < 100);
+        }
+    }
+
+    // One that is turned down to nothing leaves its channel to the song.
+    start_song();
+    render_chunks(20);
+    const double unheard = play(effect, 3, 0);
+    __spc_native_sfx_set(unheard, Repeat, 0.25);
+    render_chunks(10);
+    CHECK(Meters().taken() == 0 && __spc_native_sfx_playing(unheard) == 1);
+    __spc_native_sfx_set(unheard, Gain, 1);
+    bool came_back = false;
+    for (int k = 0; k < 40; k++) { render_chunks(1); came_back |= Meters().effect[3] != 0; }
+    CHECK(came_back);
+    __spc_native_sfx_stop(0);
+    render_chunks(2);
+
+    // It can also be told to always or never go to the echo.
+    for (int mode : { 2, 3 }) {
+        start_song();
+        render_chunks(125);
+        const double id = play(effect, 3);
+        __spc_native_sfx_set(id, Echo, mode);
+        bool steady = false, heard = false;
+        for (int k = 0; k < 60; k++) {
+            render_chunks(1);
+            const Meters now;
+            const bool on = now.effect[3] == float(id);
+            if (on && steady) { CHECK(now.channel[3][7] == (mode == 2)); heard = true; }
+            steady = on;
+        }
+        CHECK(heard);
+        __spc_native_sfx_stop(0);
+        render_chunks(1);
+    }
+
+    // Their echo keeps its loudness too when the song gets quieter. Everything here
+    // is muted but the effect, and all channels go to the echo.
+    double with_echo_at[2];
+    for (int quiet_song = 0; quiet_song < 2; quiet_song++) {
+        __spc_native_unload();
+        render_chunks(3);
+        __spc_native_set_gain(quiet_song ? -12 : 0);
+        start_song();
+        mute_song(true);
+        for (int c = 0; c < 8; c++) __spc_native_set_echo_param(c, 1, 1);
+        render_chunks(60);
+        play(effect, 3);
+        with_echo_at[quiet_song] = rms(render_chunks(60));
+        __spc_native_sfx_stop(0);
+        render_chunks(1);
+    }
+    CHECK(std::fabs(with_echo_at[0] - with_echo_at[1]) < 0.03 * with_echo_at[0]);
+    for (int c = 0; c < 8; c++) __spc_native_set_echo_param(c, 0, 0);
+    mute_song(false);
+    __spc_native_set_gain(0);
 
     // A change of the gain can take a set time.
     __spc_native_unload();
