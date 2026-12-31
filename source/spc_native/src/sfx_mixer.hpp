@@ -16,6 +16,12 @@ public:
     // the effect was made for. Returns a number to refer to it by, 0 if the data
     // is not an .spc file.
     int play(const uint8_t* file, size_t size, int channel, double gain);
+
+    // Settings of a single effect, also while it plays. Pitch and speed are factors
+    // that don't affect each other; for pan, see SDsp::set_pan.
+    enum Setting { Pitch, Speed, Pan };
+    bool set(int id, int setting, double value);    // false if there is no such effect
+
     void stop(int id);                      // 0: all. Fades out within 8 ms
     bool playing(int id) const;
     bool active() const { return !effects.empty(); } // also while fading out
@@ -40,6 +46,7 @@ private:
         double gain = 1;
         int target[8];                      // for each voice; -1: no note yet
         int notes[8] = {};
+        double pace = 1;                    // the speed, but at most 1
         int silence = 0;                    // samples since anything was heard
         bool heard = false;
         int fade = kFade;                   // counts down once stopped

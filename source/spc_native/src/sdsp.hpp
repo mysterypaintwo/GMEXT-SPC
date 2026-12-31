@@ -66,6 +66,15 @@ public:
         return regs[FLG] & 0x40 ? 0 : amp * s8(uint8_t(MVOLL + side * 16)) >> 7;
     }
 
+    // Changes how the voices are played, for sound effects. Everything stays within
+    // what the chip's registers can hold. Loading a file undoes all three.
+    void set_pitch(double factor) { pitch_factor = factor; } // samples and noise
+    void set_envelope_speed(double factor) { envelope_speed = factor; }
+    // Moves every voice sideways from where it is. -1 takes one from the middle to
+    // the far left, 1 to the far right; none goes further than that.
+    void set_pan(double offset);
+    int playback_pitch(int voice) const;    // what the pitch register comes down to
+
     // Has an idle chip treat its echo like another one does.
     void copy_echo_setup(const SDsp& other);
 
@@ -105,6 +114,7 @@ private:
         int env_unclamped = 0;    // bent-line gain mode looks at this one
     };
 
+    static constexpr int kHighestPitch = 0x3FFF;    // what fits into the register
     static constexpr int kEchoUnity = 1 << 15;
     static constexpr int kMuteSteps = 64;       // samples taken to mute, to avoid a click
     static constexpr int kUserMix = 256;        // samples taken to crossfade the echoes
@@ -126,9 +136,11 @@ private:
         int offset = 0, length = 0;
     };
 
-    bool rate_fires(int rate) const;
+    static bool rate_fires(int rate, int counter);
+    void clock_noise();
+    void refresh_volume(int voice);
     int run_voice(int index, int previous_output);
-    void run_envelope(Voice& v, const uint8_t* r);
+    void run_envelope(Voice& v, const uint8_t* r, int counter);
     void decode_four(Voice& v, uint8_t header);
     int interpolate(const Voice& v) const;
     uint8_t song_echo_setting(int setting) const;
@@ -145,6 +157,13 @@ private:
     uint8_t* ram;
     uint8_t regs[128] = {};
     Voice voices[8];
+
+    double pitch_factor = 1, envelope_speed = 1, pan = 0;
+    int volume[8][2] = {};        // the volume registers with pan applied
+    double noise_due = 0;         // part of a noise step, if the pitch is changed
+    double envelope_due = 0;      // the same for envelopes and their speed
+    int envelope_steps = 1;       // in this sample
+    int envelope_counter = 0;     // like rate_counter, but at the envelopes' speed
 
     int rate_counter = 0;
     int noise = 0x4000;

@@ -119,6 +119,7 @@ function __spc_native_render(unused, frames) { return __spc_web.render(frames); 
 function __spc_native_sfx_play(file, size, channel, gain) { return __spc_web.sfx_play(file, channel, gain); }
 function __spc_native_sfx_stop(effect) { return __spc_web.call("__spc_native_sfx_stop", effect); }
 function __spc_native_sfx_playing(effect) { return __spc_web.call("__spc_native_sfx_playing", effect); }
+function __spc_native_sfx_set(effect, setting, value) { return __spc_web.call("__spc_native_sfx_set", effect, setting, value); }
 function __spc_native_sfx_set_gain(db) { return __spc_web.call("__spc_native_sfx_set_gain", db); }
 function __spc_native_set_echo(level) { return __spc_web.call("__spc_native_set_echo", level); }
 function __spc_native_set_echo_param(setting, value, enabled) { return __spc_web.call("__spc_native_set_echo_param", setting, value, enabled); }

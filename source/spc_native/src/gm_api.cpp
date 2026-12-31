@@ -311,6 +311,20 @@ GM_EXPORT double __spc_native_sfx_playing(double id) {
     return (id < 0 ? player.effects.active() : player.effects.playing(int(id))) ? 1 : 0;
 }
 
+// Changes one effect. Settings are numbered as in SfxMixer::Setting: 0 is the pitch,
+// 1 the speed, 2 the pan. Returns 0 if the effect is over.
+GM_EXPORT double __spc_native_sfx_set(double id, double setting, double value) {
+    const int i = int(setting);
+    if (std::isnan(value)) return 0;
+    switch (i) {
+    case SfxMixer::Pitch: value = std::fmax(1.0 / 16, std::fmin(16, value)); break;
+    case SfxMixer::Speed: value = std::fmax(1.0 / 4, std::fmin(4, value)); break;
+    case SfxMixer::Pan: value = std::fmax(-1, std::fmin(1, value)); break;
+    default: return 0;
+    }
+    return player.effects.set(int(id), i, value) ? 1 : 0;
+}
+
 GM_EXPORT double __spc_native_sfx_set_gain(double db) {
     player.output.set_effects_gain(std::pow(10, db / 20), !player.effects.active());
     return 1;
@@ -372,7 +386,7 @@ GM_EXPORT double __spc_native_monitor(char* out, double byte_offset) {
         *p++ = float(m.channel[i].send_left) / 32768;
         *p++ = float(m.channel[i].send_right) / 32768;
         *p++ = float(chip.envelope(voice)) / 2047;
-        *p++ = float(reg(2) | (reg(3) & 0x3F) << 8) / 4096;
+        *p++ = float(chip.playback_pitch(voice)) / 4096;
         *p++ = reg(4);
         *p++ = m.channel[i].sends;
     }

@@ -20,7 +20,7 @@ ui_text(_x + 270, _y, "Level (L / R)", c_ltgray);
 ui_text(_x + 420, _y, "Waveform", c_ltgray);
 for (var _i = 0; _i < SPC_CHANNELS; _i++)
 {
-    var _cy = _y + 26 + _i * 46;
+    var _cy = _y + 26 + _i * 42;
     var _state = spc_get_channel_state(_i);
     var _colour = _state.effect != 0 ? #F0A030 : #40C060;
     var _name = "-";
@@ -37,12 +37,29 @@ for (var _i = 0; _i < SPC_CHANNELS; _i++)
 }
 
 // ---- Everything else ----
-_y = 504;
+_y = 470;
 ui_text(_x, _y, "Volume " + string(round(spc_get_volume())) + "%");
 var _volume = ui_slider("volume", _x + 130, _y, 200, spc_get_volume(), 100);
 if (dragging == "volume") spc_set_volume(_volume);
 ui_text(_x + 350, _y, "Effects x " + string_format(sfx_gain, 1, 1));
 sfx_gain = ui_slider("sfx_gain", _x + 480, _y, 190, sfx_gain, 4); // for the next effect
+
+// These also change the effect that is playing.
+_y += 28;
+ui_text(_x, _y, "Pitch " + (sfx_semitones > 0 ? "+" : "") + string_format(sfx_semitones, 1, 1));
+sfx_semitones = ui_centre_slider("sfx_semitones", _x + 130, _y, 200, sfx_semitones, 24);
+ui_text(_x + 350, _y, "Speed x " + string_format(sfx_speed, 1, 2));
+var _doublings = ui_centre_slider("sfx_speed", _x + 480, _y, 190, log2(sfx_speed), 2);
+if (dragging == "sfx_speed") { sfx_speed = power(2, _doublings); tape = false; }
+
+_y += 28;
+ui_text(_x, _y, "Pan " + (sfx_pan < 0 ? "left " : (sfx_pan > 0 ? "right " : "")) + string_format(abs(sfx_pan), 1, 2));
+sfx_pan = ui_centre_slider("sfx_pan", _x + 130, _y, 200, sfx_pan, 1);
+var _switched = ui_button(_x + 350, _y - 2, 180, 24, "Speed follows pitch", tape);
+if (_switched) tape = !tape;
+var _reset = ui_button(_x + 540, _y - 2, 130, 24, "Reset (R)") || keyboard_check_pressed(ord("R"));
+if (_reset) { sfx_semitones = 0; sfx_speed = 1; sfx_pan = 0; }
+if (_switched || _reset || string_starts_with(dragging, "sfx_")) update_effect();
 
 _y += 32;
 if (ui_button(_x, _y, 130, 24, "Stop song (M)")) spc_stop();
@@ -59,4 +76,4 @@ _y += 36;
 ui_text(_x, _y, "Less prepared: effects start sooner. More: no gaps if the game stutters.\nIt changes the next time playing starts after silence.", c_ltgray);
 _y += 54;
 ui_text(_x, _y, "Click a song or an effect.   Space: effect again   Up/Down: other effects\n0-8: channel for effects   S: stop effects   M: stop song", c_ltgray);
-if (message != "") ui_text(_x, _y + 48, message, #FF8080);
+if (message != "") ui_text(_x, _y + 44, message, #FF8080);

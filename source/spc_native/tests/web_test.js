@@ -77,6 +77,7 @@ if (process.argv[2]) {
     gx.__spc_native_unload();
     const id = gx.__spc_native_sfx_play(file, 0, 3, 1);
     check(id > 0 && gx.__spc_native_sfx_playing(id) === 1, "effect");
+    for (const setting of [0, 1, 2]) check(gx.__spc_native_sfx_set(id, setting, setting === 2 ? 0 : 1) === 1, "effect setting");
     let peak = 0;
     for (let i = 0; i < 300; i++) {
         check(gx.__spc_native_render("", 512) === 0, "no song");

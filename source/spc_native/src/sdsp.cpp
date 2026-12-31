@@ -41,6 +41,7 @@ const int kPeriod[32] = {
     64, 48, 40, 32, 24, 20, 16, 12, 10, 8, 6, 5, 4, 3, 2, 1
 };
 const int kCounterRange = 30720; // common multiple of every period
+int count_down(int counter, int steps) { return (counter + kCounterRange - steps) % kCounterRange; }
 
 } // namespace
 
@@ -69,6 +70,7 @@ void SDsp::load(const uint8_t* registers128) {
     std::memcpy(fresh.regs, registers128, sizeof regs);
     fresh.kon_pending = fresh.regs[KON];
     fresh.echo_page = fresh.regs[ESA];
+    for (int i = 0; i < 8; i++) fresh.refresh_volume(i);
     continue_from(fresh);
 }
 
@@ -76,6 +78,7 @@ void SDsp::write(uint8_t reg, uint8_t value) {
     if (reg & 0x80) return; // upper half is a read-only mirror
     regs[reg] = value;
     refresh_echo();
+    if ((reg & 15) <= VOLR) refresh_volume(reg >> 4);
     if (reg == KON) kon_pending = value;
     else if (reg == ENDX) regs[ENDX] = 0; // any write acknowledges all voices
 }
@@ -85,6 +88,36 @@ void SDsp::set_echo_level(double level, bool immediate) {
     if (level > 1) level = 1;
     echo_target = int(level * kEchoUnity + 0.5);
     if (immediate) echo_level = echo_target;
+}
+
+void SDsp::set_pan(double offset) {
+    pan = offset;
+    for (int i = 0; i < 8; i++) refresh_volume(i);
+}
+
+// Left and right are seen as the sides of a right triangle, so that a voice is
+// about equally loud wherever it goes. Its angle can't leave the quarter turn
+// between far left and far right, nor a volume the register's range.
+void SDsp::refresh_volume(int voice) {
+    const int left = s8(uint8_t(voice * 16 + VOLL)), right = s8(uint8_t(voice * 16 + VOLR));
+    volume[voice][0] = left;
+    volume[voice][1] = right;
+    if (pan == 0 || (left == 0 && right == 0)) return;
+
+    const double middle = 0.78539816339744831; // pi / 4
+    const double loudness = std::hypot(left, right);
+    double angle = std::atan2(std::abs(right), std::abs(left)) + pan * middle;
+    angle = std::fmax(0, std::fmin(2 * middle, angle));
+    const int new_left = std::min(127, int(std::lrint(loudness * std::cos(angle))));
+    const int new_right = std::min(127, int(std::lrint(loudness * std::sin(angle))));
+    // Inverted sides stay inverted. A side that was silent goes along with the other.
+    volume[voice][0] = (left ? left : right) < 0 ? -new_left : new_left;
+    volume[voice][1] = (right ? right : left) < 0 ? -new_right : new_right;
+}
+
+int SDsp::playback_pitch(int voice) const {
+    const int pitch = regs[voice * 16 + PITCHL] | (regs[voice * 16 + PITCHH] & 0x3F) << 8;
+    return pitch_factor == 1 ? pitch : int(std::fmin(pitch * pitch_factor, kHighestPitch));
 }
 
 void SDsp::copy_echo_setup(const SDsp& other) {
@@ -145,11 +178,25 @@ void SDsp::record(int row, int left, int right) {
 
 // All rates come from one down-counter. Three families of periods (2^n, 3*2^n,
 // 5*2^n) are phase-shifted relative to each other.
-bool SDsp::rate_fires(int rate) const {
+bool SDsp::rate_fires(int rate, int counter) {
     static const int family_shift[3] = { 536, 0, 1040 };
     if (rate == 0) return false;
     const int shift = rate >= 30 ? 0 : family_shift[rate % 3];
-    return (rate_counter + shift) % kPeriod[rate] == 0;
+    return (counter + shift) % kPeriod[rate] == 0;
+}
+
+// The pitch of noise is how often it changes: once per sample at most.
+void SDsp::clock_noise() {
+    const int rate = regs[FLG] & 31;
+    if (pitch_factor == 1) {
+        if (!rate_fires(rate, rate_counter)) return;
+    } else {
+        if (rate == 0) return;
+        noise_due += std::fmin(pitch_factor / kPeriod[rate], 1);
+        if (noise_due < 1) return;
+        noise_due -= 1;
+    }
+    noise = noise >> 1 | ((noise << 14 ^ noise << 13) & 0x4000);
 }
 
 int SDsp::interpolate(const Voice& v) const {
@@ -185,7 +232,7 @@ void SDsp::decode_four(Voice& v, uint8_t header) {
     }
 }
 
-void SDsp::run_envelope(Voice& v, const uint8_t* r) {
+void SDsp::run_envelope(Voice& v, const uint8_t* r, int counter) {
     if (v.stage == Stage::Release) {
         v.env = v.env > 8 ? v.env - 8 : 0;
         return;
@@ -224,7 +271,7 @@ void SDsp::run_envelope(Voice& v, const uint8_t* r) {
         env = env < 0 ? 0 : 0x7FF;
         if (v.stage == Stage::Attack) v.stage = Stage::Decay;
     }
-    if (rate_fires(rate)) v.env = env;
+    if (rate_fires(rate, counter)) v.env = env;
 }
 
 // Advances one voice by a sample and returns its output before volume.
@@ -233,7 +280,7 @@ int SDsp::run_voice(int index, int previous_output) {
     uint8_t* const r = &regs[index * 16];
     const uint8_t bit = uint8_t(1 << index);
 
-    int pitch = r[PITCHL] | (r[PITCHH] & 0x3F) << 8;
+    int pitch = playback_pitch(index);
     if (index > 0 && (regs[PMON] & bit)) pitch += (previous_output >> 5) * pitch >> 10;
 
     const uint16_t directory = uint16_t(regs[DIR] * 256 + r[SRCN] * 4);
@@ -274,7 +321,8 @@ int SDsp::run_voice(int index, int previous_output) {
             regs[ENDX] &= uint8_t(~bit);
         }
     }
-    if (v.start_delay == 0) run_envelope(v, r);
+    if (v.start_delay == 0)
+        for (int i = 1; i <= envelope_steps; i++) run_envelope(v, r, count_down(envelope_counter, i));
 
     if (v.phase >= 0x4000) {
         decode_four(v, header);
@@ -408,9 +456,14 @@ void SDsp::tick(int16_t out[2]) {
     } else {
         kon_pending &= uint8_t(~kon_now);
     }
-    rate_counter = rate_counter == 0 ? kCounterRange - 1 : rate_counter - 1;
-    if (rate_fires(regs[FLG] & 31)) {
-        noise = noise >> 1 | ((noise << 14 ^ noise << 13) & 0x4000);
+    rate_counter = count_down(rate_counter, 1);
+    clock_noise();
+    if (envelope_speed != 1) {
+        envelope_due += envelope_speed;
+        envelope_steps = int(envelope_due);
+        envelope_due -= envelope_steps;
+    } else {
+        envelope_steps = 1;
     }
 
     int dry[2] = {}, song_send[2] = {}, user_send[2] = {}, output = 0;
@@ -431,7 +484,7 @@ void SDsp::tick(int16_t out[2]) {
         }
         int amp[2];
         for (int ch = 0; ch < 2; ch++) {
-            amp[ch] = output * s8(uint8_t(i * 16 + VOLL + ch)) >> 7;
+            amp[ch] = output * volume[i][ch] >> 7;
             last_amp[i][ch] = amp[ch];
             if (yielded[i]) amp[ch] = amp[ch] * (kMuteSteps - yielded[i]) / kMuteSteps;
             if (song_echo[EchoChannel0 + i]) song_send[ch] = clamp16(song_send[ch] + amp[ch]);
@@ -451,6 +504,7 @@ void SDsp::tick(int16_t out[2]) {
         }
         record(i, amp[0], amp[1]);
     }
+    envelope_counter = count_down(envelope_counter, envelope_steps);
     if (silent) return;
     mix(dry, song_send, user_send, out);
     meter_pos++;

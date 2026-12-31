@@ -13,6 +13,7 @@ double __spc_native_render(char*, double);
 double __spc_native_sfx_play(const char*, double, double, double);
 double __spc_native_sfx_stop(double);
 double __spc_native_sfx_playing(double);
+double __spc_native_sfx_set(double, double, double);
 double __spc_native_sfx_set_gain(double);
 double __spc_native_set_echo(double);
 double __spc_native_set_echo_param(double, double, double);
@@ -40,6 +41,7 @@ const char* __spc_native_web_fetch(double);
 - (double)__spc_native_sfx_play:(char*)data arg1:(double)size arg2:(double)channel arg3:(double)gain { return __spc_native_sfx_play(data, size, channel, gain); }
 - (double)__spc_native_sfx_stop:(double)effect { return __spc_native_sfx_stop(effect); }
 - (double)__spc_native_sfx_playing:(double)effect { return __spc_native_sfx_playing(effect); }
+- (double)__spc_native_sfx_set:(double)effect arg1:(double)setting arg2:(double)value { return __spc_native_sfx_set(effect, setting, value); }
 - (double)__spc_native_sfx_set_gain:(double)db { return __spc_native_sfx_set_gain(db); }
 - (double)__spc_native_set_echo:(double)level { return __spc_native_set_echo(level); }
 - (double)__spc_native_set_echo_param:(double)setting arg1:(double)value arg2:(double)enabled { return __spc_native_set_echo_param(setting, value, enabled); }

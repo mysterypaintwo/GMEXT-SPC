@@ -1,3 +1,314 @@
+spc/kirbyss/music/01 Victory Star 1.spc
+spc/kirbyss/music/02 Peanut Plain.spc
+spc/kirbyss/music/03 Grape Garden.spc
+spc/kirbyss/music/04 Going after Dynablade.spc
+spc/kirbyss/music/05 Boss Battle.spc
+spc/kirbyss/music/06 Battle Windows.spc
+spc/kirbyss/music/07 King Dedede's Theme.spc
+spc/kirbyss/music/08 Candy Mountain.spc
+spc/kirbyss/music/09 Kirby Dance.spc
+spc/kirbyss/music/0A Kirby Dance (Short).spc
+spc/kirbyss/music/0B Cocoa Cave.spc
+spc/kirbyss/music/0C He's Done For.spc
+spc/kirbyss/music/0D Marshmallow Castle.spc
+spc/kirbyss/music/0E Game Over.spc
+spc/kirbyss/music/0F Green Greens.spc
+spc/kirbyss/music/10 Float Islands.spc
+spc/kirbyss/music/11 Bubbly Clouds.spc
+spc/kirbyss/music/12 Together with the Spring Breeze.spc
+spc/kirbyss/music/13 Choose Your Weapon.spc
+spc/kirbyss/music/14 Invincibility.spc
+spc/kirbyss/music/15 Kirby Super Star.spc
+spc/kirbyss/music/16 Corkboard.spc
+spc/kirbyss/music/17 Time to Learn.spc
+spc/kirbyss/music/18 Dyna's Chicks.spc
+spc/kirbyss/music/19 Dynablade Overworld.spc
+spc/kirbyss/music/1A White Wing Dynablade.spc
+spc/kirbyss/music/1B Interrupted Sleep.spc
+spc/kirbyss/music/1C Shooting Star.spc
+spc/kirbyss/music/1D Flying Through Outer Space.spc
+spc/kirbyss/music/1E Victory Star 2.spc
+spc/kirbyss/music/1F Kirby Wins!.spc
+spc/kirbyss/music/20 Counting the Wins.spc
+spc/kirbyss/music/21 Winner!.spc
+spc/kirbyss/music/22 King Dedede Wins.spc
+spc/kirbyss/music/23 Run, Kirby, Run!.spc
+spc/kirbyss/music/24 Hilltop Chase.spc
+spc/kirbyss/music/25 Dreaming of Food.spc
+spc/kirbyss/music/26 Crash! Gourmet Race.spc
+spc/kirbyss/music/27 Nighttime Activities.spc
+spc/kirbyss/music/28 Crystal Field and Mystery Paradise.spc
+spc/kirbyss/music/29 Trees in the Depths of the Earth.spc
+spc/kirbyss/music/2A Save Hut.spc
+spc/kirbyss/music/2B Great Cave Offensive.spc
+spc/kirbyss/music/2C Mine Cart Riding.spc
+spc/kirbyss/music/2D Marx's Theme.spc
+spc/kirbyss/music/2E Kirby's Triumphant Return.spc
+spc/kirbyss/music/2F Wishing with Nova.spc
+spc/kirbyss/music/30 Way of the Fighting King.spc
+spc/kirbyss/music/31 Gladiator Kirby.spc
+spc/kirbyss/music/32 Taking Over the Halberd.spc
+spc/kirbyss/music/33 Halberd - Nightmare Warship.spc
+spc/kirbyss/music/34 Meta Knight's Theme.spc
+spc/kirbyss/music/35 Halberd Escape.spc
+spc/kirbyss/music/36 Meta Knight's Scheme.spc
+spc/kirbyss/music/37 Dynablade's Nest.spc
+spc/kirbyss/music/38 Above the Halberd.spc
+spc/kirbyss/music/39 Revenge of Meta Knight.spc
+spc/kirbyss/music/3A Heart of Nova.spc
+spc/kirbyss/music/3B Floating Away.spc
+spc/kirbyss/music/3C Milky Way Wishes.spc
+spc/kirbyss/music/3D Megaton Punch.spc
+spc/kirbyss/music/3E Instant Sword Death.spc
+spc/kirbyss/music/3F Meta Knight Defeated.spc
+spc/kirbyss/music/40 Victory Star 3.spc
+spc/kirbyss/music/41 Staff Roll.spc
+spc/kirbyss/sfx/01.spc
+spc/kirbyss/sfx/02.spc
+spc/kirbyss/sfx/03.spc
+spc/kirbyss/sfx/04.spc
+spc/kirbyss/sfx/05.spc
+spc/kirbyss/sfx/06.spc
+spc/kirbyss/sfx/07.spc
+spc/kirbyss/sfx/08.spc
+spc/kirbyss/sfx/09.spc
+spc/kirbyss/sfx/0A.spc
+spc/kirbyss/sfx/0B.spc
+spc/kirbyss/sfx/0C.spc
+spc/kirbyss/sfx/0D.spc
+spc/kirbyss/sfx/0E.spc
+spc/kirbyss/sfx/0F.spc
+spc/kirbyss/sfx/10.spc
+spc/kirbyss/sfx/11.spc
+spc/kirbyss/sfx/12.spc
+spc/kirbyss/sfx/13.spc
+spc/kirbyss/sfx/14.spc
+spc/kirbyss/sfx/15.spc
+spc/kirbyss/sfx/16.spc
+spc/kirbyss/sfx/17.spc
+spc/kirbyss/sfx/18.spc
+spc/kirbyss/sfx/19.spc
+spc/kirbyss/sfx/1A.spc
+spc/kirbyss/sfx/1B.spc
+spc/kirbyss/sfx/1C.spc
+spc/kirbyss/sfx/1D.spc
+spc/kirbyss/sfx/1E.spc
+spc/kirbyss/sfx/1F.spc
+spc/kirbyss/sfx/20.spc
+spc/kirbyss/sfx/21.spc
+spc/kirbyss/sfx/22.spc
+spc/kirbyss/sfx/24.spc
+spc/kirbyss/sfx/25.spc
+spc/kirbyss/sfx/26.spc
+spc/kirbyss/sfx/27.spc
+spc/kirbyss/sfx/28.spc
+spc/kirbyss/sfx/29.spc
+spc/kirbyss/sfx/2A.spc
+spc/kirbyss/sfx/2B.spc
+spc/kirbyss/sfx/2C.spc
+spc/kirbyss/sfx/2D.spc
+spc/kirbyss/sfx/2E.spc
+spc/kirbyss/sfx/2F.spc
+spc/kirbyss/sfx/30.spc
+spc/kirbyss/sfx/31.spc
+spc/kirbyss/sfx/32.spc
+spc/kirbyss/sfx/33.spc
+spc/kirbyss/sfx/34.spc
+spc/kirbyss/sfx/35.spc
+spc/kirbyss/sfx/36.spc
+spc/kirbyss/sfx/37.spc
+spc/kirbyss/sfx/38.spc
+spc/kirbyss/sfx/39.spc
+spc/kirbyss/sfx/3A.spc
+spc/kirbyss/sfx/3B.spc
+spc/kirbyss/sfx/3C.spc
+spc/kirbyss/sfx/3D.spc
+spc/kirbyss/sfx/3E Extra Life.spc
+spc/kirbyss/sfx/3F.spc
+spc/kirbyss/sfx/40.spc
+spc/kirbyss/sfx/41.spc
+spc/kirbyss/sfx/42.spc
+spc/kirbyss/sfx/43.spc
+spc/kirbyss/sfx/44.spc
+spc/kirbyss/sfx/45.spc
+spc/kirbyss/sfx/46.spc
+spc/kirbyss/sfx/47.spc
+spc/kirbyss/sfx/48.spc
+spc/kirbyss/sfx/49.spc
+spc/kirbyss/sfx/4A.spc
+spc/kirbyss/sfx/4B.spc
+spc/kirbyss/sfx/4C.spc
+spc/kirbyss/sfx/4D.spc
+spc/kirbyss/sfx/4E.spc
+spc/kirbyss/sfx/4F.spc
+spc/kirbyss/sfx/50.spc
+spc/kirbyss/sfx/51.spc
+spc/kirbyss/sfx/52.spc
+spc/kirbyss/sfx/53.spc
+spc/kirbyss/sfx/54.spc
+spc/kirbyss/sfx/55.spc
+spc/kirbyss/sfx/56.spc
+spc/kirbyss/sfx/57.spc
+spc/kirbyss/sfx/58.spc
+spc/kirbyss/sfx/59.spc
+spc/kirbyss/sfx/5A.spc
+spc/kirbyss/sfx/5B.spc
+spc/kirbyss/sfx/5C.spc
+spc/kirbyss/sfx/5D.spc
+spc/kirbyss/sfx/5E.spc
+spc/kirbyss/sfx/5F.spc
+spc/kirbyss/sfx/60.spc
+spc/kirbyss/sfx/61.spc
+spc/kirbyss/sfx/62.spc
+spc/kirbyss/sfx/63.spc
+spc/kirbyss/sfx/64.spc
+spc/kirbyss/sfx/65.spc
+spc/kirbyss/sfx/66.spc
+spc/kirbyss/sfx/67.spc
+spc/kirbyss/sfx/68.spc
+spc/kirbyss/sfx/69.spc
+spc/kirbyss/sfx/6A.spc
+spc/kirbyss/sfx/6B.spc
+spc/kirbyss/sfx/6C.spc
+spc/kirbyss/sfx/6D.spc
+spc/kirbyss/sfx/6E.spc
+spc/kirbyss/sfx/6F.spc
+spc/kirbyss/sfx/70.spc
+spc/kirbyss/sfx/71.spc
+spc/kirbyss/sfx/72.spc
+spc/kirbyss/sfx/73.spc
+spc/kirbyss/sfx/74.spc
+spc/kirbyss/sfx/75.spc
+spc/kirbyss/sfx/76.spc
+spc/kirbyss/sfx/77.spc
+spc/kirbyss/sfx/78.spc
+spc/kirbyss/sfx/79.spc
+spc/kirbyss/sfx/7A.spc
+spc/kirbyss/sfx/7B.spc
+spc/kirbyss/sfx/7C.spc
+spc/kirbyss/sfx/7D.spc
+spc/kirbyss/sfx/7E.spc
+spc/kirbyss/sfx/7F.spc
+spc/kirbyss/sfx/80.spc
+spc/kirbyss/sfx/81.spc
+spc/kirbyss/sfx/82.spc
+spc/kirbyss/sfx/83.spc
+spc/kirbyss/sfx/84.spc
+spc/kirbyss/sfx/85.spc
+spc/kirbyss/sfx/86 Treasure!.spc
+spc/kirbyss/sfx/87.spc
+spc/kirbyss/sfx/88.spc
+spc/kirbyss/sfx/89.spc
+spc/kirbyss/sfx/8A.spc
+spc/kirbyss/sfx/8B.spc
+spc/kirbyss/sfx/8C.spc
+spc/kirbyss/sfx/8D.spc
+spc/kirbyss/sfx/8E.spc
+spc/kirbyss/sfx/8F.spc
+spc/kirbyss/sfx/90.spc
+spc/kirbyss/sfx/91.spc
+spc/kirbyss/sfx/92.spc
+spc/kirbyss/sfx/93.spc
+spc/kirbyss/sfx/94.spc
+spc/kirbyss/sfx/95.spc
+spc/kirbyss/sfx/96.spc
+spc/kirbyss/sfx/97.spc
+spc/kirbyss/sfx/98 Microphone Scream 1.spc
+spc/kirbyss/sfx/99 Microphone Scream 2.spc
+spc/kirbyss/sfx/9A Microphone Scream 3.spc
+spc/kirbyss/sfx/9B.spc
+spc/kirbyss/sfx/9C.spc
+spc/kirbyss/sfx/9D.spc
+spc/kirbyss/sfx/9E.spc
+spc/kirbyss/sfx/9F.spc
+spc/kirbyss/sfx/A0.spc
+spc/kirbyss/sfx/A1.spc
+spc/kirbyss/sfx/A2.spc
+spc/kirbyss/sfx/A3.spc
+spc/kirbyss/sfx/A4.spc
+spc/kirbyss/sfx/A5.spc
+spc/kirbyss/sfx/A6.spc
+spc/kirbyss/sfx/A7.spc
+spc/kirbyss/sfx/A8.spc
+spc/kirbyss/sfx/A9.spc
+spc/kirbyss/sfx/AA.spc
+spc/kirbyss/sfx/AB.spc
+spc/kirbyss/sfx/AC.spc
+spc/kirbyss/sfx/AD.spc
+spc/kirbyss/sfx/AE.spc
+spc/kirbyss/sfx/AF.spc
+spc/kirbyss/sfx/B0.spc
+spc/kirbyss/sfx/B1.spc
+spc/kirbyss/sfx/B2.spc
+spc/kirbyss/sfx/B3.spc
+spc/kirbyss/sfx/B4.spc
+spc/kirbyss/sfx/B5.spc
+spc/kirbyss/sfx/B6.spc
+spc/kirbyss/sfx/B7.spc
+spc/kirbyss/sfx/B8.spc
+spc/kirbyss/sfx/B9.spc
+spc/kirbyss/sfx/BA.spc
+spc/kirbyss/sfx/BB.spc
+spc/kirbyss/sfx/BC.spc
+spc/kirbyss/sfx/BD.spc
+spc/kirbyss/sfx/BE.spc
+spc/kirbyss/sfx/BF.spc
+spc/kirbyss/sfx/C0.spc
+spc/kirbyss/sfx/C1.spc
+spc/kirbyss/sfx/C2.spc
+spc/kirbyss/sfx/C3.spc
+spc/kirbyss/sfx/C4.spc
+spc/kirbyss/sfx/C5.spc
+spc/kirbyss/sfx/C6.spc
+spc/kirbyss/sfx/C7.spc
+spc/kirbyss/sfx/C8.spc
+spc/kirbyss/sfx/C9.spc
+spc/kirbyss/sfx/CA.spc
+spc/kirbyss/sfx/CB.spc
+spc/kirbyss/sfx/CC.spc
+spc/kirbyss/sfx/CD.spc
+spc/kirbyss/sfx/CE.spc
+spc/kirbyss/sfx/CF.spc
+spc/kirbyss/sfx/D0.spc
+spc/kirbyss/sfx/D1.spc
+spc/kirbyss/sfx/D2.spc
+spc/kirbyss/sfx/D3.spc
+spc/kirbyss/sfx/D4.spc
+spc/kirbyss/sfx/D5.spc
+spc/kirbyss/sfx/D7.spc
+spc/kirbyss/sfx/D8.spc
+spc/kirbyss/sfx/D9.spc
+spc/kirbyss/sfx/DA.spc
+spc/kirbyss/sfx/DB.spc
+spc/kirbyss/sfx/DC.spc
+spc/kirbyss/sfx/DD.spc
+spc/kirbyss/sfx/DE.spc
+spc/kirbyss/sfx/DF.spc
+spc/kirbyss/sfx/E0.spc
+spc/kirbyss/sfx/E1.spc
+spc/kirbyss/sfx/E2.spc
+spc/kirbyss/sfx/E3.spc
+spc/kirbyss/sfx/E4.spc
+spc/kirbyss/sfx/E5.spc
+spc/kirbyss/sfx/E6.spc
+spc/kirbyss/sfx/E7.spc
+spc/kirbyss/sfx/E8.spc
+spc/kirbyss/sfx/E9.spc
+spc/kirbyss/sfx/EA.spc
+spc/kirbyss/sfx/EB.spc
+spc/kirbyss/sfx/EC.spc
+spc/kirbyss/sfx/ED.spc
+spc/kirbyss/sfx/EE.spc
+spc/kirbyss/sfx/EF.spc
+spc/kirbyss/sfx/F0.spc
+spc/kirbyss/sfx/F1.spc
+spc/kirbyss/sfx/F2.spc
+spc/kirbyss/sfx/F3.spc
+spc/kirbyss/sfx/F4.spc
+spc/kirbyss/sfx/F5.spc
+spc/kirbyss/sfx/F6.spc
+spc/kirbyss/sfx/F7.spc
+spc/kirbyss/sfx/F8.spc
 spc/pilotwings/music/01 Choose Aircraft.spc
 spc/pilotwings/music/02 Failure.spc
 spc/pilotwings/music/03 Light Plane.spc
@@ -468,3 +779,613 @@ spc/zelda3/sfx/3-3C.spc
 spc/zelda3/sfx/3-3D.spc
 spc/zelda3/sfx/3-3E.spc
 spc/zelda3/sfx/3-3F.spc
+spc/smw/music/1-01 Title.spc
+spc/smw/music/1-02 Donut Plains.spc
+spc/smw/music/1-03 Yoshi's Island.spc
+spc/smw/music/1-04 Vanilla Dome.spc
+spc/smw/music/1-05 Star World.spc
+spc/smw/music/1-06 Forest of Illusion.spc
+spc/smw/music/1-07 Valley of Bowser.spc
+spc/smw/music/1-08 Valley of Bowser Opens.spc
+spc/smw/music/1-09 Special World.spc
+spc/smw/music/2-01 Athletic.spc
+spc/smw/music/2-02 Overworld.spc
+spc/smw/music/2-03 Underwater.spc
+spc/smw/music/2-04 Bowser Appears.spc
+spc/smw/music/2-05 Boss Battle.spc
+spc/smw/music/2-06 Underground.spc
+spc/smw/music/2-07 Ghost House.spc
+spc/smw/music/2-08 Castle.spc
+spc/smw/music/2-09 Player Down.spc
+spc/smw/music/2-0A Game Over.spc
+spc/smw/music/2-0B Boss Clear.spc
+spc/smw/music/2-0C Course Clear.spc
+spc/smw/music/2-0D Invincible.spc
+spc/smw/music/2-0E P Switch.spc
+spc/smw/music/2-0F Keyhole.spc
+spc/smw/music/2-11 Goal Spotlight.spc
+spc/smw/music/2-12 Bonus Game.spc
+spc/smw/music/2-13 Cutscene.spc
+spc/smw/music/2-14 Bonus Game Over.spc
+spc/smw/music/2-15 Introduction.spc
+spc/smw/music/2-17 Bowser Zooms Out.spc
+spc/smw/music/2-18 Bowser Zooms In.spc
+spc/smw/music/2-19 Bowser Phase 2.spc
+spc/smw/music/2-1A Bowser Phase 3.spc
+spc/smw/music/2-1B Bowser Defeated.spc
+spc/smw/music/2-1C Peach Is Saved.spc
+spc/smw/music/2-1D Bowser Interlude.spc
+spc/smw/music/3-09 Staff Roll.spc
+spc/smw/music/3-0A The Yoshis Are Home.spc
+spc/smw/music/3-0B Cast List.spc
+spc/smw/music/3-0C Cast List (Looped).spc
+spc/smw/sfx/0-01 Bonk.spc
+spc/smw/sfx/0-02 Splat.spc
+spc/smw/sfx/0-03 Kick.spc
+spc/smw/sfx/0-04 Pipe or Damage.spc
+spc/smw/sfx/0-05 Midway Gate.spc
+spc/smw/sfx/0-06 Yoshi Gulps.spc
+spc/smw/sfx/0-07 Dry Bones Collapses.spc
+spc/smw/sfx/0-08 Spin Jump Kill.spc
+spc/smw/sfx/0-09 Cape.spc
+spc/smw/sfx/0-0A Mushroom.spc
+spc/smw/sfx/0-0B Switch.spc
+spc/smw/sfx/0-0C Item Through Goal.spc
+spc/smw/sfx/0-0D Feather.spc
+spc/smw/sfx/0-0E Swim.spc
+spc/smw/sfx/0-0F Hit While Flying.spc
+spc/smw/sfx/0-10 Magic.spc
+spc/smw/sfx/0-11 Pause.spc
+spc/smw/sfx/0-12 Unpause.spc
+spc/smw/sfx/0-13 Stomp 1.spc
+spc/smw/sfx/0-14 Stomp 2.spc
+spc/smw/sfx/0-15 Stomp 3.spc
+spc/smw/sfx/0-16 Stomp 4.spc
+spc/smw/sfx/0-17 Stomp 5.spc
+spc/smw/sfx/0-18 Stomp 6.spc
+spc/smw/sfx/0-19 Stomp 7.spc
+spc/smw/sfx/0-1A Grinder.spc
+spc/smw/sfx/0-1B.spc
+spc/smw/sfx/0-1C Dragon Coin.spc
+spc/smw/sfx/0-1D.spc
+spc/smw/sfx/0-1E P Balloon.spc
+spc/smw/sfx/0-1F Boss Defeated.spc
+spc/smw/sfx/0-20 Spit.spc
+spc/smw/sfx/0-21 Rumbling.spc
+spc/smw/sfx/0-23 Fall.spc
+spc/smw/sfx/0-25 Blargg.spc
+spc/smw/sfx/0-26 Firework 1.spc
+spc/smw/sfx/0-27 Firework Bang 1.spc
+spc/smw/sfx/0-28 Firework 2.spc
+spc/smw/sfx/0-29 Firework Bang 2.spc
+spc/smw/sfx/0-2A Peach Calls for Help.spc
+spc/smw/sfx/1-01 Jump.spc
+spc/smw/sfx/1-04 Block Snake.spc
+spc/smw/sfx/3-01 Coin.spc
+spc/smw/sfx/3-02 Item Block.spc
+spc/smw/sfx/3-03 Vine Block.spc
+spc/smw/sfx/3-04 Spin Jump.spc
+spc/smw/sfx/3-05 1-Up.spc
+spc/smw/sfx/3-06 Fireball.spc
+spc/smw/sfx/3-07 Block Shatters.spc
+spc/smw/sfx/3-08 Springboard.spc
+spc/smw/sfx/3-09 Bullet Bill.spc
+spc/smw/sfx/3-0A Egg Hatches.spc
+spc/smw/sfx/3-0B Item Reserved.spc
+spc/smw/sfx/3-0C Reserve Item Drops.spc
+spc/smw/sfx/3-0E Screen Scroll.spc
+spc/smw/sfx/3-0F Door Opens.spc
+spc/smw/sfx/3-10 Door Closes.spc
+spc/smw/sfx/3-11 Drum Roll.spc
+spc/smw/sfx/3-12 Drum Roll Ends.spc
+spc/smw/sfx/3-13 Yoshi Hurt.spc
+spc/smw/sfx/3-14.spc
+spc/smw/sfx/3-15 New Level.spc
+spc/smw/sfx/3-16 Castle Crushed.spc
+spc/smw/sfx/3-17 Fire Spit.spc
+spc/smw/sfx/3-18 Thunder.spc
+spc/smw/sfx/3-19 Clap.spc
+spc/smw/sfx/3-1A Cutscene Bomb.spc
+spc/smw/sfx/3-1B Cutscene Fuse.spc
+spc/smw/sfx/3-1C Switch Block.spc
+spc/smw/sfx/3-1D Hurry Up.spc
+spc/smw/sfx/3-1E Whistle.spc
+spc/smw/sfx/3-1F Yoshi.spc
+spc/smw/sfx/3-20 Boss in Lava.spc
+spc/smw/sfx/3-21 Yoshi's Tongue.spc
+spc/smw/sfx/3-22 Message.spc
+spc/smw/sfx/3-23 Beep.spc
+spc/smw/sfx/3-24 Running Out.spc
+spc/smw/sfx/3-25 Yoshi Stomp.spc
+spc/smw/sfx/3-26 Swooper.spc
+spc/smw/sfx/3-27 Podoboo.spc
+spc/smw/sfx/3-28 Enemy Hurt.spc
+spc/smw/sfx/3-29 Correct.spc
+spc/smw/sfx/3-2A Wrong.spc
+spc/smw/sfx/3-2B Firework 3.spc
+spc/smw/sfx/3-2C Firework Bang 3.spc
+spc/smw/sfx/3-2D Bowser's Fire 1.spc
+spc/smw/sfx/3-2E Bowser's Fire 2.spc
+spc/smw/sfx/3-2F Bowser's Fire 3.spc
+spc/smw/sfx/3-30 Bowser's Fire 4.spc
+spc/smw/sfx/3-31 Bowser's Fire 5.spc
+spc/smw/sfx/3-32 Bowser's Fire 6.spc
+spc/smw/sfx/3-33 Bowser's Fire 7.spc
+spc/smw/sfx/3-34 Bowser's Fire 8.spc
+spc/smetroid/music/00-01 Samus Appears.spc
+spc/smetroid/music/00-02 Item Acquired.spc
+spc/smetroid/music/00-03 Item Room and Elevator.spc
+spc/smetroid/music/00-04 Before the Statues.spc
+spc/smetroid/music/00-07 Title (Unused Version).spc
+spc/smetroid/music/03-05 Title.spc
+spc/smetroid/music/03-06 Title Without Intro.spc
+spc/smetroid/music/06-05 Empty Crateria (Storm).spc
+spc/smetroid/music/06-06 Rainstorm.spc
+spc/smetroid/music/06-07 Empty Crateria.spc
+spc/smetroid/music/09-05 Lower Crateria.spc
+spc/smetroid/music/09-06 Tourian Entrance.spc
+spc/smetroid/music/0C-05 Upper Crateria.spc
+spc/smetroid/music/0F-05 Green Brinstar.spc
+spc/smetroid/music/12-05 Red Brinstar.spc
+spc/smetroid/music/15-05 Upper Norfair.spc
+spc/smetroid/music/18-05 Lower Norfair.spc
+spc/smetroid/music/1B-05 Sandy Maridia.spc
+spc/smetroid/music/1B-06 Maridia.spc
+spc/smetroid/music/1E-05 Tourian.spc
+spc/smetroid/music/21-05 Mother Brain.spc
+spc/smetroid/music/24-05 Boss Battle 1.spc
+spc/smetroid/music/24-06 Chozo Statue Awakens.spc
+spc/smetroid/music/24-07 Escape.spc
+spc/smetroid/music/27-05 Boss Battle 2.spc
+spc/smetroid/music/27-06 Boss Tension.spc
+spc/smetroid/music/2A-05 Miniboss Battle.spc
+spc/smetroid/music/2D-05 Flying to Ceres.spc
+spc/smetroid/music/2D-06 Ceres.spc
+spc/smetroid/music/2D-07 Flying to Zebes.spc
+spc/smetroid/music/2D-08 Ceres Time Up.spc
+spc/smetroid/music/30-05 Wrecked Ship (Power Off).spc
+spc/smetroid/music/30-06 Wrecked Ship.spc
+spc/smetroid/music/33-05 Zebes Explodes.spc
+spc/smetroid/music/36-05 Introduction.spc
+spc/smetroid/music/39-05 Samus Dies.spc
+spc/smetroid/music/3C-05 Credits.spc
+spc/smetroid/music/3F-05 Last Metroid in Captivity.spc
+spc/smetroid/music/42-05 Galaxy Is at Peace.spc
+spc/smetroid/sfx/1-01 Power Bomb Explosion.spc
+spc/smetroid/sfx/1-03 Missile.spc
+spc/smetroid/sfx/1-04 Super Missile.spc
+spc/smetroid/sfx/1-05 Grapple Start.spc
+spc/smetroid/sfx/1-06 Grappling.spc
+spc/smetroid/sfx/1-07 Grapple End.spc
+spc/smetroid/sfx/1-08 Charging Beam.spc
+spc/smetroid/sfx/1-09 X-Ray.spc
+spc/smetroid/sfx/1-0B Power Beam.spc
+spc/smetroid/sfx/1-0C Ice Beam.spc
+spc/smetroid/sfx/1-0D Wave Beam.spc
+spc/smetroid/sfx/1-0E Ice+Wave Beam.spc
+spc/smetroid/sfx/1-0F Spazer.spc
+spc/smetroid/sfx/1-10 Spazer+Ice.spc
+spc/smetroid/sfx/1-11 Spazer+Ice+Wave.spc
+spc/smetroid/sfx/1-12 Spazer+Wave.spc
+spc/smetroid/sfx/1-13 Plasma.spc
+spc/smetroid/sfx/1-14 Plasma+Ice.spc
+spc/smetroid/sfx/1-15 Plasma+Ice+Wave.spc
+spc/smetroid/sfx/1-16 Plasma+Wave.spc
+spc/smetroid/sfx/1-17 Charged Power Beam.spc
+spc/smetroid/sfx/1-18 Charged Ice Beam.spc
+spc/smetroid/sfx/1-19 Charged Wave Beam.spc
+spc/smetroid/sfx/1-1A Charged Ice+Wave Beam.spc
+spc/smetroid/sfx/1-1B Charged Spazer.spc
+spc/smetroid/sfx/1-1C Charged Spazer+Ice.spc
+spc/smetroid/sfx/1-1D Charged Spazer+Ice+Wave.spc
+spc/smetroid/sfx/1-1E Charged Spazer+Wave.spc
+spc/smetroid/sfx/1-1F Charged Plasma or Hyper.spc
+spc/smetroid/sfx/1-20 Charged Plasma+Ice.spc
+spc/smetroid/sfx/1-21 Charged Plasma+Ice+Wave.spc
+spc/smetroid/sfx/1-22 Charged Plasma+Wave.spc
+spc/smetroid/sfx/1-23 Ice Shield.spc
+spc/smetroid/sfx/1-24 Ice Shield End.spc
+spc/smetroid/sfx/1-25 Spazer Shield.spc
+spc/smetroid/sfx/1-26 Spazer Shield End.spc
+spc/smetroid/sfx/1-27 Plasma Shield.spc
+spc/smetroid/sfx/1-28 Wave Shield.spc
+spc/smetroid/sfx/1-2A Save File Selected.spc
+spc/smetroid/sfx/1-2E Saving.spc
+spc/smetroid/sfx/1-2F Underwater Spin Jump.spc
+spc/smetroid/sfx/1-30 Spin Jump Resumed.spc
+spc/smetroid/sfx/1-31 Spin Jump.spc
+spc/smetroid/sfx/1-33 Screw Attack.spc
+spc/smetroid/sfx/1-35 Samus Hurt.spc
+spc/smetroid/sfx/1-36 Map Scrolls.spc
+spc/smetroid/sfx/1-37 Cursor Moves.spc
+spc/smetroid/sfx/1-38 Menu Option Selected.spc
+spc/smetroid/sfx/1-39 HUD Item Switch.spc
+spc/smetroid/sfx/1-3B Map Zooms In.spc
+spc/smetroid/sfx/1-3C Map Zooms Out.spc
+spc/smetroid/sfx/1-3D Dud Shot.spc
+spc/smetroid/sfx/1-3E Space Jump.spc
+spc/smetroid/sfx/1-3F Space Jump Resumed.spc
+spc/smetroid/sfx/1-40 Mother Brain's Rainbow Beam.spc
+spc/smetroid/sfx/1-41 Charging Resumed.spc
+spc/smetroid/sfx/2-01 Small Energy.spc
+spc/smetroid/sfx/2-02 Big Energy.spc
+spc/smetroid/sfx/2-03 Missile Drop.spc
+spc/smetroid/sfx/2-04 Super Missile Drop.spc
+spc/smetroid/sfx/2-05 Power Bomb Drop.spc
+spc/smetroid/sfx/2-06 Block Broken by Contact.spc
+spc/smetroid/sfx/2-07 Missile Hits Wall.spc
+spc/smetroid/sfx/2-08 Bomb Explosion.spc
+spc/smetroid/sfx/2-09 Enemy Killed.spc
+spc/smetroid/sfx/2-0A Block Crumbles.spc
+spc/smetroid/sfx/2-0B Enemy Killed by Contact.spc
+spc/smetroid/sfx/2-0C Beam Hits Wall.spc
+spc/smetroid/sfx/2-0D Splash In.spc
+spc/smetroid/sfx/2-0E Splash Out.spc
+spc/smetroid/sfx/2-0F Low Bubbles.spc
+spc/smetroid/sfx/2-10 Lava Hurts Samus.spc
+spc/smetroid/sfx/2-11 High Bubbles.spc
+spc/smetroid/sfx/2-12 Lava Bubbling 1.spc
+spc/smetroid/sfx/2-13 Lava Bubbling 2.spc
+spc/smetroid/sfx/2-14 Lava Bubbling 3.spc
+spc/smetroid/sfx/2-16 Fake Kraid Cries.spc
+spc/smetroid/sfx/2-17 Morph Ball Eye.spc
+spc/smetroid/sfx/2-18 Beacon.spc
+spc/smetroid/sfx/2-19 Statue Unlocks.spc
+spc/smetroid/sfx/2-1A Glass Tube Shatters.spc
+spc/smetroid/sfx/2-1B Spike Platform Stops.spc
+spc/smetroid/sfx/2-1C Chozo Grabs Samus.spc
+spc/smetroid/sfx/2-1D Dachora Cries.spc
+spc/smetroid/sfx/2-1F Fune Spits.spc
+spc/smetroid/sfx/2-20 Fly Hurt.spc
+spc/smetroid/sfx/2-21 Skree Hurt.spc
+spc/smetroid/sfx/2-22 Pipe Bug Hurt.spc
+spc/smetroid/sfx/2-23 Sidehopper Hurt.spc
+spc/smetroid/sfx/2-24 Small Explosion.spc
+spc/smetroid/sfx/2-25 Big Explosion.spc
+spc/smetroid/sfx/2-26 Bomb Torizo Swipes.spc
+spc/smetroid/sfx/2-27 Torizo Hurt.spc
+spc/smetroid/sfx/2-28.spc
+spc/smetroid/sfx/2-29 Mother Brain Rises.spc
+spc/smetroid/sfx/2-2A.spc
+spc/smetroid/sfx/2-2B Ridley's Fire Hits.spc
+spc/smetroid/sfx/2-2C Spore Spawn Hurt.spc
+spc/smetroid/sfx/2-2D Kraid Roars.spc
+spc/smetroid/sfx/2-2E Kraid Dies.spc
+spc/smetroid/sfx/2-2F Yapping Maw.spc
+spc/smetroid/sfx/2-30 Crocomire Breaks Wall.spc
+spc/smetroid/sfx/2-30 Super Desgeega Hurt.spc
+spc/smetroid/sfx/2-31 Brinstar Plant Chews.spc
+spc/smetroid/sfx/2-32 Etecoon Wall Jumps.spc
+spc/smetroid/sfx/2-33 Etecoon Cries.spc
+spc/smetroid/sfx/2-34 Cacatac Spikes.spc
+spc/smetroid/sfx/2-35 Etecoon's Theme.spc
+spc/smetroid/sfx/2-36 Rio Hurt.spc
+spc/smetroid/sfx/2-37 Refill Station On.spc
+spc/smetroid/sfx/2-38 Refill Station Off.spc
+spc/smetroid/sfx/2-39 Dachora Speed Boost.spc
+spc/smetroid/sfx/2-3A Tatori Spins.spc
+spc/smetroid/sfx/2-3B Dachora Shinespark.spc
+spc/smetroid/sfx/2-3C Dachora Shinespark End.spc
+spc/smetroid/sfx/2-3D Dachora Stores Shinespark.spc
+spc/smetroid/sfx/2-3E Ripper Hurt.spc
+spc/smetroid/sfx/2-3F Alcoon Spits.spc
+spc/smetroid/sfx/2-40.spc
+spc/smetroid/sfx/2-42 Boulder Bounces.spc
+spc/smetroid/sfx/2-43 Boulder Explodes.spc
+spc/smetroid/sfx/2-45 Typewriter (Ceres).spc
+spc/smetroid/sfx/2-46 Lavaquake.spc
+spc/smetroid/sfx/2-47 Waver Hurt.spc
+spc/smetroid/sfx/2-48 Torizo Sonic Boom.spc
+spc/smetroid/sfx/2-49 Skultera Hurt.spc
+spc/smetroid/sfx/2-4A Evir Hurt.spc
+spc/smetroid/sfx/2-4B Torizo Footsteps.spc
+spc/smetroid/sfx/2-4C Ki-Hunter Spits.spc
+spc/smetroid/sfx/2-4D Gunship Hovers.spc
+spc/smetroid/sfx/2-4E Ceres Ridley Flees.spc
+spc/smetroid/sfx/2-4F.spc
+spc/smetroid/sfx/2-50 Metroid Drains Samus.spc
+spc/smetroid/sfx/2-51 Coven Hurt.spc
+spc/smetroid/sfx/2-52 Baby Metroid's Remorse.spc
+spc/smetroid/sfx/2-53 Mini-Crocomire Hurt.spc
+spc/smetroid/sfx/2-54.spc
+spc/smetroid/sfx/2-55 Beetom Hurt.spc
+spc/smetroid/sfx/2-56 Suit Acquired.spc
+spc/smetroid/sfx/2-57 Shot Reflected.spc
+spc/smetroid/sfx/2-58 Mochtroid Hurt.spc
+spc/smetroid/sfx/2-59 Ridley Roars.spc
+spc/smetroid/sfx/2-5A Metroid Hurt.spc
+spc/smetroid/sfx/2-5B Skree Attacks.spc
+spc/smetroid/sfx/2-5C Skree Hits Ground.spc
+spc/smetroid/sfx/2-5D Sidehopper Jumps.spc
+spc/smetroid/sfx/2-5E Sidehopper Lands.spc
+spc/smetroid/sfx/2-5F Desgeega Hurt.spc
+spc/smetroid/sfx/2-61 Dragon Spits.spc
+spc/smetroid/sfx/2-62.spc
+spc/smetroid/sfx/2-63 Mother Brain's Hand Beam.spc
+spc/smetroid/sfx/2-64 Holtz Cries.spc
+spc/smetroid/sfx/2-65 Rio Cries.spc
+spc/smetroid/sfx/2-66 Space Pirate Hurt.spc
+spc/smetroid/sfx/2-67 Space Pirate Laser.spc
+spc/smetroid/sfx/2-68 Work Robot.spc
+spc/smetroid/sfx/2-69 Shaktool Hurt.spc
+spc/smetroid/sfx/2-6A Powamp Hurt.spc
+spc/smetroid/sfx/2-6B.spc
+spc/smetroid/sfx/2-6C Kago Bug.spc
+spc/smetroid/sfx/2-6D Ceres Tiles Fall.spc
+spc/smetroid/sfx/2-6E Mother Brain Hurt.spc
+spc/smetroid/sfx/2-6F Mother Brain Cries Low.spc
+spc/smetroid/sfx/2-70 Yard Bounces.spc
+spc/smetroid/sfx/2-72 Baby Metroid Cries.spc
+spc/smetroid/sfx/2-73 Draygon Cries.spc
+spc/smetroid/sfx/2-73 Phantoon Cries.spc
+spc/smetroid/sfx/2-74 Crocomire Cries.spc
+spc/smetroid/sfx/2-75 Crocomire's Bones Fall.spc
+spc/smetroid/sfx/2-76 Quake.spc
+spc/smetroid/sfx/2-77 Crocomire Melts.spc
+spc/smetroid/sfx/2-78 Baby Metroid Drains.spc
+spc/smetroid/sfx/2-79 Phantoon Appears 1.spc
+spc/smetroid/sfx/2-7A Phantoon Appears 2.spc
+spc/smetroid/sfx/2-7B Phantoon Appears 3.spc
+spc/smetroid/sfx/2-7C Botwoon Spits.spc
+spc/smetroid/sfx/2-7D Baby Metroid's Guilt.spc
+spc/smetroid/sfx/2-7E Mother Brain Cries High.spc
+spc/smetroid/sfx/2-7E Phantoon Dies.spc
+spc/smetroid/sfx/2-7F Mother Brain Charges.spc
+spc/smetroid/sfx/3-02 Low Energy.spc
+spc/smetroid/sfx/3-03 Speed Booster.spc
+spc/smetroid/sfx/3-04 Samus Lands Hard.spc
+spc/smetroid/sfx/3-05 Samus Lands.spc
+spc/smetroid/sfx/3-06 Footsteps.spc
+spc/smetroid/sfx/3-07 Door Opens.spc
+spc/smetroid/sfx/3-08 Door Closes.spc
+spc/smetroid/sfx/3-09 Missile Door Hit.spc
+spc/smetroid/sfx/3-0A Enemy Frozen.spc
+spc/smetroid/sfx/3-0B Elevator.spc
+spc/smetroid/sfx/3-0C Shinespark Stored.spc
+spc/smetroid/sfx/3-0D Typewriter (Intro).spc
+spc/smetroid/sfx/3-0E Gate.spc
+spc/smetroid/sfx/3-0F Shinespark.spc
+spc/smetroid/sfx/3-10 Shinespark End.spc
+spc/smetroid/sfx/3-11 Shinespark End (Short).spc
+spc/smetroid/sfx/3-13 Projectile Explodes.spc
+spc/smetroid/sfx/3-14 Gunship Lift On.spc
+spc/smetroid/sfx/3-15 Gunship Lift Off.spc
+spc/smetroid/sfx/3-16 Crunchy Footstep (Unused).spc
+spc/smetroid/sfx/3-17 Mother Brain's Rings.spc
+spc/smetroid/sfx/3-19 Baby Metroid Dies.spc
+spc/smetroid/sfx/3-1B Draygon Dies.spc
+spc/smetroid/sfx/3-1C Crocomire Spits.spc
+spc/smetroid/sfx/3-1D Phantoon's Flame.spc
+spc/smetroid/sfx/3-1E Kraid's Earthquake.spc
+spc/smetroid/sfx/3-1F Kraid Fires Lint.spc
+spc/smetroid/sfx/3-21 Ridley's Tail.spc
+spc/smetroid/sfx/3-22 Crocomire in Acid.spc
+spc/smetroid/sfx/3-23 Baby Metroid 1.spc
+spc/smetroid/sfx/3-24 Baby Metroid at Ceres.spc
+spc/smetroid/sfx/3-26 Baby Metroid 2.spc
+spc/smetroid/sfx/3-27 Baby Metroid 3.spc
+spc/smetroid/sfx/3-28 Phantoon's Attack.spc
+spc/smetroid/sfx/3-29 Phantoon's Fury.spc
+spc/smetroid/sfx/3-2A Pause Menu Beep.spc
+spc/smetroid/sfx/3-2B Speed Booster Resumed.spc
+spc/smetroid/sfx/3-2C Ceres Door Opens.spc
+spc/smetroid/sfx/3-2D Energy Counts.spc
+spc/smetroid/sfx/3-2E Mother Brain's Glass Breaks.spc
+spc/smas/music/Menu-01 Title.spc
+spc/smas/music/Menu-02 Game Select.spc
+spc/smas/music/SMB1-01 Bonus.spc
+spc/smas/music/SMB1-02 Overworld.spc
+spc/smas/music/SMB1-03 Swimming.spc
+spc/smas/music/SMB1-04 King Bowser.spc
+spc/smas/music/SMB1-05 Last Battle.spc
+spc/smas/music/SMB1-06 Underworld.spc
+spc/smas/music/SMB1-08 Castle.spc
+spc/smas/music/SMB1-09 Player Down.spc
+spc/smas/music/SMB1-0A Game Over.spc
+spc/smas/music/SMB1-0B World Clear.spc
+spc/smas/music/SMB1-0C Course Clear.spc
+spc/smas/music/SMB1-0D Invincible.spc
+spc/smas/music/SMB1-0E Ending.spc
+spc/smas/music/SMB1-0F.spc
+spc/smas/music/SMB1-10 Lost Levels Ending.spc
+spc/smas/music/SMB1-13 Going Underground.spc
+spc/smas/music/SMB1-14 Title.spc
+spc/smas/music/SMB1-15 Lost Levels Title.spc
+spc/smas/music/SMB2-01 Overworld.spc
+spc/smas/music/SMB2-04 Player Select.spc
+spc/smas/music/SMB2-05 Subspace.spc
+spc/smas/music/SMB2-06 Underworld.spc
+spc/smas/music/SMB2-07 Wart.spc
+spc/smas/music/SMB2-08 Birdo.spc
+spc/smas/music/SMB2-09 Player Down.spc
+spc/smas/music/SMB2-0A Game Over.spc
+spc/smas/music/SMB2-0B World Clear.spc
+spc/smas/music/SMB2-0C Power Up Fanfare.spc
+spc/smas/music/SMB2-0D Invincible.spc
+spc/smas/music/SMB2-0E Ending.spc
+spc/smas/music/SMB2-10 Victory.spc
+spc/smas/music/SMB2-11 Title.spc
+spc/smas/music/SMB2-12 Bonus Game.spc
+spc/smas/music/SMB2-13 Warp.spc
+spc/smas/music/SMB3 Map-01 Ending.spc
+spc/smas/music/SMB3 Map-02 Grass Land.spc
+spc/smas/music/SMB3 Map-03 Desert Land.spc
+spc/smas/music/SMB3 Map-04 Ocean Land.spc
+spc/smas/music/SMB3 Map-05 Giant Land.spc
+spc/smas/music/SMB3 Map-06 Sky Land.spc
+spc/smas/music/SMB3 Map-07 Bonus Win.spc
+spc/smas/music/SMB3 Map-08 Ice Land.spc
+spc/smas/music/SMB3 Map-09 Pipe Land.spc
+spc/smas/music/SMB3 Map-0A Dark Land.spc
+spc/smas/music/SMB3 Map-0B Warp Zone.spc
+spc/smas/music/SMB3 Map-0C Toad's House.spc
+spc/smas/music/SMB3 Map-0D Bonus Game.spc
+spc/smas/music/SMB3 Map-0E Music Box.spc
+spc/smas/music/SMB3 Map-0F.spc
+spc/smas/music/SMB3 Map-10 In the Clouds.spc
+spc/smas/music/SMB3-01 Athletic.spc
+spc/smas/music/SMB3-02 Overworld.spc
+spc/smas/music/SMB3-03 Swimming.spc
+spc/smas/music/SMB3-04 Toad's House.spc
+spc/smas/music/SMB3-05 Evil King Bowser.spc
+spc/smas/music/SMB3-06 Underworld.spc
+spc/smas/music/SMB3-07.spc
+spc/smas/music/SMB3-08 Fortress.spc
+spc/smas/music/SMB3-09 Player Down.spc
+spc/smas/music/SMB3-0A Game Over.spc
+spc/smas/music/SMB3-0B Fireworks.spc
+spc/smas/music/SMB3-0C Course Clear.spc
+spc/smas/music/SMB3-0D Invincible.spc
+spc/smas/music/SMB3-0E Defeat of Bowser.spc
+spc/smas/music/SMB3-0F King's Chamber.spc
+spc/smas/music/SMB3-10 Airship.spc
+spc/smas/music/SMB3-11 Enemy Battle.spc
+spc/smas/music/SMB3-12 Boss Battle.spc
+spc/smas/music/SMB3-13 World Clear.spc
+spc/smas/music/SMB3-14 In the Clouds.spc
+spc/smas/music/SMB3-15 Title.spc
+spc/smas/music/SMB3-16 Battle Mode.spc
+spc/smas/music/SMB3-17 Message From Bowser.spc
+spc/smas/music/SMB3-18 Princess' Message.spc
+spc/smas/sfx/0-01 Bump.spc
+spc/smas/sfx/0-02 Stomp.spc
+spc/smas/sfx/0-03 Kick.spc
+spc/smas/sfx/0-04 Pipe or Damage.spc
+spc/smas/sfx/0-05.spc
+spc/smas/sfx/0-07 Dry Bones Collapses.spc
+spc/smas/sfx/0-08 High Score Reset.spc
+spc/smas/sfx/0-09 Cape.spc
+spc/smas/sfx/0-0A Power-Up.spc
+spc/smas/sfx/0-0B Switch.spc
+spc/smas/sfx/0-0C.spc
+spc/smas/sfx/0-0D.spc
+spc/smas/sfx/0-0E Swim.spc
+spc/smas/sfx/0-0F.spc
+spc/smas/sfx/0-10 Magic.spc
+spc/smas/sfx/0-13 Stomp 1.spc
+spc/smas/sfx/0-14 Stomp 2.spc
+spc/smas/sfx/0-15 Stomp 3.spc
+spc/smas/sfx/0-16 Stomp 4.spc
+spc/smas/sfx/0-17 Stomp 5.spc
+spc/smas/sfx/0-18 Stomp 6.spc
+spc/smas/sfx/0-19 Stomp 7.spc
+spc/smas/sfx/0-1A.spc
+spc/smas/sfx/0-1B.spc
+spc/smas/sfx/0-1C.spc
+spc/smas/sfx/0-1D.spc
+spc/smas/sfx/0-1E.spc
+spc/smas/sfx/0-1F Boss Defeated.spc
+spc/smas/sfx/0-20 Spit.spc
+spc/smas/sfx/0-21.spc
+spc/smas/sfx/0-23 Fall.spc
+spc/smas/sfx/0-25 Bowser Hits Lava.spc
+spc/smas/sfx/0-26.spc
+spc/smas/sfx/0-27.spc
+spc/smas/sfx/0-28.spc
+spc/smas/sfx/0-29 Firework.spc
+spc/smas/sfx/0-2A.spc
+spc/smas/sfx/0-2B Vegetable Picked Up.spc
+spc/smas/sfx/0-2C.spc
+spc/smas/sfx/0-2D.spc
+spc/smas/sfx/0-2E.spc
+spc/smas/sfx/0-2F.spc
+spc/smas/sfx/0-30 Climb.spc
+spc/smas/sfx/0-31.spc
+spc/smas/sfx/0-32.spc
+spc/smas/sfx/0-33.spc
+spc/smas/sfx/0-34.spc
+spc/smas/sfx/0-35.spc
+spc/smas/sfx/0-36.spc
+spc/smas/sfx/0-37 Hammer Thrown.spc
+spc/smas/sfx/0-38.spc
+spc/smas/sfx/0-39 Chamber Opens.spc
+spc/smas/sfx/0-3A Bowser Breathes Fire.spc
+spc/smas/sfx/0-3B Save Menu.spc
+spc/smas/sfx/0-3C.spc
+spc/smas/sfx/0-3D.spc
+spc/smas/sfx/0-3E Crowd Chatter.spc
+spc/smas/sfx/0-3F.spc
+spc/smas/sfx/0-40.spc
+spc/smas/sfx/0-41.spc
+spc/smas/sfx/0-42.spc
+spc/smas/sfx/0-43 Pause.spc
+spc/smas/sfx/0-45.spc
+spc/smas/sfx/0-46 Flagpole.spc
+spc/smas/sfx/0-47.spc
+spc/smas/sfx/1-01 Jump.spc
+spc/smas/sfx/1-04.spc
+spc/smas/sfx/1-10 Wind.spc
+spc/smas/sfx/3-01 Coin.spc
+spc/smas/sfx/3-02 Item Block.spc
+spc/smas/sfx/3-03 Vine.spc
+spc/smas/sfx/3-04 Spin Jump.spc
+spc/smas/sfx/3-05 1-Up.spc
+spc/smas/sfx/3-06 Fireball.spc
+spc/smas/sfx/3-07 Block Shatters.spc
+spc/smas/sfx/3-08 Springboard.spc
+spc/smas/sfx/3-09.spc
+spc/smas/sfx/3-0A.spc
+spc/smas/sfx/3-0B.spc
+spc/smas/sfx/3-0C.spc
+spc/smas/sfx/3-0E Screen Scroll.spc
+spc/smas/sfx/3-0F Door Opens.spc
+spc/smas/sfx/3-10.spc
+spc/smas/sfx/3-11.spc
+spc/smas/sfx/3-12 Drum Roll Ends.spc
+spc/smas/sfx/3-14.spc
+spc/smas/sfx/3-15 Push Start.spc
+spc/smas/sfx/3-16 Bridge Crumbles.spc
+spc/smas/sfx/3-17 Fire Spit.spc
+spc/smas/sfx/3-18 Lightning.spc
+spc/smas/sfx/3-19 Clap.spc
+spc/smas/sfx/3-1A.spc
+spc/smas/sfx/3-1B.spc
+spc/smas/sfx/3-1C Switch Block.spc
+spc/smas/sfx/3-1D Hurry Up.spc
+spc/smas/sfx/3-1E Whistle.spc
+spc/smas/sfx/3-1F.spc
+spc/smas/sfx/3-20 Bowser in Lava.spc
+spc/smas/sfx/3-21.spc
+spc/smas/sfx/3-22 Message.spc
+spc/smas/sfx/3-23 Beep.spc
+spc/smas/sfx/3-24 Running Out.spc
+spc/smas/sfx/3-25.spc
+spc/smas/sfx/3-26.spc
+spc/smas/sfx/3-27 Podoboo.spc
+spc/smas/sfx/3-28.spc
+spc/smas/sfx/3-29 Correct.spc
+spc/smas/sfx/3-2A Wrong.spc
+spc/smas/sfx/3-2C.spc
+spc/smas/sfx/3-2D.spc
+spc/smas/sfx/3-2E.spc
+spc/smas/sfx/3-30.spc
+spc/smas/sfx/3-31.spc
+spc/smas/sfx/3-32.spc
+spc/smas/sfx/3-33.spc
+spc/smas/sfx/3-34.spc
+spc/smas/sfx/3-35.spc
+spc/smas/sfx/3-36.spc
+spc/smas/sfx/3-37.spc
+spc/smas/sfx/3-38.spc
+spc/smas/sfx/3-39.spc
+spc/smas/sfx/3-3A.spc
+spc/smas/sfx/3-3B.spc
+spc/smas/sfx/3-3C.spc
+spc/smas/sfx/3-3D.spc
+spc/smas/sfx/3-3E.spc
+spc/smas/sfx/3-3F.spc
+spc/smas/sfx/3-40 Screen Down.spc
+spc/smas/sfx/3-41 Screen Up.spc
+spc/smas/sfx/3-42.spc
+spc/smas/sfx/3-43.spc
+spc/smas/sfx/3-44.spc
+spc/smas/sfx/3-45.spc
+spc/smas/sfx/3-46.spc
+spc/smas/sfx/3-47.spc
+spc/smas/sfx/3-48.spc
+spc/smas/sfx/3-49.spc
+spc/smas/sfx/3-4A Bullet Bill.spc
+spc/smas/sfx/3-4B Time Bonus.spc
+spc/smas/sfx/3-4C Menu Zooms.spc
+spc/smas/sfx/3-4D.spc
+spc/smas/sfx/3-4E.spc

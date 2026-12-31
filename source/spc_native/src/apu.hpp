@@ -28,6 +28,13 @@ public:
     // then the echo is missing if the song is heard afterwards.
     void skip(bool with_sound);
 
+    // Runs the program, and with it the envelopes, faster or slower than the chip
+    // plays samples: another tempo at the same pitch. Loading a file undoes it.
+    void set_speed(double factor) {
+        speed = factor;
+        dsp.set_envelope_speed(factor);
+    }
+
     // Carries on exactly where another machine is, but with this one's user settings.
     void continue_from(const Apu& other);
 
@@ -63,6 +70,7 @@ private:
     // except on every 16th cycle.
     void clock() { if ((++cycle & 15) == 0) clock_devices(); }
     void clock_devices();
+    void make_sample();
     void write_control(uint8_t value);
     void run_frame();
 
@@ -79,6 +87,9 @@ private:
     // one sample is ever waiting.
     int16_t ready[2] = {};
     bool has_ready = false;
+
+    double speed = 1;
+    double cycles_due = 0;      // at another speed: how far the program may still run
 
     int64_t frame = 0;          // since loading
     int notes[8] = {};

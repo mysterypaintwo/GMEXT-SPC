@@ -11,19 +11,31 @@ void Apu::clock_devices() {
         timers[0].clock();
         timers[1].clock();
     }
-    if (cycle % kCyclesPerSample == 0) {
-        dsp.tick(ready);
-        has_ready = true;
-        if (const uint8_t started = dsp.notes_started()) {
-            for (int i = 0; i < 8; i++) notes[i] += started >> i & 1;
-            last_note_frame = frame;
-            if (watcher) watcher->on_note(frame);
-        }
-        frame++;
+    if (speed == 1 && cycle % kCyclesPerSample == 0) make_sample();
+}
+
+void Apu::make_sample() {
+    dsp.tick(ready);
+    has_ready = true;
+    if (const uint8_t started = dsp.notes_started()) {
+        for (int i = 0; i < 8; i++) notes[i] += started >> i & 1;
+        last_note_frame = frame;
+        if (watcher) watcher->on_note(frame);
     }
+    frame++;
 }
 
 void Apu::run_frame() {
+    if (speed != 1) {
+        cycles_due += kCyclesPerSample * speed;
+        while (cycles_due > 0) {
+            const unsigned before = cycle;
+            instruction = cpu.pc;
+            cpu.step();
+            cycles_due -= cycle - before;
+        }
+        make_sample();
+    }
     while (!has_ready) {
         instruction = cpu.pc;
         cpu.step();
@@ -50,6 +62,8 @@ void Apu::continue_from(const Apu& other) {
     boot_mapped = other.boot_mapped;
     dsp_address = other.dsp_address;
     cycle = other.cycle;
+    speed = other.speed;
+    cycles_due = other.cycles_due;
     ready[0] = other.ready[0];
     ready[1] = other.ready[1];
     has_ready = other.has_ready;
@@ -149,6 +163,8 @@ bool Apu::load_spc(const uint8_t* file, size_t size) {
     cpu.a = r[2]; cpu.x = r[3]; cpu.y = r[4]; cpu.psw = r[5]; cpu.sp = r[6];
     cpu.halted = false;
     cycle = 0;
+    speed = 1; // the chip's own settings went when it was loaded
+    cycles_due = 0;
     has_ready = false;
     frame = last_note_frame = 0;
     std::memset(notes, 0, sizeof notes);

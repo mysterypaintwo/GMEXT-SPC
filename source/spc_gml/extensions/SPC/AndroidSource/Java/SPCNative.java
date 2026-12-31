@@ -16,6 +16,7 @@ public class SPCNative {
     public static native double sfxPlay(ByteBuffer file, double size, double channel, double gain);
     public static native double sfxStop(double effect);
     public static native double sfxPlaying(double effect);
+    public static native double sfxSet(double effect, double setting, double value);
     public static native double sfxSetGain(double db);
     public static native double setEcho(double level);
     public static native double setEchoParam(double setting, double value, double enabled);

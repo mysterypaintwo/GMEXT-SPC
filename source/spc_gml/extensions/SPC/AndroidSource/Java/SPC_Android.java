@@ -17,6 +17,7 @@ public class SPC_Android {
     public double __spc_native_sfx_play(ByteBuffer file, double size, double channel, double gain) { return SPCNative.sfxPlay(file, size, channel, gain); }
     public double __spc_native_sfx_stop(double effect) { return SPCNative.sfxStop(effect); }
     public double __spc_native_sfx_playing(double effect) { return SPCNative.sfxPlaying(effect); }
+    public double __spc_native_sfx_set(double effect, double setting, double value) { return SPCNative.sfxSet(effect, setting, value); }
     public double __spc_native_sfx_set_gain(double db) { return SPCNative.sfxSetGain(db); }
     public double __spc_native_set_echo(double level) { return SPCNative.setEcho(level); }
     public double __spc_native_set_echo_param(double setting, double value, double enabled) { return SPCNative.setEchoParam(setting, value, enabled); }

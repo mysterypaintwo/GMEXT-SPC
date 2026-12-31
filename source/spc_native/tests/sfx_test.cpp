@@ -20,6 +20,7 @@ double __spc_native_set_gain(double);
 double __spc_native_sfx_play(const char*, double, double, double);
 double __spc_native_sfx_stop(double);
 double __spc_native_sfx_playing(double);
+double __spc_native_sfx_set(double, double, double);
 double __spc_native_sfx_set_gain(double);
 }
 
@@ -57,6 +58,23 @@ struct Meters {
 };
 static double play(const File& f, int channel, double gain = 1) {
     return __spc_native_sfx_play(f.data(), double(f.size()), channel, gain);
+}
+enum { Pitch, Speed, Pan };
+static double level(const Sound& v, int side) {
+    double s = 0;
+    for (size_t k = size_t(side); k < v.size(); k += 2) s += double(v[k]) * v[k];
+    return std::sqrt(s);
+}
+// How many chunks of an effect there are until it is silent for good. Without its echo.
+static int length_of(const File& f, double factor, int most) {
+    const double id = play(f, -1);
+    __spc_native_sfx_set(id, Pitch, factor);
+    __spc_native_sfx_set(id, Speed, factor);
+    int last = 0;
+    for (int k = 1; k <= most && __spc_native_sfx_playing(id); k++) if (rms(render_chunks(1)) > 2) last = k;
+    __spc_native_sfx_stop(0);
+    render_chunks(1);
+    return last;
 }
 static void mute_song(bool on) { for (int i = 0; i < 8; i++) __spc_native_set_channel_mute(i, on); }
 
@@ -139,6 +157,60 @@ int main(int argc, char** argv) {
             render_chunks(1);
             CHECK(Meters().taken() == 0);
         }
+
+        // Pitch, speed and pan. Neutral values change nothing at all.
+        __spc_native_unload();
+        __spc_native_sfx_stop(0);
+        render_chunks(2);
+        id = play(file, -1);
+        for (int setting : { Pitch, Speed, Pan }) CHECK(__spc_native_sfx_set(id, setting, setting != Pan) == 1);
+        CHECK(__spc_native_sfx_set(id, 3, 1) == 0 && __spc_native_sfx_set(id + 1, Pitch, 1) == 0);
+        CHECK(__spc_native_sfx_set(0, Pitch, 1) == 0 && __spc_native_sfx_set(id, Pitch, NAN) == 0);
+        CHECK(render_chunks(190) == alone);
+        __spc_native_sfx_stop(0);
+        render_chunks(1);
+
+        // At another pitch it plays the same notes, but no faster than the chip can.
+        std::vector<Meters> normal;
+        play(file, -1);
+        for (int k = 0; k < 60; k++) { render_chunks(1); normal.emplace_back(); }
+        __spc_native_sfx_stop(0);
+        render_chunks(1);
+        id = play(file, -1);
+        __spc_native_sfx_set(id, Pitch, 3);
+        for (const Meters& expected : normal) {
+            render_chunks(1);
+            const Meters now;
+            for (int c = 0; c < 8; c++)
+                if (now.effect[c] && expected.effect[c])
+                    CHECK(std::fabs(now.channel[c][5] - std::fmin(expected.channel[c][5] * 3, 0x3FFF / 4096.0)) < 0.001);
+        }
+        __spc_native_sfx_stop(0);
+        __spc_native_set_echo(0);
+        render_chunks(3);
+
+        // The further it is moved, the more of it is on that side.
+        double previous = -1;
+        for (double pan : { -9.0, -0.5, 0.0, 0.5, 9.0 }) {
+            id = play(file, -1);
+            __spc_native_sfx_set(id, Pan, pan);
+            const Sound moved = render_chunks(60);
+            const double left = level(moved, 0), right = level(moved, 1), share = right / (left + right + 1e-9);
+            CHECK(share >= previous - 0.001);
+            previous = share;
+            __spc_native_sfx_stop(0);
+            render_chunks(1);
+        }
+
+        // Pitch and speed together are like a tape: at half speed, twice as long.
+        const int usual = length_of(file, 1, 250);
+        if (usual > 0 && usual < 180) {
+            const int slow = length_of(file, 0.5, 500);
+            if (std::abs(slow - usual * 2) > 8) printf("%d chunks, but %d at half speed: %s\n", usual, slow, name);
+            CHECK(std::abs(slow - usual * 2) <= 8);
+        }
+        __spc_native_set_echo(1);
+        render_chunks(3);
 
         // Muted channels are still free for effects.
         mute_song(true);

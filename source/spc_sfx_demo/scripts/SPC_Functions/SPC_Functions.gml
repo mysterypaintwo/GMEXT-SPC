@@ -174,8 +174,11 @@ function spc_is_paused()
 /// @param {String|Id.Buffer} source  File name, or a buffer holding a whole .spc file. A buffer is quicker for effects you play often
 /// @param {Real} [channel]  0 to 7: the channel to play on. Effects that need several also take the ones after it, going on at 0 after 7. SPC_SFX_OWN_CHANNEL: the channels it was made for
 /// @param {Real} [gain]  1 is unchanged, 2 is twice the amplitude, up to 16. Comes on top of spc_set_gain(). The gain given to spc_play(), normalizing and muted channels don't apply to effects
-/// @returns {Real} A number for spc_sfx_stop() and spc_sfx_is_playing(), or 0 if the file is missing or is not an SPC
-function spc_sfx_play(_source, _channel = SPC_SFX_OWN_CHANNEL, _gain = 1)
+/// @param {Real} [pitch]  See spc_sfx_set_pitch()
+/// @param {Real} [pan]  See spc_sfx_set_pan()
+/// @param {Real} [speed]  See spc_sfx_set_speed()
+/// @returns {Real} A number for the other spc_sfx_ functions, or 0 if the file is missing or is not an SPC
+function spc_sfx_play(_source, _channel = SPC_SFX_OWN_CHANNEL, _gain = 1, _pitch = 1, _pan = 0, _speed = 1)
 {
     var _is_file = is_string(_source);
     if (_is_file && !file_exists(_source)) return 0;
@@ -185,6 +188,11 @@ function spc_sfx_play(_source, _channel = SPC_SFX_OWN_CHANNEL, _gain = 1)
     var _effect = __spc_native_sfx_play(__spc_file_argument(_data), buffer_get_size(_data), floor(_channel), clamp(_gain, 0, 16));
     if (_is_file) buffer_delete(_data);
     if (_effect == 0) return 0;
+
+    // Before any of it is prepared, so that it applies from the first sample.
+    if (_pitch != 1) spc_sfx_set_pitch(_effect, _pitch);
+    if (_pan != 0) spc_sfx_set_pan(_effect, _pan);
+    if (_speed != 1) spc_sfx_set_speed(_effect, _speed);
 
     __spc_create_player();
     with (global.__spc)
@@ -202,6 +210,27 @@ function spc_sfx_stop(_effect = undefined)
     if (_effect == undefined) __spc_native_sfx_stop(0);
     else if (_effect > 0) __spc_native_sfx_stop(_effect);
 }
+
+// The next three change one effect while it plays. They return false if it is over.
+// The emulated chip plays it differently; its finished sound is not altered.
+
+/// @desc Plays an effect higher or lower, at the same speed. The SNES can't play a sample faster than 4 times its own rate, so notes that would need more stay there.
+/// @param {Real} effect  What spc_sfx_play() returned
+/// @param {Real} pitch  A factor, 1/16 to 16: 1 is unchanged, 2 an octave higher, 0.5 an octave lower. For semitones: power(2, semitones / 12)
+/// @returns {Bool}
+function spc_sfx_set_pitch(_effect, _pitch) { return __spc_native_sfx_set(_effect, 0, _pitch) != 0; }
+
+/// @desc Plays an effect faster or slower, at the same pitch. Give pitch the same factor to have it sound like a tape at another speed.
+/// @param {Real} effect  What spc_sfx_play() returned
+/// @param {Real} speed  A factor, 0.25 to 4: 1 is unchanged, 2 twice as fast
+/// @returns {Bool}
+function spc_sfx_set_speed(_effect, _speed) { return __spc_native_sfx_set(_effect, 1, _speed) != 0; }
+
+/// @desc Moves an effect to the left or right of where it was made to be. Its channels stop at the edges: they never go around to the other side, and never get louder than the SNES allows.
+/// @param {Real} effect  What spc_sfx_play() returned
+/// @param {Real} pan  -1 to 1: 0 is unchanged, -1 takes what is in the middle to the far left, 1 to the far right
+/// @returns {Bool}
+function spc_sfx_set_pan(_effect, _pan) { return __spc_native_sfx_set(_effect, 2, _pan) != 0; }
 
 /// @desc True until a sound effect ends or is stopped. An effect counts as ended after a second of silence, since it might only be pausing.
 /// @param {Real} [effect]  What spc_sfx_play() returned. Any effect if not given

@@ -79,6 +79,10 @@ if (array_length(songs.rows) + array_length(effects.rows) == 0 && file_exists("s
 // ---- Playing ----
 channel = SPC_SFX_OWN_CHANNEL;  // where effects play
 sfx_gain = 1;
+sfx_semitones = 0;              // pitch, up or down
+sfx_speed = 1;
+sfx_pan = 0;
+tape = false;                   // speed follows pitch
 song_row = -1;
 effect_row = -1;
 last_effect = 0;
@@ -97,10 +101,25 @@ play_effect = function(_row)
 {
     var _effect = effects.rows[_row];
     if (_effect.data == -1 && file_exists(_effect.file)) _effect.data = buffer_load(_effect.file);
-    last_effect = _effect.data == -1 ? 0 : spc_sfx_play(_effect.data, channel, sfx_gain);
+    last_effect = _effect.data == -1 ? 0 : spc_sfx_play(_effect.data, channel, sfx_gain, sfx_pitch(), sfx_pan, sfx_speed);
     message = last_effect != 0 ? "" : "Could not play " + _effect.file;
     if (last_effect != 0) effect_names[$ string(last_effect)] = _effect.label;
     effect_row = _row;
+}
+
+// Semitones as the factor that the extension takes.
+sfx_pitch = function()
+{
+    return power(2, sfx_semitones / 12);
+}
+
+// Passes the sliders on to the effect that is playing.
+update_effect = function()
+{
+    if (tape) sfx_speed = sfx_pitch();
+    spc_sfx_set_pitch(last_effect, sfx_pitch());
+    spc_sfx_set_speed(last_effect, sfx_speed);
+    spc_sfx_set_pan(last_effect, sfx_pan);
 }
 
 // Plays the next or previous effect in the list, stepping over headings.
@@ -166,6 +185,18 @@ ui_slider = function(_name, _x, _y, _w, _value, _high)
     if (ui_over(_x, _y, _w, 20) && mouse_check_button_pressed(mb_left)) dragging = _name;
     if (dragging == _name) _value = _high * clamp((mouse_x - _x) / _w, 0, 1);
     if (_value > 0) ui_box(_x, _y, _w * _value / _high, 20, #30A0C0);
+    return _value;
+}
+
+// A slider with its neutral value in the middle.
+ui_centre_slider = function(_name, _x, _y, _w, _value, _reach)
+{
+    ui_box(_x, _y, _w, 20, #303030);
+    if (ui_over(_x, _y, _w, 20) && mouse_check_button_pressed(mb_left)) dragging = _name;
+    if (dragging == _name) _value = _reach * clamp((mouse_x - _x) / _w * 2 - 1, -1, 1);
+    var _middle = _x + _w / 2, _length = _w / 2 * _value / _reach;
+    if (abs(_length) >= 1) ui_box(min(_middle, _middle + _length), _y, abs(_length), 20, #30A0C0);
+    ui_box(_middle, _y, 1, 20, #808080);
     return _value;
 }
 

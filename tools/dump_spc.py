@@ -41,10 +41,14 @@ def start(ready, sound):
     return apu
 
 
-def makes_sound(apu):
-    """Whether any note starts within a few seconds. Tables have unused entries."""
+def makes_sound(apu, seconds):
+    """Whether any note is heard in this time. Tables have unused entries, and
+    some effects only play a note at volume 0, to cut off others."""
+    def heard():
+        return apu.keyed_on and any(apu.keyed_on >> voice & 1 and (apu.dsp[voice * 16] or apu.dsp[voice * 16 + 1])
+                                    for voice in range(8))
     try:
-        apu.run_until(lambda: apu.keyed_on, SECOND * 3, "")
+        apu.run_until(heard, SECOND * seconds, "")
     except RuntimeError:
         return False
     return True
@@ -59,7 +63,7 @@ def dump(path, out, only):
             continue
         apu = start(ready, sound)
         data = apu.save_spc(sound.name, game.name)
-        if not makes_sound(apu):
+        if not makes_sound(apu, 10 if sound.folder == "music" else 3):  # some songs fade in
             silent.append("%s/%s" % (sound.folder, sound.name))
             continue
         target = out / game.folder / sound.folder / (sound.name + ".spc")
@@ -74,7 +78,9 @@ def dump(path, out, only):
 
 def main():
     parser = argparse.ArgumentParser(description="Dumps the music and sound effects of a SNES ROM as .spc files.",
-                                     epilog="Games: A Link to the Past, SimCity, Pilotwings, Turtles in Time.")
+                                     epilog="Games: A Link to the Past, SimCity, Pilotwings, Turtles in Time, "
+                                            "Kirby Super Star, Super Mario World, Super Metroid, "
+                                            "Super Mario All-Stars.")
     parser.add_argument("roms", nargs="+", type=pathlib.Path, metavar="rom")
     parser.add_argument("-o", "--out", type=pathlib.Path, default=pathlib.Path("spc"),
                         help="folder to write to (default: spc)")

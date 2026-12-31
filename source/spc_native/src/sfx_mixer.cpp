@@ -37,6 +37,22 @@ int SfxMixer::play(const uint8_t* file, size_t size, int channel, double gain) {
     return last_id;
 }
 
+bool SfxMixer::set(int id, int setting, double value) {
+    for (const auto& e : effects) {
+        if (e->id != id) continue;
+        switch (setting) {
+        case Pitch: e->apu.dsp.set_pitch(value); return true;
+        case Speed:
+            e->apu.set_speed(value);
+            e->pace = std::min(value, 1.0);
+            return true;
+        case Pan: e->apu.dsp.set_pan(value); return true;
+        default: return false;
+        }
+    }
+    return false;
+}
+
 void SfxMixer::remove(int id) {
     for (Owner& owner : owners) if (owner.id == id) owner = Owner();
     effects.erase(std::remove_if(effects.begin(), effects.end(),
@@ -102,7 +118,7 @@ void SfxMixer::tick(SDsp::Takeover& takeover, int dry[2]) {
             Owner& owner = owners[e.target[v]];
             if (owner.id != e.id || owner.voice != v) continue;
             owner.silence = audible ? 0 : owner.silence + 1;
-            if (owner.silence > kHold) { owner = Owner(); continue; }
+            if (owner.silence * e.pace > kHold) { owner = Owner(); continue; }
 
             const uint8_t bit = uint8_t(1 << e.target[v]);
             takeover.taken |= bit;
@@ -116,7 +132,8 @@ void SfxMixer::tick(SDsp::Takeover& takeover, int dry[2]) {
         for (int ch = 0; ch < 2; ch++) dry[ch] += int(dsp.with_main_volume(sum[ch], ch) * gain);
         e.heard |= sounds;
         e.silence = sounds ? 0 : e.silence + 1;
-        if (e.silence > (e.heard ? kOver : kNeverHeard)) over = e.id;
+        // Played slowly, its rests are longer too.
+        if (e.silence * e.pace > (e.heard ? kOver : kNeverHeard)) over = e.id;
         if (e.fade < kFade && --e.fade <= 0) over = e.id;
     }
     if (over) remove(over); // others, if any, in the next sample
