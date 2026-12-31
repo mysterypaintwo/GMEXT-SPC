@@ -10,7 +10,7 @@ Plays SNES music (`.spc` files) in GameMaker. The extension emulates the SNES so
 
 Open `source/spc_gml/SPC.yyp` and run it. The demo lists every song in `source/spc_gml/datafiles/spc/<game>/music/`. [Below](#getting-songs-and-effects-from-your-own-roms) is how to make them from your own ROMs. It shows the level, echo send and waveform of all eight channels, and has a control for everything the extension can do.
 
-Songs are not part of this repository, because they are copyrighted. After cloning, the project still lists the songs of all supported games as Included Files. Builds skip the missing ones with a warning. To use other `.spc` files, put them in the same folders and add them as Included Files.
+Songs are not part of this repository, because they are copyrighted. After cloning, [make them](#getting-songs-and-effects-from-your-own-roms) **before you open the project**: GameMaker takes files that don't exist off the project's list of Included Files. If that has happened, the same script puts them back. To use other `.spc` files, put them in the same folders and add them as Included Files.
 
 Android and HTML5 games can't list the files inside them. There the demo reads the names from the included file `spc_songs.txt`, so update that too.
 
@@ -50,7 +50,7 @@ python3 tools/dump_spc.py
 
 It recognizes them by their CRC32, whatever they are called, and ignores all other ROMs. It also looks in the folder you run it from. To use a ROM from elsewhere, or another version of a game, name it: `python3 tools/dump_spc.py "SimCity (USA).sfc"`.
 
-This fills all three projects at once. Each gets the files that it lists as Included Files:
+This fills all three projects at once. Close GameMaker first. Each project gets the files that it needs, according to `spc_songs.txt`, `spc_files.txt` or `sounds.json`, and has them put back on its list of Included Files if GameMaker took them off:
 
 | Project | Gets |
 |---|---|
@@ -58,7 +58,7 @@ This fills all three projects at once. Each gets the files that it lists as Incl
 | Sound effects demo | all songs and effects |
 | Zdoi sound test | what the game uses |
 
-At the end it says which games each project still lacks, and which files are there that the project doesn't list. Files with the capitals and spaces that earlier versions of the script used are renamed. `.spc` files are not in Git, so run it once more after pulling a change of names. To fill the game itself too, add `--also ../dungeons-of-infinity`. To get every file in a folder of your own instead, add `-o folder`.
+At the end it says which games each project still lacks, and which files are there that the project doesn't need. Files with the capitals and spaces that earlier versions of the script used are renamed. `.spc` files are not in Git, so run it once more after pulling a change of names. To fill the game itself too, add `--also ../dungeons-of-infinity`. To get every file in a folder of your own instead, add `-o folder`.
 
 | Game | Songs | Effects | Tried with | CRC32 |
 |---|---|---|---|---|
@@ -71,7 +71,6 @@ At the end it says which games each project still lacks, and which files are the
 | Super Metroid | 39 | 220 | Japan/USA | `D63ED5F8` |
 | Teenage Mutant Ninja Turtles IV: Turtles in Time | 35 | 120 | USA | `5940BD99` |
 
-- The projects already list the files of these versions. Entries without a file only cause a warning.
 - `--only music` or `--only sfx` dumps just one kind.
 - Files are named after the number the game itself uses, in hex, and the title: `zelda3/music/02_hyrule_field.spc`. Names are the same in every project, always lowercase and without spaces. In names such as `2-0a`, the first digit is the port of the sound chip that the game sends the number to. Songs of games that load them in sets have the set in front, as in `2-0e_p_switch` or `smb3-10_airship`. The files are tagged with title and game, but not with a length, so `spc_play()` never fades them out.
 - Numbers that make no sound are skipped and listed.
