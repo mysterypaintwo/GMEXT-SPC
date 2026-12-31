@@ -56,6 +56,7 @@ def title(number, titles):
 
 class Game:
     header = ()             # titles in the ROM's internal header
+    crcs = ()               # CRC32 of the versions that were tried, the preferred one first
     folder = ""
     name = ""
     ready_ports = (0, 0, 0, 0)
@@ -74,6 +75,7 @@ class Game:
 
 class Zelda3(Game):
     header = ("THE LEGEND OF ZELDA", "ZELDANODENSETSU")
+    crcs = (0x777AAC2F, 0x3322EFFC)  # USA, Japan 1.0
     folder = "zelda3"
     name = "Zelda: A Link to the Past"
     songs = {
@@ -132,6 +134,7 @@ class Zelda3(Game):
 
 class SimCity(Game):
     header = ("SIMCITY",)
+    crcs = (0x8AEDD3A1,)
     folder = "simcity"
     name = "SimCity"
     songs = {
@@ -202,6 +205,7 @@ class SimCity(Game):
 
 class Pilotwings(Game):
     header = ("PILOTWINGS",)
+    crcs = (0x266C44ED,)
     folder = "pilotwings"
     name = "Pilotwings"
     songs = {
@@ -236,6 +240,7 @@ class Pilotwings(Game):
 
 class TurtlesInTime(Game):
     header = ("T.M.N.T. 4",)
+    crcs = (0x5940BD99,)
     folder = "tmnt4"
     name = "TMNT IV: Turtles in Time"
     # The driver takes what is in port 3 for an upload unless this is there first.
@@ -347,6 +352,7 @@ class TurtlesInTime(Game):
 
 class KirbySuperStar(Game):
     header = ("KIRBY SUPER DELUXE",)
+    crcs = (0x89D0F7DC,)
     folder = "kirbyss"
     name = "Kirby Super Star"
     # Port 0 is the song (0x72 is silence), 1 the effect, 2 the volume of songs and 3 is stereo.
@@ -475,6 +481,7 @@ class KirbySuperStar(Game):
 
 class SuperMarioWorld(Game):
     header = ("SUPER MARIOWORLD",)
+    crcs = (0xB19ED489,)
     folder = "smw"
     name = "Super Mario World"
     songs = {
@@ -564,6 +571,7 @@ class SuperMarioWorld(Game):
 
 class SuperMetroid(Game):
     header = ("Super Metroid",)
+    crcs = (0xD63ED5F8,)
     folder = "smetroid"
     name = "Super Metroid"
     # The game numbers its sets of songs in threes. Each has samples of its own.
@@ -734,6 +742,7 @@ class SuperMetroid(Game):
 
 class SuperMarioAllStars(Game):
     header = ("SUPER MARIO ALL_STARS",)
+    crcs = (0x925637C7,)
     folder = "smas"
     name = "Super Mario All-Stars"
     set_names = ("Menu", "SMB1", "SMB2", "SMB3", "SMB3 Map")
@@ -841,9 +850,13 @@ GAMES = (Zelda3, SimCity, Pilotwings, TurtlesInTime, KirbySuperStar, SuperMarioW
          SuperMarioAllStars)
 
 
+def without_copier_header(rom):
+    """Old copiers added 512 bytes at the start."""
+    return rom[0x200:] if len(rom) % 0x8000 == 0x200 else rom
+
+
 def identify(rom):
-    if len(rom) % 0x8000 == 0x200:
-        rom = rom[0x200:]  # added by old copiers
+    rom = without_copier_header(rom)
     name = rom[0x7FC0:0x7FD5].decode("latin-1").strip() if len(rom) >= 0x8000 else ""
     for game in GAMES:
         if name in game.header:

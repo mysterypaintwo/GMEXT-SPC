@@ -4,9 +4,10 @@
 """Makes .spc files of all the music and sound effects in a SNES game, straight
 from a ROM of your own. Needs Python 3.8 or newer and nothing else.
 
-    python3 dump_spc.py game.sfc [more.sfc ...]
+    python3 dump_spc.py [game.sfc ...]
 
-This puts them in all the projects of this repository. Each gets the files that it
+Without a ROM, it takes the ones it knows from the folder that this script is in and
+from the current folder. This puts them in all the projects of this repository. Each gets the files that it
 lists as Included Files, under the names that it lists. To get everything in a
 folder of your own instead, add -o folder.
 """
@@ -15,12 +16,14 @@ import copy
 import pathlib
 import re
 import sys
+import zlib
 
-from games import UnsupportedRom, identify
+from games import GAMES, UnsupportedRom, identify, without_copier_header
 from spc700 import Apu
 
 SECOND = 1024000  # cycles
-SOURCE = pathlib.Path(__file__).resolve().parents[1] / "source"
+TOOLS = pathlib.Path(__file__).resolve().parent
+SOURCE = TOOLS.parent / "source"
 PROJECTS = ("spc_gml", "spc_sfx_demo", "zdoi_sound_test")
 
 
@@ -128,12 +131,25 @@ def dump(path, targets, only):
         print("  skipped, because nothing is heard: " + ", ".join(silent))
 
 
+def find_roms(folders):
+    """One ROM for every game, recognized by its CRC32, so not hacks of it."""
+    found = {}
+    for folder in folders:
+        for path in sorted(folder.iterdir()):
+            if path.suffix.lower() in (".sfc", ".smc") and path.is_file():
+                found.setdefault(zlib.crc32(without_copier_header(path.read_bytes())), path)
+    return [next(found[crc] for crc in game.crcs if crc in found)
+            for game in GAMES if any(crc in found for crc in game.crcs)]
+
+
 def main():
     parser = argparse.ArgumentParser(description="Dumps the music and sound effects of a SNES ROM as .spc files.",
                                      epilog="Games: A Link to the Past, SimCity, Pilotwings, Turtles in Time, "
                                             "Kirby Super Star, Super Mario World, Super Metroid, "
                                             "Super Mario All-Stars.")
-    parser.add_argument("roms", nargs="+", type=pathlib.Path, metavar="rom")
+    parser.add_argument("roms", nargs="*", type=pathlib.Path, metavar="rom",
+                        help="without any, takes the .sfc and .smc files with a known CRC32 from "
+                             "the folder of this script and from the current folder")
     parser.add_argument("-o", "--out", type=pathlib.Path,
                         help="write everything to this folder instead of to the projects")
     parser.add_argument("--also", type=pathlib.Path, action="append", default=[], metavar="PROJECT",
@@ -153,8 +169,15 @@ def main():
                    else [Project(folder) for folder in [SOURCE / name for name in PROJECTS] + args.also])
     except OSError as error:
         sys.exit(str(error))
+    roms = args.roms
+    if not roms:
+        folders = list(dict.fromkeys((TOOLS, pathlib.Path.cwd())))
+        roms = find_roms(folders)
+        if not roms:
+            sys.exit("No .sfc or .smc file with a known CRC32 in %s\nPut your ROMs there, or name them: "
+                     "python3 dump_spc.py game.sfc" % " or ".join(map(str, folders)))
     failed = False
-    for path in args.roms:
+    for path in roms:
         try:
             dump(path, targets, args.only)
         except (UnsupportedRom, OSError, RuntimeError) as error:

@@ -42,9 +42,13 @@ The folder can be left out if it is `dungeons-of-infinity`, next to this reposit
 
 `tools/dump_spc.py` makes `.spc` files of all the music and sound effects in a game, straight from a ROM that you own. It needs Python 3.8 or newer and nothing else. No game data comes with it.
 
+Put your ROMs (`.sfc` or `.smc`) in the `tools` folder and run:
+
 ```sh
-python3 tools/dump_spc.py "SimCity (USA).sfc" "Pilotwings (USA).sfc"
+python3 tools/dump_spc.py
 ```
+
+It recognizes them by their CRC32, whatever they are called, and ignores all other ROMs. It also looks in the folder you run it from. To use a ROM from elsewhere, or another version of a game, name it: `python3 tools/dump_spc.py "SimCity (USA).sfc"`.
 
 This fills all three projects at once. Each gets the files that it lists as Included Files, under the names that it lists:
 
@@ -56,16 +60,16 @@ This fills all three projects at once. Each gets the files that it lists as Incl
 
 At the end it says which games each project still lacks. To fill the game itself too, add `--also ../dungeons-of-infinity`. To get every file in a folder of your own instead, add `-o folder`.
 
-| Game | Songs | Effects | Tried with |
-|---|---|---|---|
-| The Legend of Zelda: A Link to the Past | 33 | 154 | USA, Japan 1.0 |
-| Kirby Super Star | 65 | 246 | USA |
-| Pilotwings | 21 | 36 | USA |
-| SimCity | 19 | 52 | USA |
-| Super Mario All-Stars | 76 | 142 | USA |
-| Super Mario World | 40 | 93 | USA |
-| Super Metroid | 39 | 220 | Japan/USA |
-| Teenage Mutant Ninja Turtles IV: Turtles in Time | 35 | 120 | USA |
+| Game | Songs | Effects | Tried with | CRC32 |
+|---|---|---|---|---|
+| The Legend of Zelda: A Link to the Past | 33 | 154 | USA, Japan 1.0 | `777AAC2F`, `3322EFFC` |
+| Kirby Super Star | 65 | 246 | USA | `89D0F7DC` |
+| Pilotwings | 21 | 36 | USA | `266C44ED` |
+| SimCity | 19 | 52 | USA | `8AEDD3A1` |
+| Super Mario All-Stars | 76 | 142 | USA | `925637C7` |
+| Super Mario World | 40 | 93 | USA | `B19ED489` |
+| Super Metroid | 39 | 220 | Japan/USA | `D63ED5F8` |
+| Teenage Mutant Ninja Turtles IV: Turtles in Time | 35 | 120 | USA | `5940BD99` |
 
 - The projects already list the files of these versions. Entries without a file only cause a warning.
 - `--only music` or `--only sfx` dumps just one kind.
