@@ -20,6 +20,24 @@ Android and HTML5 games can't list the files inside them. There the demo reads t
 
 It expects songs in `source/spc_sfx_demo/datafiles/spc/<game>/music/` and effects in `source/spc_sfx_demo/datafiles/spc/<game>/sfx/`. The next section shows how to make them. Android and HTML5 games read the names from `spc_files.txt`.
 
+### The Zdoi sound test
+
+`source/zdoi_sound_test/ZDoI_Sound_Test.yyp` plays every song and sound effect of Zdoi (Dungeons of Infinity) through copies of the game's own sound scripts, so it sounds like the game. While a sound plays you can change everything in the game's table, `sounds.json`: gains, timing, pitch and speed, and the echo of each song with its volume, feedback, delay and filter.
+
+Get the scripts, the table and the `.spc` files from the game first, with GameMaker closed. Run this again when they have changed:
+
+```sh
+python3 source/zdoi_sound_test/sync_from_game.py [folder of the game's repository]
+```
+
+The folder can be left out if it is `dungeons-of-infinity`, next to this repository.
+
+- Click a song and an effect. **Each second** plays the effect again and again, and **Position** is where it is on the game's screen.
+- **Copy echo** and **Paste echo** give a song the echo of another one. **Own** gives a setting back to the song.
+- Blue settings are the song's own, orange ones are yours. **C** switches between the table as it was saved and your version.
+- **Save** writes only the entries you changed, straight into the game's `sounds.json`. The game uses them the next time it is built.
+- Muted channels and the music and SFX volumes are only for listening, and are not saved.
+
 ## Getting songs and effects from your own ROMs
 
 `tools/dump_spc.py` makes `.spc` files of all the music and sound effects in a game, straight from a ROM that you own. It needs Python 3.8 or newer and nothing else. No game data comes with it.
@@ -333,7 +351,7 @@ source/spc_native/build.sh                # everything
 source/spc_native/build.sh mac web        # just these
 ```
 
-At the end it copies the extension, `SPC_Functions` and `obj_spc_player` from `source/spc_gml` to `source/spc_sfx_demo`. If you change one of those yourself, run `source/spc_native/build.sh copy`.
+At the end it copies the extension, `SPC_Functions` and `obj_spc_player` from `source/spc_gml` to `source/spc_sfx_demo` and `source/zdoi_sound_test`. If you change one of those yourself, run `source/spc_native/build.sh copy`.
 
 The script runs on macOS and lists the targets and what each one needs. On Windows you can use CMake with `source/spc_native/CMakeLists.txt` and copy the resulting `SPC_x64.dll` to `source/spc_gml/extensions/SPC`.
 

@@ -2,6 +2,7 @@
 # repository's licence. The demo project expects them here on your own machine.
 /source/spc_gml/datafiles/spc/
 /source/spc_sfx_demo/datafiles/spc/
+/source/zdoi_sound_test/datafiles/spc/
 *.spc
 
 # Native build output. The finished libraries in extensions/SPC are committed,
@@ -17,6 +18,11 @@
 /source/spc_gml/cache/
 /source/spc_sfx_demo/tmp/
 /source/spc_sfx_demo/cache/
+/source/zdoi_sound_test/tmp/
+/source/zdoi_sound_test/cache/
+
+# Where the game is on this computer. sync_from_game.py writes it.
+/source/zdoi_sound_test/datafiles/game_table.txt
 
 # Editors and operating systems
 .vs/

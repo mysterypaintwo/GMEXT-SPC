@@ -97,8 +97,10 @@ PYTHON
   esac
 done
 
-for part in extensions/SPC scripts/SPC_Functions objects/obj_spc_player; do
-  rm -rf "../spc_sfx_demo/${part:?}"
-  mkdir -p "../spc_sfx_demo/$part"
-  cp -R "../spc_gml/$part/" "../spc_sfx_demo/$part/"
+for project in spc_sfx_demo zdoi_sound_test; do
+  for part in extensions/SPC scripts/SPC_Functions objects/obj_spc_player; do
+    rm -rf "../$project/${part:?}"
+    mkdir -p "../$project/$part"
+    cp -R "../spc_gml/$part/" "../$project/$part/"
+  done
 done
