@@ -9,10 +9,12 @@
 #   web        needs Zig                          HTML5 and GX.games
 #   android    needs the Android NDK; set ANDROID_NDK_HOME to its path
 #   apple      needs Xcode with the iOS and tvOS platforms
+#   copy       builds nothing, only does what is done at the end every time:
+#              gives the sound effects demo the same extension, script and player
 set -eu
 cd "$(dirname "$0")"
 dest=../spc_gml/extensions/SPC
-sources="src/apu.cpp src/sdsp.cpp src/spc_file.cpp src/loudness.cpp src/loop_finder.cpp src/seek_job.cpp src/gm_api.cpp"
+sources="src/apu.cpp src/sdsp.cpp src/spc_file.cpp src/loudness.cpp src/loop_finder.cpp src/seek_job.cpp src/sfx_mixer.cpp src/gm_api.cpp"
 flags="-std=c++17 -O2 -fvisibility=hidden -fvisibility-inlines-hidden"
 zig=${ZIG:-zig}
 
@@ -42,7 +44,7 @@ apple_library() {
 
 [ $# -gt 0 ] || set -- mac windows linux linux-arm web android apple
 for target in "$@"; do
-  mkdir -p "build/$target"
+  [ "$target" = copy ] || mkdir -p "build/$target"
   # shellcheck disable=SC2086
   case $target in
   mac)
@@ -88,6 +90,13 @@ PYTHON
   apple)
     apple_library iOS iphoneos iphonesimulator -miphoneos-version-min=12.0
     apple_library tvOS appletvos appletvsimulator -mappletvos-version-min=12.0 ;;
+  copy) ;;
   *) echo "unknown target: $target" >&2; exit 1 ;;
   esac
+done
+
+for part in extensions/SPC scripts/SPC_Functions objects/obj_spc_player; do
+  rm -rf "../spc_sfx_demo/${part:?}"
+  mkdir -p "../spc_sfx_demo/$part"
+  cp -R "../spc_gml/$part/" "../spc_sfx_demo/$part/"
 done

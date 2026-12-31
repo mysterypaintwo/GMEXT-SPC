@@ -1,0 +1,10 @@
+if (!mouse_check_button(mb_left)) dragging = "";
+
+if (keyboard_check_pressed(vk_space) && effect_row >= 0) play_effect(effect_row);
+if (keyboard_check_pressed(vk_down)) step_effect(1);
+if (keyboard_check_pressed(vk_up)) step_effect(-1);
+if (keyboard_check_pressed(ord("S"))) spc_sfx_stop();
+if (keyboard_check_pressed(ord("M"))) spc_stop();
+if (keyboard_check_pressed(ord("0"))) channel = SPC_SFX_OWN_CHANNEL;
+for (var _i = 0; _i < SPC_CHANNELS; _i++)
+    if (keyboard_check_pressed(ord("1") + _i)) channel = _i;

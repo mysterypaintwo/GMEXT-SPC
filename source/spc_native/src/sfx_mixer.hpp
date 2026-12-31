@@ -1,0 +1,56 @@
+// SPDX-License-Identifier: MIT
+// Copyright (c) 2026 mysterypaint
+//
+// Sound effects on top of a song. Each effect is an .spc file with a machine of
+// its own, so it can come from any game. Its voices take the place of the song's
+// voices, one for one, as if both were played by the same chip.
+#pragma once
+#include "apu.hpp"
+#include <memory>
+#include <vector>
+
+class SfxMixer {
+public:
+    // At `channel` 0..7 the effect's voices take that channel and the next ones,
+    // in the order in which they first play a note. At -1 they take the channels
+    // the effect was made for. Returns a number to refer to it by, 0 if the data
+    // is not an .spc file.
+    int play(const uint8_t* file, size_t size, int channel, double gain);
+    void stop(int id);                      // 0: all. Fades out within 8 ms
+    bool playing(int id) const;
+    bool active() const { return !effects.empty(); } // also while fading out
+    int on_channel(int channel) const { return owners[channel].id; } // 0 if none
+
+    // Advances every effect by one sample. Writes the voices that take part in
+    // the song's sound into `takeover` and adds the rest of their sound to `dry`.
+    void tick(SDsp::Takeover& takeover, int dry[2]);
+
+    // The chip of the newest effect. Null if none is playing.
+    const SDsp* newest() const { return effects.empty() ? nullptr : &effects.back()->apu.dsp; }
+    // The effect's voice that is heard on a channel, if any.
+    const SDsp* chip_on(int channel, int& voice) const;
+
+private:
+    static constexpr size_t kMost = 8;      // at once; then the oldest has to go
+    static constexpr int kFade = 256;       // samples
+
+    struct Effect {
+        Apu apu;
+        int id = 0, channel = -1, voices_used = 0;
+        double gain = 1;
+        int target[8];                      // for each voice; -1: no note yet
+        int notes[8] = {};
+        int silence = 0;                    // samples since anything was heard
+        bool heard = false;
+        int fade = kFade;                   // counts down once stopped
+    };
+    struct Owner { int id = 0, voice = 0, silence = 0; };
+
+    static bool new_note(Effect& effect, int voice);
+    void claim(Effect& effect, int voice);
+    void remove(int id);
+
+    std::vector<std::unique_ptr<Effect>> effects; // oldest first
+    Owner owners[8];
+    int last_id = 0;
+};

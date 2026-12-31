@@ -1,0 +1,221 @@
+// Plays sound effects on top of songs. Both come from the included files folder
+// "spc", as tools/dump_spc.py writes them: spc/<game>/music and spc/<game>/sfx.
+
+// Effects should be heard soon after the click, so prepare less sound in advance.
+spc_set_buffers(4);
+
+// ---- What there is to play ----
+songs = { title: "Songs", rows: [], scroll: 0, x: 10, w: 300 };
+effects = { title: "Sound effects", rows: [], scroll: 0, x: 320, w: 250 };
+list_top = 34;
+list_rows = 33;
+row_height = 20;
+read_tags = true;
+
+// Adds a game's files to a list, under a heading. A row is { label, file, data };
+// a heading has no file. Effects are kept in memory, so that they start at once.
+add_files = function(_list, _game, _files)
+{
+    if (array_length(_files) == 0) return;
+    array_sort(_files, true);
+    array_push(_list.rows, { label: _game, file: "", data: -1 });
+    var _heading = array_last(_list.rows);
+    for (var _i = 0; _i < array_length(_files); _i++)
+    {
+        // Labels come from the files' own tags: some platforms rename included files.
+        var _info = read_tags ? spc_get_info(_files[_i]) : undefined;
+        var _label = _info == undefined ? "" : _info.title;
+        if (_label == "") _label = filename_change_ext(filename_name(_files[_i]), "");
+        else if (_info.game != "") _heading.label = _info.game;
+        array_push(_list.rows, { label: _label, file: _files[_i], data: -1 });
+    }
+}
+
+find_files = function(_folder)
+{
+    var _files = [];
+    for (var _file = file_find_first(_folder + "*.spc", 0); _file != ""; _file = file_find_next())
+        array_push(_files, _folder + _file);
+    file_find_close();
+    return _files;
+}
+
+var _games = [];
+for (var _dir = file_find_first("spc/*", fa_directory); _dir != ""; _dir = file_find_next())
+    if (directory_exists("spc/" + _dir)) array_push(_games, _dir);
+file_find_close();
+array_sort(_games, true);
+for (var _i = 0; _i < array_length(_games); _i++)
+{
+    add_files(songs, _games[_i], find_files("spc/" + _games[_i] + "/music/"));
+    add_files(effects, _games[_i], find_files("spc/" + _games[_i] + "/sfx/"));
+}
+
+// Android and web browsers can't list included files. There, take the names from
+// a text file with one per line, such as spc/zelda3/sfx/1-01.spc.
+if (array_length(songs.rows) + array_length(effects.rows) == 0 && file_exists("spc_files.txt"))
+{
+    read_tags = false; // too slow for so many files there
+    var _names = {};
+    var _text = file_text_open_read("spc_files.txt");
+    while (!file_text_eof(_text))
+    {
+        var _name = string_trim(file_text_readln(_text));
+        var _parts = string_split(_name, "/");
+        if (array_length(_parts) != 4) continue;
+        _names[$ _parts[1]] ??= { music: [], sfx: [] };
+        array_push(_names[$ _parts[1]][$ _parts[2]], _name);
+    }
+    file_text_close(_text);
+    _games = struct_get_names(_names);
+    array_sort(_games, true);
+    for (var _i = 0; _i < array_length(_games); _i++)
+    {
+        add_files(songs, _games[_i], _names[$ _games[_i]].music);
+        add_files(effects, _games[_i], _names[$ _games[_i]].sfx);
+    }
+}
+
+// ---- Playing ----
+channel = SPC_SFX_OWN_CHANNEL;  // where effects play
+sfx_gain = 1;
+song_row = -1;
+effect_row = -1;
+last_effect = 0;
+effect_names = {};              // by the number spc_sfx_play() returned
+message = array_length(songs.rows) + array_length(effects.rows) > 0 ? ""
+    : "Nothing to play yet. See \"Sound effects\" in the README for how to add songs and effects.";
+
+play_song = function(_row)
+{
+    var _song = songs.rows[_row];
+    message = spc_play(_song.file) ? "" : "Could not play " + _song.file;
+    song_row = _row;
+}
+
+play_effect = function(_row)
+{
+    var _effect = effects.rows[_row];
+    if (_effect.data == -1 && file_exists(_effect.file)) _effect.data = buffer_load(_effect.file);
+    last_effect = _effect.data == -1 ? 0 : spc_sfx_play(_effect.data, channel, sfx_gain);
+    message = last_effect != 0 ? "" : "Could not play " + _effect.file;
+    if (last_effect != 0) effect_names[$ string(last_effect)] = _effect.label;
+    effect_row = _row;
+}
+
+// Plays the next or previous effect in the list, stepping over headings.
+step_effect = function(_direction)
+{
+    var _count = array_length(effects.rows);
+    var _row = effect_row + _direction;
+    while (_row >= 0 && _row < _count && effects.rows[_row].file == "") _row += _direction;
+    if (_row < 0 || _row >= _count) return;
+    play_effect(_row);
+    effects.scroll = clamp(effects.scroll, _row - list_rows + 1, max(0, _row - 1));
+}
+
+// ---- A tiny user interface, drawn and clicked in the Draw event ----
+dragging = "";
+levels = {};
+
+ui_over = function(_x, _y, _w, _h)
+{
+    return point_in_rectangle(mouse_x, mouse_y, _x, _y, _x + _w - 1, _y + _h - 1);
+}
+
+ui_box = function(_x, _y, _w, _h, _colour)
+{
+    draw_set_colour(_colour);
+    draw_rectangle(_x, _y, _x + _w - 1, _y + _h - 1, false);
+    draw_set_colour(c_white);
+}
+
+ui_text = function(_x, _y, _text, _colour = c_white)
+{
+    draw_set_colour(_colour);
+    draw_text(_x, _y, _text);
+    draw_set_colour(c_white);
+}
+
+// Shortens text to a width in pixels.
+ui_fit = function(_text, _w)
+{
+    if (string_width(_text) <= _w) return _text;
+    while (_text != "" && string_width(_text + "...") > _w) _text = string_delete(_text, string_length(_text), 1);
+    return _text + "...";
+}
+
+// Returns true when clicked.
+ui_button = function(_x, _y, _w, _h, _label, _on = false)
+{
+    var _colour = _on ? #207040 : #404040;
+    var _over = ui_over(_x, _y, _w, _h);
+    ui_box(_x, _y, _w, _h, _over ? merge_colour(_colour, c_white, 0.25) : _colour);
+    draw_set_halign(fa_center);
+    draw_set_valign(fa_middle);
+    draw_text(_x + _w div 2, _y + _h div 2, _label);
+    draw_set_halign(fa_left);
+    draw_set_valign(fa_top);
+    return _over && mouse_check_button_pressed(mb_left);
+}
+
+// Returns the value, changed while it is being dragged.
+ui_slider = function(_name, _x, _y, _w, _value, _high)
+{
+    ui_box(_x, _y, _w, 20, #303030);
+    if (ui_over(_x, _y, _w, 20) && mouse_check_button_pressed(mb_left)) dragging = _name;
+    if (dragging == _name) _value = _high * clamp((mouse_x - _x) / _w, 0, 1);
+    if (_value > 0) ui_box(_x, _y, _w * _value / _high, 20, #30A0C0);
+    return _value;
+}
+
+// Level from 0 to 1, on a scale that shows quiet sounds too. Falls back slowly.
+ui_meter = function(_name, _x, _y, _w, _h, _level, _colour)
+{
+    _level = max(_level, 0.88 * (levels[$ _name] ?? 0));
+    levels[$ _name] = _level;
+    ui_box(_x, _y, _w, _h, #202020);
+    var _length = _w * clamp(1 + log10(max(_level, 0.0001)) / 2.4, 0, 1); // 48 dB
+    if (_length >= 1) ui_box(_x, _y, _length, _h, _colour);
+}
+
+ui_scope = function(_x, _y, _w, _h, _points, _colour)
+{
+    ui_box(_x, _y, _w, _h, #181818);
+    draw_set_colour(_colour);
+    draw_primitive_begin(pr_linestrip);
+    var _count = array_length(_points);
+    for (var _i = 0; _i < _count; _i++)
+        draw_vertex(_x + _w * _i / (_count - 1), _y + _h / 2 - clamp(_points[_i] * 6, -1, 1) * (_h / 2 - 1));
+    draw_primitive_end();
+    draw_set_colour(c_white);
+}
+
+// Returns the row that was clicked, or -1.
+ui_list = function(_list, _playing_row, _playing)
+{
+    ui_text(_list.x, 10, _list.title, c_yellow);
+    var _count = array_length(_list.rows);
+    var _over = ui_over(_list.x, list_top, _list.w, list_rows * row_height);
+    if (_over) _list.scroll += 3 * (mouse_wheel_down() - mouse_wheel_up());
+    _list.scroll = clamp(_list.scroll, 0, max(0, _count - list_rows));
+    var _clicked = -1;
+    for (var _i = 0; _i < list_rows && _list.scroll + _i < _count; _i++)
+    {
+        var _row = _list.scroll + _i, _y = list_top + _i * row_height;
+        var _heading = _list.rows[_row].file == "";
+        var _hover = !_heading && ui_over(_list.x, _y, _list.w, row_height);
+        if (_row == _playing_row) ui_box(_list.x, _y, _list.w, row_height, #404040);
+        else if (_hover) ui_box(_list.x, _y, _list.w, row_height, #282828);
+        var _indent = _heading ? 4 : 18;
+        ui_text(_list.x + _indent, _y, ui_fit(_list.rows[_row].label, _list.w - _indent - 8),
+            _heading ? c_ltgray : (_row == _playing_row && _playing ? c_aqua : c_white));
+        if (_hover && mouse_check_button_pressed(mb_left)) _clicked = _row;
+    }
+    if (_count > list_rows) // where in the list this is
+    {
+        var _h = list_rows * row_height;
+        ui_box(_list.x + _list.w - 3, list_top + _h * _list.scroll / _count, 3, _h * list_rows / _count, #606060);
+    }
+    return _clicked;
+}

@@ -14,6 +14,33 @@ Songs are not part of this repository, because they are copyrighted. After cloni
 
 Android and HTML5 games can't list the files inside them. There the demo reads the names from the included file `spc_songs.txt`, so update that too.
 
+### The sound effects demo
+
+`source/spc_sfx_demo/SPC_SFX.yyp` is a separate project that plays sound effects on top of songs. Click a song, then an effect, and choose which channel effects play on. Channels that an effect has taken over are shown in orange.
+
+It expects songs in `source/spc_sfx_demo/datafiles/spc/<game>/music/` and effects in `source/spc_sfx_demo/datafiles/spc/<game>/sfx/`. The next section shows how to make them. Android and HTML5 games read the names from `spc_files.txt`.
+
+## Getting songs and effects from your own ROMs
+
+`tools/dump_spc.py` makes `.spc` files of all the music and sound effects in a game, straight from a ROM that you own. It needs Python 3.8 or newer and nothing else. No game data comes with it.
+
+```sh
+python3 tools/dump_spc.py "SimCity (USA).sfc" "Pilotwings (USA).sfc" -o source/spc_sfx_demo/datafiles/spc
+```
+
+| Game | Songs | Effects | Tried with |
+|---|---|---|---|
+| The Legend of Zelda: A Link to the Past | 33 | 154 | USA, Japan 1.0 |
+| Pilotwings | 21 | 36 | USA |
+| SimCity | 19 | 52 | USA |
+| Teenage Mutant Ninja Turtles IV: Turtles in Time | 35 | 120 | USA |
+
+- With these versions, the sound effects demo already lists every file as an Included File. Entries without a file only cause a warning.
+- `--only music` or `--only sfx` dumps just one kind.
+- Files are named after the number the game itself uses, in hex. In names such as `2-0A`, the first digit is the port of the sound chip that the game sends the number to. The files are tagged with title and game, but not with a length, so `spc_play()` never fades them out.
+- Numbers that make no sound are skipped and listed.
+- Other games need to be added to `tools/games.py`: where the game keeps its sound data, and how its sound program is told to play something.
+
 ## Adding it to your game
 
 1. In the demo project, choose **Tools > Create Local Package** and select the extension `SPC`, the script `SPC_Functions` and the object `obj_spc_player`.
@@ -38,6 +65,14 @@ spc_pause()
 spc_resume()
 spc_is_playing()                     // -> bool; also true while paused or still preparing
 spc_is_paused()                      // -> bool
+
+// ---- Sound effects ----
+spc_sfx_play(source, [channel = SPC_SFX_OWN_CHANNEL], [gain = 1])  // -> number of the effect, or 0 if it can't be played
+                                     // channel: 0 to 7; effects that need several also take the ones after it
+spc_sfx_stop([effect])               // one effect, or all
+spc_sfx_is_playing([effect])         // -> bool; one effect, or any
+spc_set_buffers(count)               // 2 to SPC_BUFFER_COUNT_MAX, 16 ms each: fewer = effects start sooner
+spc_get_buffers()                    // -> count
 
 // ---- Position ----
 spc_get_position([in_seconds = false])  // -> ticks since the song's beginning, or seconds if true
@@ -77,7 +112,7 @@ spc_set_channel_echo(channel, enabled)   // kept for later songs; undefined = as
 spc_get_channel_echo(channel)            // -> bool
 
 // ---- Visualizers ----
-spc_get_channel_state(channel)       // -> { left, right, echo_left, echo_right, envelope, pitch, rate, sample }
+spc_get_channel_state(channel)       // -> { left, right, echo_left, echo_right, envelope, pitch, rate, sample, effect }
 spc_get_channel_scope(channel)       // -> waveform: SPC_SCOPE_POINTS values, -1 to 1
 spc_get_echo_state()                 // -> { left, right }
 spc_get_echo_scope()                 // -> waveform, as above
@@ -94,7 +129,9 @@ spc_get_info(source)                 // -> { title, game, artist, dumper, commen
 | `SPC_CHANNELS` | 8 | Number of channels, for loops. |
 | `SPC_SCOPE_POINTS` | 64 | Length of the waveform arrays. |
 | `SPC_SAMPLE_RATE` | 32000 | Samples per second the SNES produces. |
-| `SPC_BUFFER_COUNT` | 6 | Can be edited: more survives longer freezes, fewer reacts faster. See [Good to know](#good-to-know). |
+| `SPC_SFX_OWN_CHANNEL` | -1 | For `spc_sfx_play()`: the channels the effect was made for. |
+| `SPC_BUFFER_COUNT` | 6 | Where `spc_set_buffers()` starts out. Can be edited: more survives longer freezes, fewer reacts faster. See [Good to know](#good-to-know). |
+| `SPC_BUFFER_COUNT_MAX` | 16 | The most that `spc_set_buffers()` takes. |
 
 `SPC_BUFFER_FRAMES`, `SPC_BUFFER_SETS`, `SPC_AUDIO_BYTES` and `SPC_MONITOR_BYTES` are internal. Don't change them.
 
@@ -108,6 +145,10 @@ spc_play(song, place);
 // Act when a song that doesn't loop is over
 spc_play("spc/my_game/fanfare.spc", 0, 1, false);
 if (!spc_is_playing()) room_goto_next();   // in a Step event
+
+// A jump sound that takes over channel 7, from memory so that it starts at once
+jump = buffer_load("spc/my_game/jump.spc");   // once
+spc_sfx_play(jump, 6);                        // every time
 
 // Fade out over a second
 spc_set_volume(0, 1000);
@@ -129,6 +170,24 @@ spc_set_volume(0, 1000);
 | `spc_restore_song()` | Undoes every change to how the song sounds: echo settings, channel echo, muted channels, `spc_set_echo()` and `spc_set_gain()`. Volume, normalizing, the gain given to `spc_play()` and the position stay as they are. |
 | `spc_get_position([in_seconds])` | Where in the song you are, counted from its beginning: in ticks, which you can give to `spc_play()`, or in seconds with `spc_get_position(true)`. Keeps counting when the song repeats. |
 | `spc_get_info(source)` | A struct with `title`, `game`, `artist`, `dumper`, `comment`, `length` and `fade` (in seconds), or `undefined` if it isn't an SPC. Doesn't affect the current song. |
+
+### Sound effects
+
+An effect is an `.spc` file like any other. It plays on some of the eight channels, and the song's notes there are silent until it is over, as in SNES games.
+
+| Function | What it does |
+|---|---|
+| `spc_sfx_play(source, [channel], [gain])` | Plays an effect, on top of the song if there is one. `source` is a file name or a buffer containing a whole `.spc` file. `channel` is 0 to 7. An effect that needs several channels also takes the ones after it, and continues at 0 after 7. Without `channel` it plays on the channels it was made for. `gain` works as in `spc_play()`. Returns a number for the functions below, or 0 if the file can't be played. |
+| `spc_sfx_stop([effect])` | Stops an effect, or all of them. Engines, rain and the like never end by themselves. |
+| `spc_sfx_is_playing([effect])` | Whether an effect is playing, or any at all. An effect counts as over after a second of silence, because it might only be pausing. |
+| `spc_set_buffers(count)`, `spc_get_buffers()` | How much sound is prepared in advance, in steps of 16 ms. It decides how soon an effect is heard: with the usual 6, about 0.1 seconds after the call. The sound effects demo uses 4. It changes the next time playing starts after silence. |
+
+- **The song keeps its place.** It continues unheard on the channels an effect has taken, and is heard there again from its next note on, not in the middle of one.
+- **Effects can come from any game,** not just the one the song is from. They use the song's echo, if they were made to be echoed.
+- **Up to eight at once.** Where two want the same channel, the newer one gets it. A ninth effect ends the oldest.
+- **Keep a channel free** for effects with `spc_set_channel_mute()`: muting silences only the song.
+- **Volume and `spc_set_gain()` apply to effects too.** The gain given to `spc_play()` and normalizing don't, so effects are equally loud over every song.
+- **`spc_stop()` and `spc_play()` let effects finish.** While one is playing, the old song stops about 0.1 seconds late. `spc_pause()` pauses effects as well.
 
 ### Starting later in a song
 
@@ -173,7 +232,7 @@ A song that has no echo of its own needs all of them: volume, delay, filter, and
 | Function | What it does |
 |---|---|
 | `spc_set_channel_mute(channel, muted)`, `spc_get_channel_mute(channel)` | Silences one of the channels, 0 to 7. |
-| `spc_get_channel_state(channel)` | For visualizers: a struct with `left`, `right`, `echo_left`, `echo_right` (peak levels, 0 to 1), `envelope` (0 to 1), `pitch` (the SNES's pitch register, `$0000` to `$3FFF`; `$1000` is normal speed), `rate` (the same as a factor, 1 is normal speed) and `sample` (its number). |
+| `spc_get_channel_state(channel)` | For visualizers: a struct with `left`, `right`, `echo_left`, `echo_right` (peak levels, 0 to 1), `envelope` (0 to 1), `pitch` (the SNES's pitch register, `$0000` to `$3FFF`; `$1000` is normal speed), `rate` (the same as a factor, 1 is normal speed) `sample` (its number) and `effect` (the sound effect on the channel, as returned by `spc_sfx_play()`, or 0). |
 | `spc_get_channel_scope(channel)` | The current waveform: an array of `SPC_SCOPE_POINTS` values from -1 to 1. |
 | `spc_get_echo_state()`, `spc_get_echo_scope()` | The same for the echo: `left` and `right` levels, and the waveform. |
 
@@ -181,12 +240,12 @@ Volume, echo, muted channels, gain and normalizing keep their settings from song
 
 ### Good to know
 
-- **Delay:** volume, pause and stop are immediate. Echo, mute, gain and normalizing are heard about 0.1 seconds after you change them, because that much sound is prepared in advance. Lower `SPC_BUFFER_COUNT` in `SPC_Functions` to shorten this. Raise it if the music has gaps when your game freezes briefly, for example while loading a room.
+- **Delay:** volume, pause and stop are immediate. Echo, mute, gain and normalizing are heard about 0.1 seconds after you change them, because that much sound is prepared in advance. Lower this with `spc_set_buffers()`, or for good with `SPC_BUFFER_COUNT` in `SPC_Functions`. Raise it if the music has gaps when your game freezes briefly, for example while loading a room.
 - **Normalizing** measures up to the first 30 seconds of a song in the background. The first time a song is played this delays its start a little (about a quarter of a second on an Apple silicon Mac). Songs with sharp peaks may end up quieter than the target, because they are never pushed into clipping.
 - **Changing the echo is safe for the song.** On a real SNES the echo shares memory with the song, so a longer delay would destroy it. Here your echo gets memory of its own.
 - **Restoring is instant and exact.** The song's own settings and echo keep running unheard while yours are active. After `spc_restore_song()` it sounds exactly as if you had never changed anything, however long it has been playing or looping.
 - **Normalizing ignores your changes.** It measures the song as composed, without muted channels or changed echo settings.
-- **One song plays at a time.**
+- **One song plays at a time,** with up to eight [sound effects](#sound-effects) on top.
 
 ## Platforms
 
@@ -202,6 +261,8 @@ Volume, echo, muted channels, gain and normalizing keep their settings from song
 | Android (arm64-v8a, armeabi-v7a, x86_64) | Compiled. The Java and native parts work together in a desktop Java VM. Never run on Android. |
 | iOS, tvOS (devices and simulators) | Compiled. The same code works on macOS. Never run on a device. |
 | Consoles | Not supported. They need libraries built with each console's private SDK. The C++ code has no dependencies, so licensed developers can compile it themselves. |
+
+Sound effects, and the changes to playback that came with them, have been tested in GameMaker on macOS (VM) only. On the web, the library passes its tests.
 
 If you try one of the untested platforms, please open an issue and say how it went.
 
@@ -220,6 +281,8 @@ source/spc_native/build.sh                # everything
 source/spc_native/build.sh mac web        # just these
 ```
 
+At the end it copies the extension, `SPC_Functions` and `obj_spc_player` from `source/spc_gml` to `source/spc_sfx_demo`. If you change one of those yourself, run `source/spc_native/build.sh copy`.
+
 The script runs on macOS and lists the targets and what each one needs. On Windows you can use CMake with `source/spc_native/CMakeLists.txt` and copy the resulting `SPC_x64.dll` to `source/spc_gml/extensions/SPC`.
 
 ### Tests
@@ -227,6 +290,7 @@ The script runs on macOS and lists the targets and what each one needs. On Windo
 Configure CMake with `-DSPC_TESTS=ON` to build these:
 
 - `api_test <song.spc>...` runs the exported functions on real songs.
+- `sfx_test <song.spc> <effect.spc>...` plays sound effects over a song, on every channel.
 - `node tests/web_test.js <song.spc>...` does the same for the web version, `SPC.js`. It needs no CMake.
 - `cpu_vectors` checks the SPC700 processor core, including the timing of each memory access, against the [SingleStepTests](https://github.com/SingleStepTests/spc700) vectors. Run it with `tests/run_cpu_vectors.py`.
 

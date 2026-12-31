@@ -1,6 +1,7 @@
 # Songs belong to their composers and publishers and are not covered by this
 # repository's licence. The demo project expects them here on your own machine.
 /source/spc_gml/datafiles/spc/
+/source/spc_sfx_demo/datafiles/spc/
 *.spc
 
 # Native build output. The finished libraries in extensions/SPC are committed,
@@ -14,6 +15,8 @@
 *.yyz
 /source/spc_gml/tmp/
 /source/spc_gml/cache/
+/source/spc_sfx_demo/tmp/
+/source/spc_sfx_demo/cache/
 
 # Editors and operating systems
 .vs/

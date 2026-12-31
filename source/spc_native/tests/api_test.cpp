@@ -118,7 +118,7 @@ int main(int argc, char** argv) {
         CHECK(render(32000 * 5) != full);
         for (int i = 0; i < 40; i++) { set(3, i * 7 % 16); set(2, i * 37); set(4 + i % 8, i * 53); render(800); }
         std::vector<char> monitor(64 * 1024);
-        CHECK(__spc_native_monitor(monitor.data(), 16) == (64 + 2 + 9 * 64) * 4);
+        CHECK(__spc_native_monitor(monitor.data(), 16) == (64 + 2 + 9 * 64 + 8) * 4);
         // Giving it all back restores the song exactly as it would have been at
         // this point, echo tail included, once the 8 ms crossfade is over.
         __spc_native_set_channel_mute(0, 1);

@@ -66,8 +66,31 @@ for (const file of process.argv.slice(2)) {
     gx.__spc_native_load(song, 0, true);
     sound(gx, 1);
     const meters = Buffer.from(gx.__spc_native_web_fetch(1), "base64");
-    check(meters.length === 2568, "meters");
+    check(meters.length === 2600, "meters");
     for (let i = 0; i < 66; i++) check(Number.isFinite(meters.readFloatLE(i * 4)), "meter " + i);
+}
+
+// A sound effect, first alone and then on the song's fourth channel.
+if (process.argv[2]) {
+    const file = fs.readFileSync(process.argv[2]).toString("base64");
+    const level = s => Math.sqrt(s.reduce((sum, x) => sum + x * x, 0) / s.length);
+    gx.__spc_native_unload();
+    const id = gx.__spc_native_sfx_play(file, 0, 3, 1);
+    check(id > 0 && gx.__spc_native_sfx_playing(id) === 1, "effect");
+    let peak = 0;
+    for (let i = 0; i < 300; i++) {
+        check(gx.__spc_native_render("", 512) === 0, "no song");
+        const part = Buffer.from(gx.__spc_native_web_fetch(0), "base64");
+        for (let at = 0; at < part.length; at += 2) peak = Math.max(peak, Math.abs(part.readInt16LE(at)));
+    }
+    check(peak > 100, "effect is heard");
+    gx.__spc_native_load(file, 0, true);
+    sound(gx, 1);
+    const meters = Buffer.from(gx.__spc_native_web_fetch(1), "base64");
+    check(meters.readFloatLE((66 + 9 * 64 + 3) * 4) === id, "effect is on its channel");
+    gx.__spc_native_sfx_stop(0);
+    sound(gx, 1);
+    check(gx.__spc_native_sfx_playing(0) === 0, "effect stops");
 }
 
 // Other rates: the right length, the same loudness, and normalizing in steps.

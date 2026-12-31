@@ -48,10 +48,14 @@ void SDsp::continue_from(const SDsp& other) {
     uint8_t* const memory = ram;
     const int level = echo_target;
     const UserSettings settings = user;
+    const Takeover effects = takeover;
     *this = other;
     ram = memory;
     echo_level = echo_target = level;
     user = settings;
+    takeover = effects;
+    waiting = 0;
+    for (int i = 0; i < 8; i++) yielded[i] = effects.taken >> i & 1 ? kMuteSteps : 0;
     for (int i = 0; i < 8; i++) if (user.muted[i]) loudness_of[i] = 0;
     refresh_echo();
     if (tweaked) { // nothing has been heard yet to crossfade from
@@ -81,6 +85,12 @@ void SDsp::set_echo_level(double level, bool immediate) {
     if (level > 1) level = 1;
     echo_target = int(level * kEchoUnity + 0.5);
     if (immediate) echo_level = echo_target;
+}
+
+void SDsp::copy_echo_setup(const SDsp& other) {
+    static const uint8_t globals[] = { EVOLL, EVOLR, EFB, EDL, FLG };
+    for (uint8_t reg : globals) if (regs[reg] != other.regs[reg]) write(reg, other.regs[reg]);
+    for (uint8_t reg = FIR; reg < 0x80; reg += 16) if (regs[reg] != other.regs[reg]) write(reg, other.regs[reg]);
 }
 
 uint8_t SDsp::song_echo_setting(int setting) const {
@@ -375,6 +385,21 @@ void SDsp::mix(const int dry[2], const int song_send[2], const int user_send[2],
     record(8, part[0], part[1]);
 }
 
+// The effect's voice goes through the song's echo; its direct sound is added
+// elsewhere. Returns whether it is sent to the echo.
+bool SDsp::add_effect(int channel, int amp[2], int song_send[2], int user_send[2]) {
+    const bool wants = takeover.sends >> channel & 1;
+    const int setting = EchoChannel0 + channel;
+    const bool sends = user.overridden[setting] ? user.value[setting] : wants;
+    for (int ch = 0; ch < 2; ch++) {
+        const int effect = takeover.amp[channel][ch];
+        if (wants) song_send[ch] = clamp16(song_send[ch] + effect);
+        if (sends) user_send[ch] = clamp16(user_send[ch] + effect);
+        amp[ch] = clamp16(amp[ch] + effect); // for the meters
+    }
+    return sends;
+}
+
 void SDsp::tick(int16_t out[2]) {
     poll_keys = !poll_keys;
     if (poll_keys) {
@@ -394,16 +419,29 @@ void SDsp::tick(int16_t out[2]) {
         if (silent) continue;
         int& loudness = loudness_of[i];
         loudness += user.muted[i] ? -(loudness > 0) : loudness < kMuteSteps;
-        const bool sends = echo[EchoChannel0 + i];
+        bool sends = echo[EchoChannel0 + i];
+        const uint8_t bit = uint8_t(1 << i);
+        const bool taken = takeover.taken & bit;
+        if (taken) {
+            waiting |= bit;
+            yielded[i] += yielded[i] < kMuteSteps;
+        } else if (waiting & notes_started() & bit) {
+            waiting &= uint8_t(~bit);
+            yielded[i] = 0;
+        }
         int amp[2];
         for (int ch = 0; ch < 2; ch++) {
             amp[ch] = output * s8(uint8_t(i * 16 + VOLL + ch)) >> 7;
+            last_amp[i][ch] = amp[ch];
+            if (yielded[i]) amp[ch] = amp[ch] * (kMuteSteps - yielded[i]) / kMuteSteps;
             if (song_echo[EchoChannel0 + i]) song_send[ch] = clamp16(song_send[ch] + amp[ch]);
             if (loudness < kMuteSteps) amp[ch] = amp[ch] * loudness / kMuteSteps;
             dry[ch] = clamp16(dry[ch] + amp[ch]);
             if (sends) user_send[ch] = clamp16(user_send[ch] + amp[ch]);
         }
+        if (taken) sends = add_effect(i, amp, song_send, user_send);
         Monitor::Channel& m = meters.channel[i];
+        m.sends = sends;
         const int l = std::abs(amp[0]), r = std::abs(amp[1]);
         m.left = std::max(m.left, l);
         m.right = std::max(m.right, r);

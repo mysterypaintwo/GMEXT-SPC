@@ -7,7 +7,9 @@
 #include "loudness.hpp"
 #include "output_stage.hpp"
 #include "seek_job.hpp"
+#include "sfx_mixer.hpp"
 #include "spc_file.hpp"
+#include <algorithm>
 #include <cmath>
 #include <cstring>
 #include <map>
@@ -31,6 +33,14 @@ struct Player {
     OutputStage output;
     std::vector<uint8_t> file;      // the loaded song; empty if none
     double echo_level = 1;
+
+    // Sound effects need a chip to play on, whose echo they go through. That is the
+    // song's, or while there is none, one that does nothing else.
+    SfxMixer effects;
+    std::vector<int> effects_sound;     // their direct sound, in stereo
+    std::vector<uint8_t> idle_ram = std::vector<uint8_t>(0x10000);
+    SDsp idle{idle_ram.data()};
+    SDsp* heard = &apu.dsp;             // the one that made the last sound
 
     // Song end, in frames, when not looping. Negative means play forever.
     int64_t position = 0, fade_start = -1, fade_length = 0;
@@ -138,6 +148,46 @@ struct Player {
         }
         return !job && !seek;
     }
+
+    // Renders sound with the song, or only its effects.
+    void render(int16_t* out, int64_t frames, bool with_song) {
+        SDsp& dsp = with_song ? apu.dsp : idle;
+        if (!with_song) {
+            if (heard != &idle) { // start afresh, without old echo
+                static const uint8_t registers[128] = {};
+                std::fill(idle_ram.begin(), idle_ram.end(), uint8_t(0));
+                idle.load(registers);
+            }
+        }
+        heard = &dsp;
+        dsp.clear_monitor(int(frames));
+        const bool adding = effects.active();
+        if (adding) {
+            effects_sound.assign(size_t(frames) * 2, 0);
+            for (int64_t i = 0; i < frames; i++) {
+                effects.tick(dsp.takeover, &effects_sound[size_t(i) * 2]);
+                if (with_song) { apu.render(out + i * 2, 1); continue; }
+                if (effects.newest()) idle.copy_echo_setup(*effects.newest());
+                idle.tick(out + i * 2);
+            }
+        } else {
+            dsp.takeover.taken = 0;
+            apu.render(out, size_t(frames));
+        }
+        if (with_song && fade_start >= 0) fade(out, frames);
+        output.process(out, size_t(frames), adding ? effects_sound.data() : nullptr, with_song);
+    }
+
+    // The end of a song that doesn't loop.
+    void fade(int16_t* out, int64_t frames) const {
+        for (int64_t i = 0; i < frames; i++) {
+            const int64_t into = position + i - fade_start;
+            if (into <= 0) continue;
+            const double level = 1.0 - double(into) / double(fade_length);
+            out[i * 2] = int16_t(out[i * 2] * level);
+            out[i * 2 + 1] = int16_t(out[i * 2 + 1] * level);
+        }
+    }
 };
 
 // Never destroyed: a measurement may still be running when the game exits.
@@ -217,44 +267,60 @@ GM_EXPORT double __spc_native_unload() {
     return 1;
 }
 
-// Fills `out` with 16-bit stereo frames, padding with silence past the end of
-// the song. Returns how many frames were actually music.
+// Fills `out` with 16-bit stereo frames of the song and the effects, and silence
+// where there are neither. Returns for how many frames there was a song: none
+// before it is ready, and fewer than asked for once it is over.
 GM_EXPORT double __spc_native_render(char* out, double frame_count) {
     if (!out || !(frame_count > 0)) return 0;
     Player& p = player;
-    p.poll();
+    const bool ready = p.poll();
     const auto frames = int64_t(frame_count);
     auto* samples = reinterpret_cast<int16_t*>(out);
 
-    int64_t live = p.file.empty() ? 0 : frames;
+    int64_t live = p.file.empty() || !ready ? 0 : frames;
     if (live && p.fade_start >= 0) {
         const int64_t left = p.fade_start + p.fade_length - p.position;
         if (left < live) live = left > 0 ? left : 0;
     }
     if (live) {
         p.started = true;
-        p.apu.dsp.clear_monitor(int(live));
-        p.apu.render(samples, size_t(live));
-        p.output.process(samples, size_t(live));
+        p.render(samples, live, true);
+        p.position += live;
     }
-    std::memset(samples + live * 2, 0, size_t(frames - live) * 4);
-
-    if (p.fade_start >= 0 && p.position + live > p.fade_start) {
-        for (int64_t i = 0; i < live; i++) {
-            const int64_t into = p.position + i - p.fade_start;
-            if (into <= 0) continue;
-            const double gain = 1.0 - double(into) / double(p.fade_length);
-            samples[i * 2] = int16_t(samples[i * 2] * gain);
-            samples[i * 2 + 1] = int16_t(samples[i * 2 + 1] * gain);
-        }
+    if (live < frames) {
+        if (p.effects.active()) p.render(samples + live * 2, frames - live, false);
+        else std::memset(samples + live * 2, 0, size_t(frames - live) * 4);
     }
-    p.position += live;
     return double(live);
 }
 
+// ---- Sound effects ----
+
+// Plays an .spc file on top of the song. See SfxMixer::play. Returns a number for
+// it, or 0 if the data is not an SPC file.
+GM_EXPORT double __spc_native_sfx_play(const char* data, double size, double channel, double gain) {
+    if (!data || !(size > 0)) return 0;
+    const int first = channel >= 0 && channel < 8 ? int(channel) : -1;
+    return player.effects.play(reinterpret_cast<const uint8_t*>(data), size_t(size), first, gain);
+}
+
+// For one effect, or for all with 0. With -1, `playing` also counts effects that
+// have been stopped but are still fading out.
+GM_EXPORT double __spc_native_sfx_stop(double id) { player.effects.stop(int(id)); return 1; }
+GM_EXPORT double __spc_native_sfx_playing(double id) {
+    return (id < 0 ? player.effects.active() : player.effects.playing(int(id))) ? 1 : 0;
+}
+
+GM_EXPORT double __spc_native_sfx_set_gain(double db) {
+    player.output.set_effects_gain(std::pow(10, db / 20), !player.effects.active());
+    return 1;
+}
+
+// ---- Settings ----
+
 GM_EXPORT double __spc_native_set_echo(double level) {
     player.echo_level = level;
-    player.apu.dsp.set_echo_level(level, false);
+    for (SDsp* dsp : { &player.apu.dsp, &player.idle }) dsp->set_echo_level(level, false);
     return 1;
 }
 
@@ -263,8 +329,10 @@ GM_EXPORT double __spc_native_set_echo(double level) {
 GM_EXPORT double __spc_native_set_echo_param(double setting, double value, double enabled) {
     const int i = int(setting);
     if (i < 0 || i >= SDsp::EchoSettingCount) return 0;
-    if (enabled >= 0.5) player.apu.dsp.override_echo(i, uint8_t(int(value)));
-    else player.apu.dsp.release_echo(i);
+    for (SDsp* dsp : { &player.apu.dsp, &player.idle }) {
+        if (enabled >= 0.5) dsp->override_echo(i, uint8_t(int(value)));
+        else dsp->release_echo(i);
+    }
     return 1;
 }
 
@@ -277,36 +345,42 @@ GM_EXPORT double __spc_native_echo_param(double setting) {
 GM_EXPORT double __spc_native_set_channel_mute(double channel, double muted) {
     const int i = int(channel);
     if (i < 0 || i > 7) return 0;
-    player.apu.dsp.set_mute(i, muted >= 0.5);
+    for (SDsp* dsp : { &player.apu.dsp, &player.idle }) dsp->set_mute(i, muted >= 0.5);
     return 1;
 }
 
-// Describes the sound made by the last render call, as 32-bit floats:
+// Describes the sound made by the last render call, as 32-bit floats. A channel
+// that a sound effect has taken over is described as the effect plays it.
 //   8 x { left, right, echo send left, echo send right, envelope,
 //         playback rate, sample number, echo on }
 //   echo left, echo right
 //   9 x 64 waveform points: the eight channels, then the echo
+//   8 x the number of the sound effect on the channel, 0 if none
 GM_EXPORT double __spc_native_monitor(char* out, double byte_offset) {
     if (!out || !(byte_offset >= 0)) return 0;
-    const SDsp& dsp = player.apu.dsp;
+    const SDsp& dsp = *player.heard;
     const SDsp::Monitor& m = dsp.monitor();
-    float f[8 * 8 + 2 + 9 * SDsp::kScopePoints];
+    float f[8 * 8 + 2 + 9 * SDsp::kScopePoints + 8];
     float* p = f;
     for (int i = 0; i < 8; i++) {
-        const auto reg = [&](int r) { return dsp.read(uint8_t(i * 16 + r)); };
+        int voice = i;
+        const SDsp* effect = player.effects.chip_on(i, voice);
+        const SDsp& chip = effect ? *effect : dsp;
+        const auto reg = [&](int r) { return chip.read(uint8_t(voice * 16 + r)); };
         *p++ = float(m.channel[i].left) / 32768;
         *p++ = float(m.channel[i].right) / 32768;
         *p++ = float(m.channel[i].send_left) / 32768;
         *p++ = float(m.channel[i].send_right) / 32768;
-        *p++ = float(dsp.envelope(i)) / 2047;
+        *p++ = float(chip.envelope(voice)) / 2047;
         *p++ = float(reg(2) | (reg(3) & 0x3F) << 8) / 4096;
         *p++ = reg(4);
-        *p++ = dsp.echo_setting(SDsp::EchoChannel0 + i);
+        *p++ = m.channel[i].sends;
     }
     *p++ = float(m.echo_left) / 32768;
     *p++ = float(m.echo_right) / 32768;
     for (const auto& row : m.scope)
         for (int16_t point : row) *p++ = float(point) / 32768;
+    for (int i = 0; i < 8; i++) *p++ = float(player.effects.on_channel(i));
     std::memcpy(out + size_t(byte_offset), f, sizeof f);
     return sizeof f;
 }

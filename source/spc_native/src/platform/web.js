@@ -58,6 +58,7 @@ var __spc_web = (function () {
         wasm = instance.exports;
         memory = wasm.memory;
         wasm._initialize();
+        wasm.web_set_rate(rate);
     }
 
     var imports = { wasi_snapshot_preview1: {} };
@@ -77,7 +78,7 @@ var __spc_web = (function () {
         }).then(start).catch(function (e) { console.error("SPC: can't start:", e); });
     }
 
-    var monitor_bytes = 2568, monitor = 0;
+    var monitor_bytes = 2600, monitor = 0;
 
     return {
         rate: rate,
@@ -85,8 +86,14 @@ var __spc_web = (function () {
         call: function (name, a, b, c) { return wasm ? wasm[name](+a, +b, +c) : 0; },
         load: function (file, loop) {
             return with_file(file, function (address, size) {
-                wasm.web_set_rate(rate);
+                // Sound effects carry on across songs, and must not be interrupted.
+                if (!wasm.__spc_native_sfx_playing(-1)) wasm.web_set_rate(rate);
                 return wasm.__spc_native_load(address, size, +loop);
+            });
+        },
+        sfx_play: function (file, channel, gain) {
+            return with_file(file, function (address, size) {
+                return wasm.__spc_native_sfx_play(address, size, +channel, +gain);
             });
         },
         info_load: function (file) {
@@ -109,6 +116,10 @@ function __spc_native_unload() { return __spc_web.call("__spc_native_unload"); }
 function __spc_native_start_at(kind, a, b) { return __spc_web.call("__spc_native_start_at", kind, a, b); }
 function __spc_native_start_tick() { return __spc_web.call("__spc_native_start_tick"); }
 function __spc_native_render(unused, frames) { return __spc_web.render(frames); }
+function __spc_native_sfx_play(file, size, channel, gain) { return __spc_web.sfx_play(file, channel, gain); }
+function __spc_native_sfx_stop(effect) { return __spc_web.call("__spc_native_sfx_stop", effect); }
+function __spc_native_sfx_playing(effect) { return __spc_web.call("__spc_native_sfx_playing", effect); }
+function __spc_native_sfx_set_gain(db) { return __spc_web.call("__spc_native_sfx_set_gain", db); }
 function __spc_native_set_echo(level) { return __spc_web.call("__spc_native_set_echo", level); }
 function __spc_native_set_echo_param(setting, value, enabled) { return __spc_web.call("__spc_native_set_echo_param", setting, value, enabled); }
 function __spc_native_echo_param(setting) { return __spc_web.call("__spc_native_echo_param", setting); }

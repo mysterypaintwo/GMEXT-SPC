@@ -51,10 +51,31 @@ public:
     // Silences a voice, including what it sends to the echo.
     void set_mute(int voice, bool muted) { user.muted[voice] = muted; refresh_echo(); }
 
+    // Sound effects that play on the song's channels; see sfx_mixer.hpp. Set
+    // before each tick. A song's voice makes room for an effect's at once, and is
+    // heard again from its next note on, as when a game's own sound program does
+    // this. It keeps running meanwhile, so the song never loses its place.
+    struct Takeover {
+        uint8_t taken = 0, sends = 0;   // one bit per channel; sends: to the echo
+        int amp[8][2] = {};             // after the voice's own volume
+    } takeover;
+
+    // What a voice contributed to the last tick, before the main volume.
+    const int* voice_output(int voice) const { return last_amp[voice]; }
+    int with_main_volume(int amp, int side) const {
+        return regs[FLG] & 0x40 ? 0 : amp * s8(uint8_t(MVOLL + side * 16)) >> 7;
+    }
+
+    // Has an idle chip treat its echo like another one does.
+    void copy_echo_setup(const SDsp& other);
+
     // What has been heard since the last call to clear_monitor().
     static constexpr int kScopePoints = 64;
     struct Monitor {
-        struct Channel { int left, right, send_left, send_right; } channel[8]; // peaks
+        struct Channel {
+            int left, right, send_left, send_right;     // peaks
+            bool sends;                                 // to the echo
+        } channel[8];
         int echo_left, echo_right;
         int16_t scope[9][kScopePoints];     // the eight voices, then the echo
     };
@@ -117,6 +138,7 @@ private:
                             const int send[2], int wet[2], int16_t back[2]);
     void run_song_echo(const int send[2], int part[2]);
     void run_user_echo(const int send[2], int part[2]);
+    bool add_effect(int channel, int amp[2], int song_send[2], int user_send[2]);
     void record(int row, int left, int right);
     void mix(const int dry[2], const int song_send[2], const int user_send[2], int16_t out[2]);
 
@@ -137,6 +159,9 @@ private:
     UserSettings user;
     uint8_t song_echo[EchoSettingCount] = {};   // what the song wants
     uint8_t echo[EchoSettingCount] = {};        // the same with overrides applied
+    int last_amp[8][2] = {};
+    uint8_t waiting = 0;                        // channels an effect has left, up to the next note
+    int yielded[8] = {};                        // 0: the song's voice is heard; kMuteSteps: it made room
     int loudness_of[8] = { kMuteSteps, kMuteSteps, kMuteSteps, kMuteSteps,
                            kMuteSteps, kMuteSteps, kMuteSteps, kMuteSteps };
 

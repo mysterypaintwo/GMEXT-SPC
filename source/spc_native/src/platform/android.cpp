@@ -10,6 +10,10 @@ double __spc_native_unload();
 double __spc_native_start_at(double, double, double);
 double __spc_native_start_tick();
 double __spc_native_render(char*, double);
+double __spc_native_sfx_play(const char*, double, double, double);
+double __spc_native_sfx_stop(double);
+double __spc_native_sfx_playing(double);
+double __spc_native_sfx_set_gain(double);
 double __spc_native_set_echo(double);
 double __spc_native_set_echo_param(double, double, double);
 double __spc_native_echo_param(double);
@@ -44,6 +48,9 @@ D info_load(JNIEnv* env, jclass, jobject file, D size) {
 }
 D render(JNIEnv* env, jclass, jobject out, D frames) {
     return __spc_native_render(address(env, out), frames);
+}
+D sfx_play(JNIEnv* env, jclass, jobject file, D size, D channel, D gain) {
+    return __spc_native_sfx_play(address(env, file), size, channel, gain);
 }
 D monitor(JNIEnv* env, jclass, jobject out, D offset) {
     return __spc_native_monitor(address(env, out), offset);
@@ -80,6 +87,10 @@ extern "C" JNIEXPORT jint JNICALL JNI_OnLoad(JavaVM* vm, void*) {
         method("startAt", "(DDD)D", call3<__spc_native_start_at>),
         method("startTick", "()D", call0<__spc_native_start_tick>),
         method("render", "(Ljava/nio/ByteBuffer;D)D", render),
+        method("sfxPlay", "(Ljava/nio/ByteBuffer;DDD)D", sfx_play),
+        method("sfxStop", "(D)D", call1<__spc_native_sfx_stop>),
+        method("sfxPlaying", "(D)D", call1<__spc_native_sfx_playing>),
+        method("sfxSetGain", "(D)D", call1<__spc_native_sfx_set_gain>),
         method("setEcho", "(D)D", call1<__spc_native_set_echo>),
         method("setEchoParam", "(DDD)D", call3<__spc_native_set_echo_param>),
         method("echoParam", "(D)D", call1<__spc_native_echo_param>),

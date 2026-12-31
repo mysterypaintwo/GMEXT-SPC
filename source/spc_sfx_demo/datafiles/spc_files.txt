@@ -1,0 +1,470 @@
+spc/pilotwings/music/01 Choose Aircraft.spc
+spc/pilotwings/music/02 Failure.spc
+spc/pilotwings/music/03 Light Plane.spc
+spc/pilotwings/music/04 Hang Glider.spc
+spc/pilotwings/music/05 Rocketbelt.spc
+spc/pilotwings/music/06 Skydiving.spc
+spc/pilotwings/music/07 Helicopter.spc
+spc/pilotwings/music/08 Successfully Rescued.spc
+spc/pilotwings/music/09 Licence.spc
+spc/pilotwings/music/0A Game Over.spc
+spc/pilotwings/music/0B Flight Club.spc
+spc/pilotwings/music/0C Opening.spc
+spc/pilotwings/music/0D Great Landing.spc
+spc/pilotwings/music/0E Mission Finished.spc
+spc/pilotwings/music/0F Secret Command.spc
+spc/pilotwings/music/10 Pilotwing Medal.spc
+spc/pilotwings/music/11 Rough Landing.spc
+spc/pilotwings/music/12 Staff Roll.spc
+spc/pilotwings/music/13 Bonus Game.spc
+spc/pilotwings/music/14 Good Points.spc
+spc/pilotwings/music/15 Bad Points.spc
+spc/pilotwings/sfx/0-20.spc
+spc/pilotwings/sfx/0-40.spc
+spc/pilotwings/sfx/0-60.spc
+spc/pilotwings/sfx/1-01.spc
+spc/pilotwings/sfx/1-02.spc
+spc/pilotwings/sfx/1-03.spc
+spc/pilotwings/sfx/1-04.spc
+spc/pilotwings/sfx/1-06.spc
+spc/pilotwings/sfx/1-07.spc
+spc/pilotwings/sfx/1-08.spc
+spc/pilotwings/sfx/1-09.spc
+spc/pilotwings/sfx/1-0A.spc
+spc/pilotwings/sfx/1-0B.spc
+spc/pilotwings/sfx/1-0C.spc
+spc/pilotwings/sfx/1-0D.spc
+spc/pilotwings/sfx/1-0E.spc
+spc/pilotwings/sfx/1-0F.spc
+spc/pilotwings/sfx/1-10.spc
+spc/pilotwings/sfx/1-20.spc
+spc/pilotwings/sfx/1-30.spc
+spc/pilotwings/sfx/1-40.spc
+spc/pilotwings/sfx/1-50.spc
+spc/pilotwings/sfx/1-60.spc
+spc/pilotwings/sfx/1-70.spc
+spc/pilotwings/sfx/1-80.spc
+spc/pilotwings/sfx/1-90.spc
+spc/pilotwings/sfx/1-A0.spc
+spc/pilotwings/sfx/1-B0.spc
+spc/pilotwings/sfx/1-C0.spc
+spc/pilotwings/sfx/1-D0.spc
+spc/pilotwings/sfx/1-E0.spc
+spc/pilotwings/sfx/2-20.spc
+spc/pilotwings/sfx/2-60.spc
+spc/pilotwings/sfx/2-80.spc
+spc/pilotwings/sfx/2-81.spc
+spc/pilotwings/sfx/2-C0.spc
+spc/simcity/music/01 Village.spc
+spc/simcity/music/02 Town.spc
+spc/simcity/music/03 City.spc
+spc/simcity/music/04 Capital.spc
+spc/simcity/music/05 Metropolis.spc
+spc/simcity/music/06 Megalopolis.spc
+spc/simcity/music/07 Title.spc
+spc/simcity/music/08 Menu.spc
+spc/simcity/music/09 Budget.spc
+spc/simcity/music/0A Bonus.spc
+spc/simcity/music/0B Growth.spc
+spc/simcity/music/0C Problem.spc
+spc/simcity/music/0D Good Evaluation.spc
+spc/simcity/music/0E Bad Evaluation.spc
+spc/simcity/music/0F Dr. Wright.spc
+spc/simcity/music/10 Congratulations on Megalopolis.spc
+spc/simcity/music/11 Congratulations.spc
+spc/simcity/music/12 Fired.spc
+spc/simcity/music/13 Good Night.spc
+spc/simcity/sfx/2-01.spc
+spc/simcity/sfx/2-02.spc
+spc/simcity/sfx/2-03.spc
+spc/simcity/sfx/2-04.spc
+spc/simcity/sfx/2-05.spc
+spc/simcity/sfx/2-06.spc
+spc/simcity/sfx/2-07.spc
+spc/simcity/sfx/2-08.spc
+spc/simcity/sfx/2-09.spc
+spc/simcity/sfx/2-0A.spc
+spc/simcity/sfx/2-0B.spc
+spc/simcity/sfx/2-0C.spc
+spc/simcity/sfx/2-0D.spc
+spc/simcity/sfx/2-0E.spc
+spc/simcity/sfx/3-01.spc
+spc/simcity/sfx/3-02.spc
+spc/simcity/sfx/3-03.spc
+spc/simcity/sfx/3-04.spc
+spc/simcity/sfx/3-05.spc
+spc/simcity/sfx/3-06.spc
+spc/simcity/sfx/3-07.spc
+spc/simcity/sfx/3-08.spc
+spc/simcity/sfx/3-09.spc
+spc/simcity/sfx/3-0A.spc
+spc/simcity/sfx/3-0B.spc
+spc/simcity/sfx/3-0C.spc
+spc/simcity/sfx/3-0D.spc
+spc/simcity/sfx/3-0E.spc
+spc/simcity/sfx/3-0F.spc
+spc/simcity/sfx/3-10.spc
+spc/simcity/sfx/3-11.spc
+spc/simcity/sfx/3-12.spc
+spc/simcity/sfx/3-13.spc
+spc/simcity/sfx/3-14.spc
+spc/simcity/sfx/3-15.spc
+spc/simcity/sfx/3-16.spc
+spc/simcity/sfx/3-17.spc
+spc/simcity/sfx/3-18.spc
+spc/simcity/sfx/3-19.spc
+spc/simcity/sfx/3-1A.spc
+spc/simcity/sfx/3-1B.spc
+spc/simcity/sfx/3-1C.spc
+spc/simcity/sfx/3-1D.spc
+spc/simcity/sfx/3-1E.spc
+spc/simcity/sfx/3-1F.spc
+spc/simcity/sfx/3-20.spc
+spc/simcity/sfx/3-21.spc
+spc/simcity/sfx/3-22.spc
+spc/simcity/sfx/3-23.spc
+spc/simcity/sfx/3-24.spc
+spc/simcity/sfx/3-25.spc
+spc/simcity/sfx/3-26.spc
+spc/tmnt4/music/00 Big Apple 3 AM.spc
+spc/tmnt4/music/01 Climactic Battle.spc
+spc/tmnt4/music/02 All Clear.spc
+spc/tmnt4/music/03 Bummer.spc
+spc/tmnt4/music/04 Alleycat Blues.spc
+spc/tmnt4/music/05 Turtle Select.spc
+spc/tmnt4/music/06 Turtle Power.spc
+spc/tmnt4/music/07 Sparring Match.spc
+spc/tmnt4/music/08 The Lady Liberty Vanishes.spc
+spc/tmnt4/music/09 Sewer Surfin'.spc
+spc/tmnt4/music/0B Prehistoric Turtlesaurus.spc
+spc/tmnt4/music/0C Skull and Crossbones.spc
+spc/tmnt4/music/0D Bury My Shell at Wounded Knee.spc
+spc/tmnt4/music/0E Neon Night-Riders.spc
+spc/tmnt4/music/0F Star Base.spc
+spc/tmnt4/music/10 Technodrome - The Final Shell Shock.spc
+spc/tmnt4/music/12 Let's Do the Time Warp Again.spc
+spc/tmnt4/music/14 Bouncing Back.spc
+spc/tmnt4/music/15 Signing Off.spc
+spc/tmnt4/music/16 Flying High.spc
+spc/tmnt4/music/17 Technodrome - Let's Kick Shell.spc
+spc/tmnt4/music/18 Warming Up.spc
+spc/tmnt4/music/19 The Technodrome Appears.spc
+spc/tmnt4/music/1A Turning Back the Clock.spc
+spc/tmnt4/music/1B Going Up.spc
+spc/tmnt4/music/1C Thanks for the Memories.spc
+spc/tmnt4/music/1D Shredder's Trump Card.spc
+spc/tmnt4/music/1E Try Harder.spc
+spc/tmnt4/music/1F Eye of the Turtle.spc
+spc/tmnt4/music/20 Boss Explosion.spc
+spc/tmnt4/music/21 Crowd Cheer.spc
+spc/tmnt4/music/22 Super Shredder Scream.spc
+spc/tmnt4/music/23 Konami Logo.spc
+spc/tmnt4/music/24 In the Nick of Time.spc
+spc/tmnt4/music/25 Under Pressure.spc
+spc/tmnt4/sfx/01.spc
+spc/tmnt4/sfx/02.spc
+spc/tmnt4/sfx/03.spc
+spc/tmnt4/sfx/04.spc
+spc/tmnt4/sfx/05.spc
+spc/tmnt4/sfx/06.spc
+spc/tmnt4/sfx/07.spc
+spc/tmnt4/sfx/08.spc
+spc/tmnt4/sfx/09.spc
+spc/tmnt4/sfx/0A.spc
+spc/tmnt4/sfx/0B.spc
+spc/tmnt4/sfx/0C.spc
+spc/tmnt4/sfx/0D.spc
+spc/tmnt4/sfx/0E.spc
+spc/tmnt4/sfx/0F.spc
+spc/tmnt4/sfx/10.spc
+spc/tmnt4/sfx/11.spc
+spc/tmnt4/sfx/12.spc
+spc/tmnt4/sfx/13.spc
+spc/tmnt4/sfx/14.spc
+spc/tmnt4/sfx/15.spc
+spc/tmnt4/sfx/16.spc
+spc/tmnt4/sfx/17.spc
+spc/tmnt4/sfx/18.spc
+spc/tmnt4/sfx/19.spc
+spc/tmnt4/sfx/1A.spc
+spc/tmnt4/sfx/1B.spc
+spc/tmnt4/sfx/1C.spc
+spc/tmnt4/sfx/1D.spc
+spc/tmnt4/sfx/1E.spc
+spc/tmnt4/sfx/1F.spc
+spc/tmnt4/sfx/20.spc
+spc/tmnt4/sfx/21.spc
+spc/tmnt4/sfx/22.spc
+spc/tmnt4/sfx/23.spc
+spc/tmnt4/sfx/24.spc
+spc/tmnt4/sfx/25.spc
+spc/tmnt4/sfx/26.spc
+spc/tmnt4/sfx/27.spc
+spc/tmnt4/sfx/28.spc
+spc/tmnt4/sfx/29.spc
+spc/tmnt4/sfx/2A.spc
+spc/tmnt4/sfx/2B.spc
+spc/tmnt4/sfx/2C.spc
+spc/tmnt4/sfx/2D.spc
+spc/tmnt4/sfx/2E.spc
+spc/tmnt4/sfx/2F.spc
+spc/tmnt4/sfx/30.spc
+spc/tmnt4/sfx/31.spc
+spc/tmnt4/sfx/32.spc
+spc/tmnt4/sfx/33.spc
+spc/tmnt4/sfx/34.spc
+spc/tmnt4/sfx/35.spc
+spc/tmnt4/sfx/36.spc
+spc/tmnt4/sfx/37.spc
+spc/tmnt4/sfx/38.spc
+spc/tmnt4/sfx/39.spc
+spc/tmnt4/sfx/3A.spc
+spc/tmnt4/sfx/3B.spc
+spc/tmnt4/sfx/3C.spc
+spc/tmnt4/sfx/3D.spc
+spc/tmnt4/sfx/3E.spc
+spc/tmnt4/sfx/3F.spc
+spc/tmnt4/sfx/40.spc
+spc/tmnt4/sfx/41.spc
+spc/tmnt4/sfx/42.spc
+spc/tmnt4/sfx/43.spc
+spc/tmnt4/sfx/44.spc
+spc/tmnt4/sfx/45.spc
+spc/tmnt4/sfx/46.spc
+spc/tmnt4/sfx/47.spc
+spc/tmnt4/sfx/48.spc
+spc/tmnt4/sfx/49.spc
+spc/tmnt4/sfx/4A.spc
+spc/tmnt4/sfx/4B.spc
+spc/tmnt4/sfx/4C.spc
+spc/tmnt4/sfx/4D.spc
+spc/tmnt4/sfx/4E.spc
+spc/tmnt4/sfx/4F.spc
+spc/tmnt4/sfx/50.spc
+spc/tmnt4/sfx/54.spc
+spc/tmnt4/sfx/55.spc
+spc/tmnt4/sfx/56.spc
+spc/tmnt4/sfx/57.spc
+spc/tmnt4/sfx/58.spc
+spc/tmnt4/sfx/5A.spc
+spc/tmnt4/sfx/5B.spc
+spc/tmnt4/sfx/5C.spc
+spc/tmnt4/sfx/5D.spc
+spc/tmnt4/sfx/5E.spc
+spc/tmnt4/sfx/5F.spc
+spc/tmnt4/sfx/60.spc
+spc/tmnt4/sfx/61.spc
+spc/tmnt4/sfx/62.spc
+spc/tmnt4/sfx/63.spc
+spc/tmnt4/sfx/64.spc
+spc/tmnt4/sfx/65.spc
+spc/tmnt4/sfx/66.spc
+spc/tmnt4/sfx/68.spc
+spc/tmnt4/sfx/69.spc
+spc/tmnt4/sfx/6A.spc
+spc/tmnt4/sfx/6B.spc
+spc/tmnt4/sfx/6C.spc
+spc/tmnt4/sfx/6D.spc
+spc/tmnt4/sfx/6E.spc
+spc/tmnt4/sfx/6F.spc
+spc/tmnt4/sfx/70.spc
+spc/tmnt4/sfx/71.spc
+spc/tmnt4/sfx/72 Cowabunga.spc
+spc/tmnt4/sfx/74 Alleycat Blues.spc
+spc/tmnt4/sfx/75 Sewer Surfin'.spc
+spc/tmnt4/sfx/76 Prehistoric Turtlesaurus.spc
+spc/tmnt4/sfx/77 Skull and Crossbones.spc
+spc/tmnt4/sfx/78 Bury My Shell at Wounded Knee.spc
+spc/tmnt4/sfx/79 Neon Night-Riders.spc
+spc/tmnt4/sfx/7A Star Base.spc
+spc/tmnt4/sfx/7B The Final Shell Shock.spc
+spc/tmnt4/sfx/7C Big Apple 3 AM.spc
+spc/tmnt4/sfx/7D Let's Kick Shell.spc
+spc/tmnt4/sfx/7E.spc
+spc/zelda3/music/01 Title.spc
+spc/zelda3/music/02 Hyrule Field.spc
+spc/zelda3/music/03 Time of the Falling Rain.spc
+spc/zelda3/music/04 The Silly Pink Rabbit.spc
+spc/zelda3/music/05 Forest of Mystery.spc
+spc/zelda3/music/06 Seal of Seven Maidens.spc
+spc/zelda3/music/07 Kakariko Village.spc
+spc/zelda3/music/08 Mirror Warp.spc
+spc/zelda3/music/09 Dark Golden Land.spc
+spc/zelda3/music/0A Unsealing the Master Sword.spc
+spc/zelda3/music/0B Beginning of the Journey.spc
+spc/zelda3/music/0C Soldiers of Kakariko Village.spc
+spc/zelda3/music/0D Black Mist.spc
+spc/zelda3/music/0E Guessing-Game House.spc
+spc/zelda3/music/0F Intro Fanfare.spc
+spc/zelda3/music/10 Majestic Castle.spc
+spc/zelda3/music/11 Lost Ancient Ruins.spc
+spc/zelda3/music/12 Dank Dungeons.spc
+spc/zelda3/music/13 Great Victory.spc
+spc/zelda3/music/14 Safety in the Sanctuary.spc
+spc/zelda3/music/15 Anger of the Guardians.spc
+spc/zelda3/music/16 Dungeon of Shadows.spc
+spc/zelda3/music/17 Fortune Teller.spc
+spc/zelda3/music/19 Princess Zelda's Rescue.spc
+spc/zelda3/music/1A Meeting the Maidens.spc
+spc/zelda3/music/1B The Goddess Appears.spc
+spc/zelda3/music/1C Priest of the Dark Order.spc
+spc/zelda3/music/1D Release of Ganon.spc
+spc/zelda3/music/1E Ganon's Message.spc
+spc/zelda3/music/1F The Prince of Darkness.spc
+spc/zelda3/music/20 Power of the Gods.spc
+spc/zelda3/music/21 Epilogue.spc
+spc/zelda3/music/22 Staff Roll.spc
+spc/zelda3/sfx/1-01.spc
+spc/zelda3/sfx/1-02.spc
+spc/zelda3/sfx/1-03.spc
+spc/zelda3/sfx/1-04.spc
+spc/zelda3/sfx/1-07.spc
+spc/zelda3/sfx/1-08.spc
+spc/zelda3/sfx/1-09.spc
+spc/zelda3/sfx/1-0A.spc
+spc/zelda3/sfx/1-0B.spc
+spc/zelda3/sfx/1-0C.spc
+spc/zelda3/sfx/1-0D.spc
+spc/zelda3/sfx/1-0E.spc
+spc/zelda3/sfx/1-0F.spc
+spc/zelda3/sfx/1-10.spc
+spc/zelda3/sfx/1-11.spc
+spc/zelda3/sfx/1-12.spc
+spc/zelda3/sfx/1-13.spc
+spc/zelda3/sfx/1-14.spc
+spc/zelda3/sfx/1-15.spc
+spc/zelda3/sfx/1-16.spc
+spc/zelda3/sfx/1-17.spc
+spc/zelda3/sfx/1-18.spc
+spc/zelda3/sfx/1-1B.spc
+spc/zelda3/sfx/1-1C.spc
+spc/zelda3/sfx/1-1D.spc
+spc/zelda3/sfx/1-1E.spc
+spc/zelda3/sfx/1-1F.spc
+spc/zelda3/sfx/1-20.spc
+spc/zelda3/sfx/2-01.spc
+spc/zelda3/sfx/2-02.spc
+spc/zelda3/sfx/2-03.spc
+spc/zelda3/sfx/2-04.spc
+spc/zelda3/sfx/2-05.spc
+spc/zelda3/sfx/2-06.spc
+spc/zelda3/sfx/2-07.spc
+spc/zelda3/sfx/2-08.spc
+spc/zelda3/sfx/2-09.spc
+spc/zelda3/sfx/2-0A.spc
+spc/zelda3/sfx/2-0B.spc
+spc/zelda3/sfx/2-0C.spc
+spc/zelda3/sfx/2-0D.spc
+spc/zelda3/sfx/2-0E.spc
+spc/zelda3/sfx/2-0F.spc
+spc/zelda3/sfx/2-10.spc
+spc/zelda3/sfx/2-11.spc
+spc/zelda3/sfx/2-12.spc
+spc/zelda3/sfx/2-13.spc
+spc/zelda3/sfx/2-14.spc
+spc/zelda3/sfx/2-15.spc
+spc/zelda3/sfx/2-16.spc
+spc/zelda3/sfx/2-17.spc
+spc/zelda3/sfx/2-18.spc
+spc/zelda3/sfx/2-19.spc
+spc/zelda3/sfx/2-1A.spc
+spc/zelda3/sfx/2-1B.spc
+spc/zelda3/sfx/2-1C.spc
+spc/zelda3/sfx/2-1D.spc
+spc/zelda3/sfx/2-1E.spc
+spc/zelda3/sfx/2-1F.spc
+spc/zelda3/sfx/2-20.spc
+spc/zelda3/sfx/2-21.spc
+spc/zelda3/sfx/2-22.spc
+spc/zelda3/sfx/2-23.spc
+spc/zelda3/sfx/2-24.spc
+spc/zelda3/sfx/2-25.spc
+spc/zelda3/sfx/2-26.spc
+spc/zelda3/sfx/2-27.spc
+spc/zelda3/sfx/2-28.spc
+spc/zelda3/sfx/2-29.spc
+spc/zelda3/sfx/2-2A.spc
+spc/zelda3/sfx/2-2B.spc
+spc/zelda3/sfx/2-2C.spc
+spc/zelda3/sfx/2-2D.spc
+spc/zelda3/sfx/2-2E.spc
+spc/zelda3/sfx/2-2F.spc
+spc/zelda3/sfx/2-30.spc
+spc/zelda3/sfx/2-31.spc
+spc/zelda3/sfx/2-32.spc
+spc/zelda3/sfx/2-33.spc
+spc/zelda3/sfx/2-34.spc
+spc/zelda3/sfx/2-35.spc
+spc/zelda3/sfx/2-36.spc
+spc/zelda3/sfx/2-37.spc
+spc/zelda3/sfx/2-38.spc
+spc/zelda3/sfx/2-39.spc
+spc/zelda3/sfx/2-3A.spc
+spc/zelda3/sfx/2-3B.spc
+spc/zelda3/sfx/2-3C.spc
+spc/zelda3/sfx/2-3D.spc
+spc/zelda3/sfx/2-3E.spc
+spc/zelda3/sfx/2-3F.spc
+spc/zelda3/sfx/3-01.spc
+spc/zelda3/sfx/3-02.spc
+spc/zelda3/sfx/3-03.spc
+spc/zelda3/sfx/3-04.spc
+spc/zelda3/sfx/3-05.spc
+spc/zelda3/sfx/3-06.spc
+spc/zelda3/sfx/3-07.spc
+spc/zelda3/sfx/3-08.spc
+spc/zelda3/sfx/3-09.spc
+spc/zelda3/sfx/3-0A.spc
+spc/zelda3/sfx/3-0B.spc
+spc/zelda3/sfx/3-0C.spc
+spc/zelda3/sfx/3-0D.spc
+spc/zelda3/sfx/3-0E.spc
+spc/zelda3/sfx/3-0F.spc
+spc/zelda3/sfx/3-10.spc
+spc/zelda3/sfx/3-11.spc
+spc/zelda3/sfx/3-12.spc
+spc/zelda3/sfx/3-13.spc
+spc/zelda3/sfx/3-14.spc
+spc/zelda3/sfx/3-15.spc
+spc/zelda3/sfx/3-16.spc
+spc/zelda3/sfx/3-17.spc
+spc/zelda3/sfx/3-18.spc
+spc/zelda3/sfx/3-19.spc
+spc/zelda3/sfx/3-1A.spc
+spc/zelda3/sfx/3-1B.spc
+spc/zelda3/sfx/3-1C.spc
+spc/zelda3/sfx/3-1D.spc
+spc/zelda3/sfx/3-1E.spc
+spc/zelda3/sfx/3-1F.spc
+spc/zelda3/sfx/3-20.spc
+spc/zelda3/sfx/3-21.spc
+spc/zelda3/sfx/3-22.spc
+spc/zelda3/sfx/3-23.spc
+spc/zelda3/sfx/3-24.spc
+spc/zelda3/sfx/3-25.spc
+spc/zelda3/sfx/3-26.spc
+spc/zelda3/sfx/3-27.spc
+spc/zelda3/sfx/3-28.spc
+spc/zelda3/sfx/3-29.spc
+spc/zelda3/sfx/3-2A.spc
+spc/zelda3/sfx/3-2B.spc
+spc/zelda3/sfx/3-2C.spc
+spc/zelda3/sfx/3-2D.spc
+spc/zelda3/sfx/3-2E.spc
+spc/zelda3/sfx/3-2F.spc
+spc/zelda3/sfx/3-30.spc
+spc/zelda3/sfx/3-31.spc
+spc/zelda3/sfx/3-32.spc
+spc/zelda3/sfx/3-33.spc
+spc/zelda3/sfx/3-34.spc
+spc/zelda3/sfx/3-35.spc
+spc/zelda3/sfx/3-36.spc
+spc/zelda3/sfx/3-37.spc
+spc/zelda3/sfx/3-38.spc
+spc/zelda3/sfx/3-39.spc
+spc/zelda3/sfx/3-3A.spc
+spc/zelda3/sfx/3-3B.spc
+spc/zelda3/sfx/3-3C.spc
+spc/zelda3/sfx/3-3D.spc
+spc/zelda3/sfx/3-3E.spc
+spc/zelda3/sfx/3-3F.spc
