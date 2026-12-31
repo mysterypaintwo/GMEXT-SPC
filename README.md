@@ -58,7 +58,7 @@ This fills all three projects at once. Each gets the files that it lists as Incl
 | Sound effects demo | all songs and effects |
 | Zdoi sound test | what the game uses |
 
-At the end it says which games each project still lacks. To fill the game itself too, add `--also ../dungeons-of-infinity`. To get every file in a folder of your own instead, add `-o folder`.
+At the end it says which games each project still lacks, and which files are there that the project doesn't list. Files with the capitals and spaces that earlier versions of the script used are renamed. `.spc` files are not in Git, so run it once more after pulling a change of names. To fill the game itself too, add `--also ../dungeons-of-infinity`. To get every file in a folder of your own instead, add `-o folder`.
 
 | Game | Songs | Effects | Tried with | CRC32 |
 |---|---|---|---|---|

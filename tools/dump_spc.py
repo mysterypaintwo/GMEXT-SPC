@@ -39,15 +39,45 @@ class Project:
         self.listed = {"/".join(path) for path in re.findall(
             r'"filePath":"datafiles/spc/([^"]*)","name":"([^"]*[.]spc)"', found[0].read_text(encoding="utf-8"))}
         self.written = 0
+        self.rename_old_files()
+
+    def files(self):
+        """The names as they are on the disk. Asking whether a file exists is not
+        enough: Windows and macOS say yes to 2-0A.spc when there is a 2-0a.spc."""
+        return {path.relative_to(self.out).as_posix() for path in self.out.rglob("*.spc")}
+
+    def rename_old_files(self):
+        """Earlier versions of this script wrote names with capitals and spaces, which
+        Git does not know about and writing the new files does not replace."""
+        files, renamed = self.files(), 0
+        for old in sorted(files - self.listed):
+            folder, _, name = old.rpartition("/")
+            new = "%s/%s" % (folder, file_name(name[:-len(".spc")]))
+            if new not in self.listed:
+                continue
+            if new not in files:
+                (self.out / old).rename(self.out / new)
+                files.add(new)
+            elif (self.out / old).read_bytes() == (self.out / new).read_bytes():
+                (self.out / old).unlink()
+            else:
+                continue
+            renamed += 1
+        if renamed:
+            print("%s: replaced the old names of %d files" % (self.name, renamed))
 
     def wants(self, name):
         return name in self.listed
 
     def report(self):
-        missing = sorted(path for path in self.listed if not (self.out / path).exists())
+        # Without Git LFS, the game's repository has small text files in their place.
+        files = {name for name in self.files() if (self.out / name).stat().st_size > 0x10000}
+        missing, others = self.listed - files, sorted(files - self.listed)
         print("%s: wrote %d files" % (self.name, self.written)
               + (", still lacks %d of %d (%s)" % (len(missing), len(self.listed),
                  ", ".join(sorted({path.split("/")[0] for path in missing}))) if missing else ", has all %d" % len(self.listed)))
+        if others:
+            print("  %d files are not in %s.yyp: %s" % (len(others), self.name, ", ".join(others[:5] + ["..."] * (len(others) > 5))))
 
 
 class Folder:
@@ -138,7 +168,10 @@ def find_roms(folders):
     for folder in folders:
         for path in sorted(folder.iterdir()):
             if path.suffix.lower() in (".sfc", ".smc") and path.is_file():
-                found.setdefault(zlib.crc32(without_copier_header(path.read_bytes())), path)
+                crc = zlib.crc32(without_copier_header(path.read_bytes()))
+                found.setdefault(crc, path)
+                if not any(crc in game.crcs for game in GAMES):
+                    print("%s: ignored, its CRC32 %08X is not in the README" % (path.name, crc))
     return [next(found[crc] for crc in game.crcs if crc in found)
             for game in GAMES if any(crc in found for crc in game.crcs)]
 
@@ -170,6 +203,8 @@ def main():
         folders = list(dict.fromkeys((TOOLS, pathlib.Path.cwd())))
         roms = find_roms(folders)
         if not roms:
+            for target in targets:
+                target.report()
             sys.exit("No .sfc or .smc file with a known CRC32 in %s\nPut your ROMs there, or name them: "
                      "python3 dump_spc.py game.sfc" % " or ".join(map(str, folders)))
     failed = False
