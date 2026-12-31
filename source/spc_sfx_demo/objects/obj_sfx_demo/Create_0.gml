@@ -10,6 +10,8 @@ effects = { title: "Sound effects", rows: [], scroll: 0, x: 320, w: 250 };
 list_top = 34;
 list_rows = 33;
 row_height = 20;
+#macro SCROLLBAR_WIDTH 12
+#macro ROWS_PER_JUMP 5         // for the left and right arrow keys
 read_tags = true;
 
 // Adds a game's files to a list, under a heading. A row is { label, file, data };
@@ -125,19 +127,22 @@ update_effect = function()
     spc_sfx_set_gain(last_effect, sfx_gain);
 }
 
-// Plays the next or previous effect in the list, stepping over headings.
-step_effect = function(_direction)
+// Plays the effect a number of rows further down the list, stepping over headings.
+step_effect = function(_distance)
 {
-    var _count = array_length(effects.rows);
-    var _row = effect_row + _direction;
-    while (_row >= 0 && _row < _count && effects.rows[_row].file == "") _row += _direction;
-    if (_row < 0 || _row >= _count) return;
+    var _count = array_length(effects.rows), _direction = sign(_distance);
+    if (_count == 0) return;
+    var _row = clamp(effect_row + _distance, 0, _count - 1);
+    while (_row >= 0 && effects.rows[_row].file == "") _row += _direction;
+    if (_row < 0) _row = 1; // the first row is a heading
+    if (_row == effect_row) return;
     play_effect(_row);
     effects.scroll = clamp(effects.scroll, _row - list_rows + 1, max(0, _row - 1));
 }
 
 // ---- A tiny user interface, drawn and clicked in the Draw event ----
 dragging = "";
+drag_offset = 0;                // where on a scrollbar's handle the mouse is
 levels = {};
 
 ui_over = function(_x, _y, _w, _h)
@@ -179,6 +184,30 @@ ui_button = function(_x, _y, _w, _h, _label, _on = false)
     draw_set_halign(fa_left);
     draw_set_valign(fa_top);
     return _over && mouse_check_button_pressed(mb_left);
+}
+
+// A scrollbar to drag or click. Returns the first row to show.
+ui_scrollbar = function(_name, _x, _y, _h, _scroll, _count, _rows)
+{
+    if (_count <= _rows) return _scroll;
+    var _length = max(20, _h * _rows / _count), _room = _h - _length, _last = _count - _rows;
+    var _handle = _y + _room * _scroll / _last;
+    var _over = ui_over(_x, _y, SCROLLBAR_WIDTH, _h);
+    if (_over && mouse_check_button_pressed(mb_left))
+    {
+        // A click beside the handle brings its middle there.
+        var _on_handle = mouse_y >= _handle && mouse_y < _handle + _length;
+        drag_offset = _on_handle ? mouse_y - _handle : _length / 2;
+        dragging = _name;
+    }
+    if (dragging == _name)
+    {
+        _scroll = clamp(round((mouse_y - drag_offset - _y) / _room * _last), 0, _last);
+        _handle = _y + _room * _scroll / _last;
+    }
+    ui_box(_x, _y, SCROLLBAR_WIDTH, _h, #202020);
+    ui_box(_x, _handle, SCROLLBAR_WIDTH, _length, dragging == _name || _over ? #909090 : #606060);
+    return _scroll;
 }
 
 // Returns the value, changed while it is being dragged.
@@ -230,26 +259,22 @@ ui_list = function(_list, _playing_row, _playing)
 {
     ui_text(_list.x, 10, _list.title, c_yellow);
     var _count = array_length(_list.rows);
-    var _over = ui_over(_list.x, list_top, _list.w, list_rows * row_height);
-    if (_over) _list.scroll += 3 * (mouse_wheel_down() - mouse_wheel_up());
+    var _h = list_rows * row_height, _w = _list.w - SCROLLBAR_WIDTH;
+    if (ui_over(_list.x, list_top, _list.w, _h)) _list.scroll += 3 * (mouse_wheel_down() - mouse_wheel_up());
     _list.scroll = clamp(_list.scroll, 0, max(0, _count - list_rows));
+    _list.scroll = ui_scrollbar("scroll " + _list.title, _list.x + _w, list_top, _h, _list.scroll, _count, list_rows);
     var _clicked = -1;
     for (var _i = 0; _i < list_rows && _list.scroll + _i < _count; _i++)
     {
         var _row = _list.scroll + _i, _y = list_top + _i * row_height;
         var _heading = _list.rows[_row].file == "";
-        var _hover = !_heading && ui_over(_list.x, _y, _list.w, row_height);
-        if (_row == _playing_row) ui_box(_list.x, _y, _list.w, row_height, #404040);
-        else if (_hover) ui_box(_list.x, _y, _list.w, row_height, #282828);
+        var _hover = !_heading && ui_over(_list.x, _y, _w, row_height);
+        if (_row == _playing_row) ui_box(_list.x, _y, _w, row_height, #404040);
+        else if (_hover) ui_box(_list.x, _y, _w, row_height, #282828);
         var _indent = _heading ? 4 : 18;
-        ui_text(_list.x + _indent, _y, ui_fit(_list.rows[_row].label, _list.w - _indent - 8),
+        ui_text(_list.x + _indent, _y, ui_fit(_list.rows[_row].label, _w - _indent - 4),
             _heading ? c_ltgray : (_row == _playing_row && _playing ? c_aqua : c_white));
         if (_hover && mouse_check_button_pressed(mb_left)) _clicked = _row;
-    }
-    if (_count > list_rows) // where in the list this is
-    {
-        var _h = list_rows * row_height;
-        ui_box(_list.x + _list.w - 3, list_top + _h * _list.scroll / _count, 3, _h * list_rows / _count, #606060);
     }
     return _clicked;
 }

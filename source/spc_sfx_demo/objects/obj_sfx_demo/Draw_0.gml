@@ -81,5 +81,5 @@ if (ui_button(_x + 642, _y, 28, 24, "+")) spc_set_buffers(spc_get_buffers() + 1)
 _y += 36;
 ui_text(_x, _y, "Less prepared: effects start sooner. More: no gaps if the game stutters.\nIt changes the next time playing starts after silence.", c_ltgray);
 _y += 54;
-ui_text(_x, _y, "Click a song or an effect.   Space: effect again   Up/Down: other effects\n0-9: channel for effects   S: stop effects   M: stop song", c_ltgray);
+ui_text(_x, _y, "Click a song or an effect.   Space: effect again   Arrows: other effects\n0-9: channel for effects   S: stop effects   M: stop song", c_ltgray);
 if (message != "") ui_text(_x, _y + 44, message, #FF8080);

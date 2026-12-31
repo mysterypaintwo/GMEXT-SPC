@@ -59,6 +59,7 @@ python3 tools/dump_spc.py "SimCity (USA).sfc" "Pilotwings (USA).sfc" -o source/s
 
 - With these versions, the sound effects demo already lists every file as an Included File. Entries without a file only cause a warning.
 - `--only music` or `--only sfx` dumps just one kind.
+- `--lowercase` names files like `02_hyrule_field.spc` instead of `02 Hyrule Field.spc`. *Dungeons of Infinity* and the Zdoi sound test use these names. The sound effects demo lists the names without it. The game lists only the files it uses, so dump to another folder and copy those to `game/datafiles/spc/`.
 - Files are named after the number the game itself uses, in hex. In names such as `2-0A`, the first digit is the port of the sound chip that the game sends the number to. Songs of games that load them in sets have the set in front, as in `2-0E P Switch` or `SMB3-10 Airship`. The files are tagged with title and game, but not with a length, so `spc_play()` never fades them out.
 - Numbers that make no sound are skipped and listed.
 - Other games need to be added to `tools/games.py`: where the game keeps its sound data, and how its sound program is told to play something.

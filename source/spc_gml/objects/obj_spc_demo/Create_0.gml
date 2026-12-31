@@ -54,6 +54,8 @@ start_note = 1;
 song_gain = 1;          // for the next song
 link_volume = true;     // left and right echo volume move together
 
+#macro SCROLLBAR_WIDTH 12
+#macro ROWS_PER_JUMP 5         // for the left and right arrow keys
 row_height = 20;
 list = { x: 10, y: 10, w: 330, rows: 35 };
 
@@ -70,12 +72,15 @@ play_row = function(_row)
     message = _ok ? "" : "Could not play " + rows[_row].file;
 }
 
-// Moves the selection, stepping over headings.
-move_selection = function(_direction)
+// Moves the selection by a number of rows, stepping over headings.
+move_selection = function(_distance)
 {
-    var _row = selected + _direction;
-    while (_row >= 0 && _row < array_length(rows) && rows[_row].file == "") _row += _direction;
-    if (_row >= 0 && _row < array_length(rows)) selected = _row;
+    var _count = array_length(rows), _direction = sign(_distance);
+    if (_count == 0) return;
+    var _row = clamp(selected + _distance, 0, _count - 1);
+    while (_row >= 0 && rows[_row].file == "") _row += _direction;
+    if (_row < 0) _row = 1; // the first row is a heading
+    selected = _row;
     scroll = clamp(scroll, selected - list.rows + 1, max(0, selected - 1));
 }
 
@@ -87,7 +92,8 @@ time_text = function(_seconds)
 
 // ---- A tiny user interface. Everything is drawn and clicked in the Draw event;
 // a control is identified by a unique name. ----
-dragging = "";          // slider being dragged
+dragging = "";          // slider or scrollbar being dragged
+drag_offset = 0;        // where on the scrollbar's handle the mouse is
 editing = "";           // value being typed
 hint = "";
 meter_levels = {};
@@ -140,6 +146,30 @@ ui_stepper = function(_x, _y, _value, _low, _high)
     _value = clamp(_value, _low, _high);
     draw_text(_x + 26, _y, string(_value));
     return _value;
+}
+
+// A scrollbar to drag or click. Returns the first row to show.
+ui_scrollbar = function(_name, _x, _y, _h, _scroll, _count, _rows)
+{
+    if (_count <= _rows) return _scroll;
+    var _length = max(20, _h * _rows / _count), _room = _h - _length, _last = _count - _rows;
+    var _handle = _y + _room * _scroll / _last;
+    var _over = ui_over(_x, _y, SCROLLBAR_WIDTH, _h);
+    if (_over && mouse_check_button_pressed(mb_left))
+    {
+        // A click beside the handle brings its middle there.
+        var _on_handle = mouse_y >= _handle && mouse_y < _handle + _length;
+        drag_offset = _on_handle ? mouse_y - _handle : _length / 2;
+        dragging = _name;
+    }
+    if (dragging == _name)
+    {
+        _scroll = clamp(round((mouse_y - drag_offset - _y) / _room * _last), 0, _last);
+        _handle = _y + _room * _scroll / _last;
+    }
+    ui_box(_x, _y, SCROLLBAR_WIDTH, _h, #202020);
+    ui_box(_x, _handle, SCROLLBAR_WIDTH, _length, dragging == _name || _over ? #909090 : #606060);
+    return _scroll;
 }
 
 // Returns the new value while dragged, otherwise undefined.

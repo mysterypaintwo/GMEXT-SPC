@@ -9,6 +9,7 @@ from a ROM of your own. Needs Python 3.8 or newer and nothing else.
 import argparse
 import copy
 import pathlib
+import re
 import sys
 
 from games import UnsupportedRom, identify
@@ -54,7 +55,12 @@ def makes_sound(apu, seconds):
     return True
 
 
-def dump(path, out, only):
+def lowercase(name):
+    """"0A Ganon's Message" as "0a_ganons_message"."""
+    return re.sub(r"[^a-z0-9-]+", "_", re.sub(r"['.!]", "", name.lower())).strip("_")
+
+
+def dump(path, out, only, lower):
     game = identify(path.read_bytes())
     ready = boot(game)
     counts, silent = {"music": 0, "sfx": 0}, []
@@ -66,7 +72,7 @@ def dump(path, out, only):
         if not makes_sound(apu, 10 if sound.folder == "music" else 3):  # some songs fade in
             silent.append("%s/%s" % (sound.folder, sound.name))
             continue
-        target = out / game.folder / sound.folder / (sound.name + ".spc")
+        target = out / game.folder / sound.folder / ((lowercase(sound.name) if lower else sound.name) + ".spc")
         target.parent.mkdir(parents=True, exist_ok=True)
         target.write_bytes(data)
         counts[sound.folder] += 1
@@ -85,11 +91,14 @@ def main():
     parser.add_argument("-o", "--out", type=pathlib.Path, default=pathlib.Path("spc"),
                         help="folder to write to (default: spc)")
     parser.add_argument("--only", choices=("music", "sfx"))
+    parser.add_argument("--lowercase", action="store_true",
+                        help="name files like 02_hyrule_field.spc instead of 02 Hyrule Field.spc, "
+                             "as Dungeons of Infinity does")
     args = parser.parse_args()
     failed = False
     for path in args.roms:
         try:
-            dump(path, args.out, args.only)
+            dump(path, args.out, args.only, args.lowercase)
         except (UnsupportedRom, OSError, RuntimeError) as error:
             print("%s: %s" % (path.name, error), file=sys.stderr)
             failed = True

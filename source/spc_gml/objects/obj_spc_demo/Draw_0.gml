@@ -2,13 +2,15 @@ var _on = #207040, _off = #404040, _red = #903030;
 hint = "";
 
 // ---- Song list ----
+var _list_w = list.w - SCROLLBAR_WIDTH;
+scroll = ui_scrollbar("song list", list.x + _list_w, list.y, list.rows * row_height, scroll, array_length(rows), list.rows);
 for (var _i = 0; _i < list.rows && scroll + _i < array_length(rows); _i++)
 {
     var _row = scroll + _i, _y = list.y + _i * row_height;
     var _heading = rows[_row].file == "";
-    if (_row == selected) ui_box(list.x, _y, list.w, row_height, #404040);
+    if (_row == selected) ui_box(list.x, _y, _list_w, row_height, #404040);
     var _indent = _heading ? 4 : 18;
-    ui_text(list.x + _indent, _y, ui_fit(rows[_row].label, list.w - _indent - 4),
+    ui_text(list.x + _indent, _y, ui_fit(rows[_row].label, _list_w - _indent - 4),
         _heading ? c_yellow : (_row == current && spc_is_playing() ? c_aqua : c_white));
 }
 
@@ -89,7 +91,7 @@ ui_meter("echo L", _x + 90, 598, 260, 16, _heard.left, #C08030);
 ui_meter("echo R", _x + 90, 622, 260, 16, _heard.right, #C08030);
 ui_scope(_x + 400, 602, 516, 48, spc_get_echo_scope(), #C08030);
 
-ui_text(_x, 664, hint != "" ? hint : "Click a song to play it, or Up/Down and Enter.  Space: pause  S: stop  R: restore  1-8: mute", c_ltgray);
+ui_text(_x, 664, hint != "" ? hint : "Click a song to play it, or arrow keys and Enter.  Space: pause  S: stop  R: restore  1-8: mute", c_ltgray);
 
 // ---- Where songs start ----
 _y = 690;

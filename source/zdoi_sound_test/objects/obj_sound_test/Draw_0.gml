@@ -27,13 +27,15 @@ draw_channels(_x, 146);
 draw_echo(_x, 392);
 draw_effect(_x, 592);
 draw_files(10, 704);
-ui_text(_x, 778, "Numbers: type and Enter, or mouse wheel. Space: effect again, Up/Down: next, S/M: stop effects/song", c_ltgray);
+ui_text(_x, 778, "Numbers: type and Enter, or mouse wheel. Space: effect again, Arrows: others, S/M: stop effects/song", c_ltgray);
 
 if (editing == "")
 {
     if (keyboard_check_pressed(vk_space)) play_effect(effect);
     if (keyboard_check_pressed(vk_down)) step_effect(1);
     if (keyboard_check_pressed(vk_up)) step_effect(-1);
+    if (keyboard_check_pressed(vk_right)) step_effect(ROWS_PER_JUMP);
+    if (keyboard_check_pressed(vk_left)) step_effect(-ROWS_PER_JUMP);
     if (keyboard_check_pressed(ord("S"))) stop_effects();
     if (keyboard_check_pressed(ord("M"))) sound_stop(song);
     if (keyboard_check_pressed(ord("C"))) _compare = true;

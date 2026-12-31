@@ -4,6 +4,8 @@
 /source/spc_sfx_demo/datafiles/spc/
 /source/zdoi_sound_test/datafiles/spc/
 *.spc
+*.sfc
+*.smc
 
 # Native build output. The finished libraries in extensions/SPC are committed,
 # so that the extension works without a compiler.

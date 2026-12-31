@@ -23,6 +23,8 @@ message_colour = c_ltgray;
 list_top = 34;
 list_rows = 33;
 row_height = 20;
+#macro SCROLLBAR_WIDTH 12
+#macro ROWS_PER_JUMP 5         // for the left and right arrow keys
 
 make_list = function(_title, _entries, _x, _w)
 {
@@ -223,9 +225,9 @@ stop_effects = function()
     for (var _i = 0; _i < array_length(effects.names); _i++) sound_stop(effects.names[_i]);
 }
 
-step_effect = function(_direction)
+step_effect = function(_distance)
 {
-    var _row = clamp(array_get_index(effects.names, effect) + _direction, 0, array_length(effects.names) - 1);
+    var _row = clamp(array_get_index(effects.names, effect) + _distance, 0, array_length(effects.names) - 1);
     sound_stop(effect);
     play_effect(effects.names[_row]);
     effects.scroll = clamp(effects.scroll, _row - list_rows + 1, _row);
@@ -279,6 +281,7 @@ save_to = function(_path)
 
 // ---- User interface ----
 dragging = "";
+drag_offset = 0;                // where on a scrollbar's handle the mouse is
 editing = "";
 levels = {};
 
@@ -325,6 +328,30 @@ ui_button = function(_x, _y, _w, _h, _label, _colour = UI_OFF)
     draw_set_halign(fa_left);
     draw_set_valign(fa_top);
     return _over && mouse_check_button_pressed(mb_left);
+}
+
+// A scrollbar to drag or click. Returns the first row to show.
+ui_scrollbar = function(_name, _x, _y, _h, _scroll, _count, _rows)
+{
+    if (_count <= _rows) return _scroll;
+    var _length = max(20, _h * _rows / _count), _room = _h - _length, _last = _count - _rows;
+    var _handle = _y + _room * _scroll / _last;
+    var _over = ui_over(_x, _y, SCROLLBAR_WIDTH, _h);
+    if (_over && mouse_check_button_pressed(mb_left))
+    {
+        // A click beside the handle brings its middle there.
+        var _on_handle = mouse_y >= _handle && mouse_y < _handle + _length;
+        drag_offset = _on_handle ? mouse_y - _handle : _length / 2;
+        dragging = _name;
+    }
+    if (dragging == _name)
+    {
+        _scroll = clamp(round((mouse_y - drag_offset - _y) / _room * _last), 0, _last);
+        _handle = _y + _room * _scroll / _last;
+    }
+    ui_box(_x, _y, SCROLLBAR_WIDTH, _h, #202020);
+    ui_box(_x, _handle, SCROLLBAR_WIDTH, _length, dragging == _name || _over ? #909090 : #606060);
+    return _scroll;
 }
 
 // Returns the new value while dragged, otherwise undefined.
@@ -438,24 +465,21 @@ ui_list = function(_list, _selected)
 {
     ui_text(_list.x, 10, _list.title, c_yellow);
     var _count = array_length(_list.names), _clicked = "";
-    if (ui_over(_list.x, list_top, _list.w, list_rows * row_height))
+    var _h = list_rows * row_height, _w = _list.w - SCROLLBAR_WIDTH;
+    if (ui_over(_list.x, list_top, _list.w, _h))
         _list.scroll += 3 * (mouse_wheel_down() - mouse_wheel_up());
     _list.scroll = clamp(_list.scroll, 0, max(0, _count - list_rows));
+    _list.scroll = ui_scrollbar("scroll " + _list.title, _list.x + _w, list_top, _h, _list.scroll, _count, list_rows);
     for (var _i = 0; _i < list_rows && _list.scroll + _i < _count; _i++)
     {
         var _name = _list.names[_list.scroll + _i], _y = list_top + _i * row_height;
-        var _hover = ui_over(_list.x, _y, _list.w, row_height);
-        if (_name == _selected) ui_box(_list.x, _y, _list.w, row_height, #404040);
-        else if (_hover) ui_box(_list.x, _y, _list.w, row_height, #282828);
+        var _hover = ui_over(_list.x, _y, _w, row_height);
+        if (_name == _selected) ui_box(_list.x, _y, _w, row_height, #404040);
+        else if (_hover) ui_box(_list.x, _y, _w, row_height, #282828);
         var _colour = struct_exists(changed, _name) ? UI_CHANGED : c_white;
         if (sound_is_playing(_name)) _colour = c_aqua;
-        ui_text(_list.x + 6, _y, ui_fit((struct_exists(changed, _name) ? "* " : "") + _name, _list.w - 16), _colour);
+        ui_text(_list.x + 6, _y, ui_fit((struct_exists(changed, _name) ? "* " : "") + _name, _w - 10), _colour);
         if (_hover && mouse_check_button_pressed(mb_left)) _clicked = _name;
-    }
-    if (_count > list_rows) // where in the list this is
-    {
-        var _h = list_rows * row_height;
-        ui_box(_list.x + _list.w - 3, list_top + _h * _list.scroll / _count, 3, _h * list_rows / _count, #606060);
     }
     return _clicked;
 }
