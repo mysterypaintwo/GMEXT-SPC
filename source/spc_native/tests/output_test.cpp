@@ -2,6 +2,7 @@
 // Usage: output_test <song.spc> <effect.spc>
 // Needs a sound output. Makes no sound: the volume is 0. Checks that sound goes on
 // by itself while the "game" does nothing, and that the two threads get along.
+#include <atomic>
 #include <chrono>
 #include <cstdio>
 #include <cstdlib>
@@ -24,7 +25,7 @@ IMPORT double __spc_native_sfx_stop(double);
 IMPORT double __spc_native_sfx_playing(double);
 IMPORT double __spc_native_monitor(char*, double);
 
-enum { Open, Close, Running, Hold, Release, Pause, Volume, Position, SongOver };
+enum { Open, Close, Running, Hold, Release, Pause, Volume, Position, SongOver, Suspend };
 
 static int failures = 0;
 #define CHECK(cond) do { if (!(cond)) { failures++; printf("FAILED line %d: %s\n", __LINE__, #cond); } } while (0)
@@ -70,6 +71,20 @@ int main(int argc, char** argv) {
     freeze(200);
     CHECK(output(Position) > before);
 
+    // Suspended, like when the player leaves the app on a phone. Not mistaken for a lost device.
+    output(Suspend, 1);
+    CHECK(output(Running));
+    before = output(Position);
+    freeze(200);
+    CHECK(output(Position) == before);
+    output(Close);
+    CHECK(output(Open) && output(Running)); // stays silent if it is opened meanwhile
+    freeze(100);
+    CHECK(output(Position) == before);
+    output(Suspend, 0);
+    freeze(200);
+    CHECK(output(Running) && output(Position) > before);
+
     // Held, nothing of a new song is heard before it is told where to start.
     output(Hold);
     __spc_native_load(song.data(), double(song.size()), 1);
@@ -84,6 +99,11 @@ int main(int argc, char** argv) {
     std::vector<char> meters(4096);
     const auto end = std::chrono::steady_clock::now() + std::chrono::seconds(3);
     int rounds = 0;
+    std::atomic<bool> stop{false};
+    std::thread system([&] { // suspends it on another thread, as Android does
+        for (int i = 1; !stop; i ^= 1) { output(Suspend, i); freeze(30); }
+        output(Suspend, 0);
+    });
     for (double last = 0; std::chrono::steady_clock::now() < end; rounds++) {
         output(Hold);
         __spc_native_sfx_stop(last);
@@ -96,6 +116,8 @@ int main(int argc, char** argv) {
         if (rounds % 200 == 0) { output(Close); CHECK(!output(Running)); CHECK(output(Open)); }
         freeze(2);
     }
+    stop = true;
+    system.join();
     CHECK(output(Running));
     output(Close);
     printf("%d rounds, %d failures\n", rounds, failures);

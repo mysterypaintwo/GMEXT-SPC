@@ -2,7 +2,7 @@
 // Copyright (c) 2026 mysterypaint
 //
 // The computer's sound output, on a thread of its own: sound goes on while the
-// game is busy. Only on Windows, macOS and Linux; elsewhere open() returns false.
+// game is busy. Not on the web, where open() returns false.
 #pragma once
 #include <cstdint>
 
@@ -18,7 +18,12 @@ bool open(int sample_rate, Fill fill);
 // `fill` waits for.
 void close();
 
+// Silent while the player has left the app, on mobile devices. May be called on any
+// thread, also before open(). The caller must not hold a lock that `fill` waits for.
+void suspend(bool suspended);
+
 // False also if it was open but has stopped, such as when the device is gone.
+// Being suspended does not count as stopped.
 bool running();
 
 } // namespace audio_device

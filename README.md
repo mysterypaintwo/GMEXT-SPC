@@ -87,7 +87,7 @@ spc_sfx_pause(effect)
 spc_sfx_resume(effect)
 spc_sfx_stop([effect])               // one effect, or all
 spc_sfx_is_playing([effect])         // -> bool; one effect, or any
-spc_set_buffers(count)               // web and mobile: 2 to SPC_BUFFER_COUNT_MAX, 16 ms each: fewer = effects start sooner
+spc_set_buffers(count)               // web only: 2 to SPC_BUFFER_COUNT_MAX, 16 ms each: fewer = effects start sooner
 spc_get_buffers()                    // -> count
 
 // ---- Position ----
@@ -228,7 +228,7 @@ These are given to `spc_sfx_play()`. Times are in seconds and exact to the sampl
 | `echo` | `SPC_SFX_ECHO_AS_MADE`: the effect goes to the echo if it was made to. `SPC_SFX_ECHO_AS_SONG`: if the song's notes on the same channel do, as in many SNES games. `SPC_SFX_ECHO_ON`: always. `SPC_SFX_ECHO_OFF`: never. The echo itself is always the song's, so without one there is nothing to hear. |
 
 An effect whose gain is 0 plays on without taking a channel from the song.
-| `spc_set_buffers(count)`, `spc_get_buffers()` | How much sound is prepared in advance on the web and on mobile devices, in steps of 16 ms. It changes nothing where the extension [plays the sound itself](#good-to-know). It decides how soon an effect is heard: with the usual 6, about 0.1 seconds after the call. The sound effects demo uses 4. It changes the next time playing starts after silence. |
+| `spc_set_buffers(count)`, `spc_get_buffers()` | How much sound is prepared in advance on the web, in steps of 16 ms. It changes nothing where the extension [plays the sound itself](#good-to-know). It decides how soon an effect is heard: with the usual 6, about 0.1 seconds after the call. The sound effects demo uses 4. It changes the next time playing starts after silence. |
 
 - **The song keeps its place.** It continues unheard on the channels an effect has taken, and is heard there again from its next note on, not in the middle of one.
 - **Effects can come from any game,** not just the one the song is from. They use the song's echo, if they were made to be echoed.
@@ -288,8 +288,8 @@ Volume, echo, muted channels, gain and normalizing keep their settings from song
 
 ### Good to know
 
-- **Sound goes on while your game is busy.** On Windows, macOS and Linux the extension plays the sound itself, on a thread of its own, so freezes such as loading a room don't interrupt it, and everything you change is heard within a few hundredths of a second. This sound doesn't go through GameMaker's audio engine: `audio_master_gain()`, `audio_stop_all()` and the like don't affect it, so use the `spc_` functions.
-- **Delay on the web and on mobile devices:** there GameMaker plays the sound, and it has to be kept supplied. The same happens elsewhere if no sound output can be opened. Volume, pause and stop are immediate. Echo, mute, gain and normalizing are heard about 0.1 seconds after you change them, because that much sound is prepared in advance. Lower this with `spc_set_buffers()`, or for good with `SPC_BUFFER_COUNT` in `SPC_Functions`. Raise it if the music has gaps when your game freezes briefly.
+- **Sound goes on while your game is busy.** Everywhere except on the web, the extension plays the sound itself, on a thread of its own, so freezes such as loading a room don't interrupt it, and everything you change is heard within a few hundredths of a second. This sound doesn't go through GameMaker's audio engine: `audio_master_gain()`, `audio_stop_all()` and the like don't affect it, so use the `spc_` functions. On Android, iOS and tvOS it falls silent while the player is in another app, and then goes on.
+- **Delay on the web:** there GameMaker plays the sound, and it has to be kept supplied. The same happens elsewhere if no sound output can be opened. Volume, pause and stop are immediate. Echo, mute, gain and normalizing are heard about 0.1 seconds after you change them, because that much sound is prepared in advance. Lower this with `spc_set_buffers()`, or for good with `SPC_BUFFER_COUNT` in `SPC_Functions`. Raise it if the music has gaps when your game freezes briefly.
 - **Replacing an effect:** if you stop an effect and start another one with `SPC_SFX_FREE_CHANNEL`, the new one gets the old one's channel, so no further one is taken from the song.
 - **Normalizing** measures up to the first 30 seconds of a song in the background. The first time a song is played this delays its start a little (about a quarter of a second on an Apple silicon Mac). Songs with sharp peaks may end up quieter than the target, because they are never pushed into clipping.
 - **Changing the echo is safe for the song.** On a real SNES the echo shares memory with the song, so a longer delay would destroy it. Here your echo gets memory of its own.
@@ -312,7 +312,7 @@ Volume, echo, muted channels, gain and normalizing keep their settings from song
 | iOS, tvOS (devices and simulators) | Compiled. The same code works on macOS. Never run on a device. |
 | Consoles | Not supported. They need libraries built with each console's private SDK. Without the sound output, the C++ code has no dependencies, so licensed developers can compile it themselves. |
 
-The extension's own sound output, on its own thread, has been tested on macOS with `output_test`, but not in GameMaker yet. On Windows and Linux it is only compiled.
+The extension's own sound output, on its own thread, has been tested on macOS with `output_test`, but not in GameMaker yet. On all other platforms it is only compiled.
 
 Sound effects, and the changes to playback that came with them, have been tested in GameMaker on macOS (VM) only. On the web, the library passes its tests.
 

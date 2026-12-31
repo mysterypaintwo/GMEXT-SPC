@@ -15,7 +15,7 @@ set -eu
 cd "$(dirname "$0")"
 dest=../spc_gml/extensions/SPC
 sources="src/apu.cpp src/sdsp.cpp src/spc_file.cpp src/loudness.cpp src/loop_finder.cpp src/seek_job.cpp src/sfx_mixer.cpp src/audio_device.cpp src/gm_api.cpp"
-# Where the extension plays the sound itself, on its own thread. The other targets leave that to GameMaker.
+# Has the extension play the sound itself, on its own thread. On the web, GameMaker does that.
 device="-DSPC_AUDIO_DEVICE"
 flags="-std=c++17 -O2 -fvisibility=hidden -fvisibility-inlines-hidden"
 zig=${ZIG:-zig}
@@ -34,7 +34,7 @@ apple_library() {
     fi
     for source in $sources src/platform/apple.mm; do
       # shellcheck disable=SC2086
-      xcrun --sdk "$sdk" clang++ $flags $archs "$min" -fobjc-arc -c "$source" -o "$out/$sdk/$(basename "$source").o"
+      xcrun --sdk "$sdk" clang++ -x objective-c++ $flags $device $archs "$min" -fobjc-arc -c "$source" -o "$out/$sdk/$(basename "$source").o"
     done
     xcrun --sdk "$sdk" libtool -static -o "$out/$sdk/libSPC.a" "$out/$sdk"/*.o
   done
@@ -85,8 +85,8 @@ PYTHON
       out=build/android/${abi%%:*}
       mkdir -p "$out" "$dest/AndroidSource/libs/${abi%%:*}"
       # 16 KB pages: required by newer Android versions.
-      "$tools/clang++" --target="${abi#*:}" $flags -fPIC -shared -static-libstdc++ -s -Wl,-z,max-page-size=16384 \
-        -Wl,--no-undefined $sources src/platform/android.cpp -o "$out/libSPC.so"
+      "$tools/clang++" --target="${abi#*:}" $flags $device -fPIC -shared -static-libstdc++ -s -Wl,-z,max-page-size=16384 \
+        -Wl,--no-undefined $sources src/platform/android.cpp -ldl -lm -o "$out/libSPC.so"
       cp "$out/libSPC.so" "$dest/AndroidSource/libs/${abi%%:*}/"
     done ;;
   apple)

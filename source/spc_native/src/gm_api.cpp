@@ -242,7 +242,7 @@ uint64_t hash(const std::vector<uint8_t>& data) { // FNV-1a
 // What the audio thread plays: the player's sound, with a volume. When it is cut
 // off or set in at some point, a short slope takes the place of the click.
 struct Output {
-    enum Command { Open, Close, Running, Hold, Release, Pause, Volume, Position, SongOver };
+    enum Command { Open, Close, Running, Hold, Release, Pause, Volume, Position, SongOver, Suspend };
 
     static const int kSlope = 160; // frames
 
@@ -379,11 +379,13 @@ GM_EXPORT double __spc_native_render(char* out, double frame_count) {
 //   6 sets the volume to `a`, 0 to 1, within `b` seconds
 //   7 returns the position in the song, in frames
 //   8 returns whether the song has come to its end
+//   9 falls silent (a = 1) while the player has left the app, or goes on (a = 0).
+//     The mobile versions of the extension do that by themselves
 GM_EXPORT double __spc_native_output(double command, double a, double b) {
 #ifdef SPC_NO_THREADS
     return 0;
 #else
-    // These two wait for the audio thread, which may be waiting for the player.
+    // These wait for the audio thread, which may be waiting for the player.
     if (command == Output::Open) {
         return audio_device::open(Apu::kSampleRate, [](int16_t* out, int frames) {
             LOCK_PLAYER();
@@ -392,6 +394,7 @@ GM_EXPORT double __spc_native_output(double command, double a, double b) {
     }
     if (command == Output::Close) { audio_device::close(); return 1; }
     if (command == Output::Running) return audio_device::running();
+    if (command == Output::Suspend) { audio_device::suspend(a >= 0.5); return 1; }
 
     LOCK_PLAYER();
     switch (int(command)) {

@@ -3,6 +3,7 @@
 //
 // iOS and tvOS: passes GameMaker's method calls on to gm_api.cpp.
 #import "apple.h"
+#import <UIKit/UIKit.h>
 
 extern "C" {
 double __spc_native_load(const char*, double, double);
@@ -32,6 +33,19 @@ double __spc_native_web_rate();
 const char* __spc_native_web_fetch(double);
 }
 
+// The game's own sound output has to fall silent while the player is in another app.
+static void follow_app_state() {
+    static dispatch_once_t once;
+    dispatch_once(&once, ^{
+        const double suspend = 9; // Output::Suspend in gm_api.cpp
+        NSNotificationCenter* center = [NSNotificationCenter defaultCenter];
+        [center addObserverForName:UIApplicationWillResignActiveNotification object:nil queue:nil
+            usingBlock:^(NSNotification*) { __spc_native_output(suspend, 1, 0); }];
+        [center addObserverForName:UIApplicationDidBecomeActiveNotification object:nil queue:nil
+            usingBlock:^(NSNotification*) { __spc_native_output(suspend, 0, 0); }];
+    });
+}
+
 @implementation SPC_Apple
 
 - (double)__spc_native_load:(char*)data arg1:(double)size arg2:(double)loop { return __spc_native_load(data, size, loop); }
@@ -39,7 +53,10 @@ const char* __spc_native_web_fetch(double);
 - (double)__spc_native_start_at:(double)kind arg1:(double)a arg2:(double)b { return __spc_native_start_at(kind, a, b); }
 - (double)__spc_native_start_tick { return __spc_native_start_tick(); }
 - (double)__spc_native_render:(char*)out arg1:(double)frames { return __spc_native_render(out, frames); }
-- (double)__spc_native_output:(double)command arg1:(double)a arg2:(double)b { return __spc_native_output(command, a, b); }
+- (double)__spc_native_output:(double)command arg1:(double)a arg2:(double)b {
+    if (command == 0) follow_app_state(); // it is being opened
+    return __spc_native_output(command, a, b);
+}
 - (double)__spc_native_sfx_play:(char*)data arg1:(double)size arg2:(double)channel arg3:(double)gain { return __spc_native_sfx_play(data, size, channel, gain); }
 - (double)__spc_native_sfx_stop:(double)effect { return __spc_native_sfx_stop(effect); }
 - (double)__spc_native_sfx_playing:(double)effect { return __spc_native_sfx_playing(effect); }
