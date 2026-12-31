@@ -50,13 +50,13 @@ python3 tools/dump_spc.py
 
 It recognizes them by their CRC32, whatever they are called, and ignores all other ROMs. It also looks in the folder you run it from. To use a ROM from elsewhere, or another version of a game, name it: `python3 tools/dump_spc.py "SimCity (USA).sfc"`.
 
-This fills all three projects at once. Each gets the files that it lists as Included Files, under the names that it lists:
+This fills all three projects at once. Each gets the files that it lists as Included Files:
 
-| Project | Gets | Names |
-|---|---|---|
-| Music demo | all songs | `zelda3/music/02 Hyrule Field.spc` |
-| Sound effects demo | all songs and effects | `zelda3/music/02 Hyrule Field.spc` |
-| Zdoi sound test | what the game uses | `zelda3/music/02_hyrule_field.spc` |
+| Project | Gets |
+|---|---|
+| Music demo | all songs |
+| Sound effects demo | all songs and effects |
+| Zdoi sound test | what the game uses |
 
 At the end it says which games each project still lacks. To fill the game itself too, add `--also ../dungeons-of-infinity`. To get every file in a folder of your own instead, add `-o folder`.
 
@@ -73,8 +73,7 @@ At the end it says which games each project still lacks. To fill the game itself
 
 - The projects already list the files of these versions. Entries without a file only cause a warning.
 - `--only music` or `--only sfx` dumps just one kind.
-- `--lowercase`, together with `-o`, names files like `02_hyrule_field.spc` instead of `02 Hyrule Field.spc`.
-- Files are named after the number the game itself uses, in hex. In names such as `2-0A`, the first digit is the port of the sound chip that the game sends the number to. Songs of games that load them in sets have the set in front, as in `2-0E P Switch` or `SMB3-10 Airship`. The files are tagged with title and game, but not with a length, so `spc_play()` never fades them out.
+- Files are named after the number the game itself uses, in hex, and the title: `zelda3/music/02_hyrule_field.spc`. Names are the same in every project, always lowercase and without spaces. In names such as `2-0a`, the first digit is the port of the sound chip that the game sends the number to. Songs of games that load them in sets have the set in front, as in `2-0e_p_switch` or `smb3-10_airship`. The files are tagged with title and game, but not with a length, so `spc_play()` never fades them out.
 - Numbers that make no sound are skipped and listed.
 - Other games need to be added to `tools/games.py`: where the game keeps its sound data, and how its sound program is told to play something.
 

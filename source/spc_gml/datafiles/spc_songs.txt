@@ -1,328 +1,328 @@
-spc/kirbyss/music/01 Victory Star 1.spc
-spc/kirbyss/music/02 Peanut Plain.spc
-spc/kirbyss/music/03 Grape Garden.spc
-spc/kirbyss/music/04 Going after Dynablade.spc
-spc/kirbyss/music/05 Boss Battle.spc
-spc/kirbyss/music/06 Battle Windows.spc
-spc/kirbyss/music/07 King Dedede's Theme.spc
-spc/kirbyss/music/08 Candy Mountain.spc
-spc/kirbyss/music/09 Kirby Dance.spc
-spc/kirbyss/music/0A Kirby Dance (Short).spc
-spc/kirbyss/music/0B Cocoa Cave.spc
-spc/kirbyss/music/0C He's Done For.spc
-spc/kirbyss/music/0D Marshmallow Castle.spc
-spc/kirbyss/music/0E Game Over.spc
-spc/kirbyss/music/0F Green Greens.spc
-spc/kirbyss/music/10 Float Islands.spc
-spc/kirbyss/music/11 Bubbly Clouds.spc
-spc/kirbyss/music/12 Together with the Spring Breeze.spc
-spc/kirbyss/music/13 Choose Your Weapon.spc
-spc/kirbyss/music/14 Invincibility.spc
-spc/kirbyss/music/15 Kirby Super Star.spc
-spc/kirbyss/music/16 Corkboard.spc
-spc/kirbyss/music/17 Time to Learn.spc
-spc/kirbyss/music/18 Dyna's Chicks.spc
-spc/kirbyss/music/19 Dynablade Overworld.spc
-spc/kirbyss/music/1A White Wing Dynablade.spc
-spc/kirbyss/music/1B Interrupted Sleep.spc
-spc/kirbyss/music/1C Shooting Star.spc
-spc/kirbyss/music/1D Flying Through Outer Space.spc
-spc/kirbyss/music/1E Victory Star 2.spc
-spc/kirbyss/music/1F Kirby Wins!.spc
-spc/kirbyss/music/20 Counting the Wins.spc
-spc/kirbyss/music/21 Winner!.spc
-spc/kirbyss/music/22 King Dedede Wins.spc
-spc/kirbyss/music/23 Run, Kirby, Run!.spc
-spc/kirbyss/music/24 Hilltop Chase.spc
-spc/kirbyss/music/25 Dreaming of Food.spc
-spc/kirbyss/music/26 Crash! Gourmet Race.spc
-spc/kirbyss/music/27 Nighttime Activities.spc
-spc/kirbyss/music/28 Crystal Field and Mystery Paradise.spc
-spc/kirbyss/music/29 Trees in the Depths of the Earth.spc
-spc/kirbyss/music/2A Save Hut.spc
-spc/kirbyss/music/2B Great Cave Offensive.spc
-spc/kirbyss/music/2C Mine Cart Riding.spc
-spc/kirbyss/music/2D Marx's Theme.spc
-spc/kirbyss/music/2E Kirby's Triumphant Return.spc
-spc/kirbyss/music/2F Wishing with Nova.spc
-spc/kirbyss/music/30 Way of the Fighting King.spc
-spc/kirbyss/music/31 Gladiator Kirby.spc
-spc/kirbyss/music/32 Taking Over the Halberd.spc
-spc/kirbyss/music/33 Halberd - Nightmare Warship.spc
-spc/kirbyss/music/34 Meta Knight's Theme.spc
-spc/kirbyss/music/35 Halberd Escape.spc
-spc/kirbyss/music/36 Meta Knight's Scheme.spc
-spc/kirbyss/music/37 Dynablade's Nest.spc
-spc/kirbyss/music/38 Above the Halberd.spc
-spc/kirbyss/music/39 Revenge of Meta Knight.spc
-spc/kirbyss/music/3A Heart of Nova.spc
-spc/kirbyss/music/3B Floating Away.spc
-spc/kirbyss/music/3C Milky Way Wishes.spc
-spc/kirbyss/music/3D Megaton Punch.spc
-spc/kirbyss/music/3E Instant Sword Death.spc
-spc/kirbyss/music/3F Meta Knight Defeated.spc
-spc/kirbyss/music/40 Victory Star 3.spc
-spc/kirbyss/music/41 Staff Roll.spc
-spc/pilotwings/music/01 Choose Aircraft.spc
-spc/pilotwings/music/02 Failure.spc
-spc/pilotwings/music/03 Light Plane.spc
-spc/pilotwings/music/04 Hang Glider.spc
-spc/pilotwings/music/05 Rocketbelt.spc
-spc/pilotwings/music/06 Skydiving.spc
-spc/pilotwings/music/07 Helicopter.spc
-spc/pilotwings/music/08 Successfully Rescued.spc
-spc/pilotwings/music/09 Licence.spc
-spc/pilotwings/music/0A Game Over.spc
-spc/pilotwings/music/0B Flight Club.spc
-spc/pilotwings/music/0C Opening.spc
-spc/pilotwings/music/0D Great Landing.spc
-spc/pilotwings/music/0E Mission Finished.spc
-spc/pilotwings/music/0F Secret Command.spc
-spc/pilotwings/music/10 Pilotwing Medal.spc
-spc/pilotwings/music/11 Rough Landing.spc
-spc/pilotwings/music/12 Staff Roll.spc
-spc/pilotwings/music/13 Bonus Game.spc
-spc/pilotwings/music/14 Good Points.spc
-spc/pilotwings/music/15 Bad Points.spc
-spc/simcity/music/01 Village.spc
-spc/simcity/music/02 Town.spc
-spc/simcity/music/03 City.spc
-spc/simcity/music/04 Capital.spc
-spc/simcity/music/05 Metropolis.spc
-spc/simcity/music/06 Megalopolis.spc
-spc/simcity/music/07 Title.spc
-spc/simcity/music/08 Menu.spc
-spc/simcity/music/09 Budget.spc
-spc/simcity/music/0A Bonus.spc
-spc/simcity/music/0B Growth.spc
-spc/simcity/music/0C Problem.spc
-spc/simcity/music/0D Good Evaluation.spc
-spc/simcity/music/0E Bad Evaluation.spc
-spc/simcity/music/0F Dr. Wright.spc
-spc/simcity/music/10 Congratulations on Megalopolis.spc
-spc/simcity/music/11 Congratulations.spc
-spc/simcity/music/12 Fired.spc
-spc/simcity/music/13 Good Night.spc
-spc/tmnt4/music/00 Big Apple 3 AM.spc
-spc/tmnt4/music/01 Climactic Battle.spc
-spc/tmnt4/music/02 All Clear.spc
-spc/tmnt4/music/03 Bummer.spc
-spc/tmnt4/music/04 Alleycat Blues.spc
-spc/tmnt4/music/05 Turtle Select.spc
-spc/tmnt4/music/06 Turtle Power.spc
-spc/tmnt4/music/07 Sparring Match.spc
-spc/tmnt4/music/08 The Lady Liberty Vanishes.spc
-spc/tmnt4/music/09 Sewer Surfin'.spc
-spc/tmnt4/music/0B Prehistoric Turtlesaurus.spc
-spc/tmnt4/music/0C Skull and Crossbones.spc
-spc/tmnt4/music/0D Bury My Shell at Wounded Knee.spc
-spc/tmnt4/music/0E Neon Night-Riders.spc
-spc/tmnt4/music/0F Star Base.spc
-spc/tmnt4/music/10 Technodrome - The Final Shell Shock.spc
-spc/tmnt4/music/12 Let's Do the Time Warp Again.spc
-spc/tmnt4/music/14 Bouncing Back.spc
-spc/tmnt4/music/15 Signing Off.spc
-spc/tmnt4/music/16 Flying High.spc
-spc/tmnt4/music/17 Technodrome - Let's Kick Shell.spc
-spc/tmnt4/music/18 Warming Up.spc
-spc/tmnt4/music/19 The Technodrome Appears.spc
-spc/tmnt4/music/1A Turning Back the Clock.spc
-spc/tmnt4/music/1B Going Up.spc
-spc/tmnt4/music/1C Thanks for the Memories.spc
-spc/tmnt4/music/1D Shredder's Trump Card.spc
-spc/tmnt4/music/1E Try Harder.spc
-spc/tmnt4/music/1F Eye of the Turtle.spc
-spc/tmnt4/music/20 Boss Explosion.spc
-spc/tmnt4/music/21 Crowd Cheer.spc
-spc/tmnt4/music/22 Super Shredder Scream.spc
-spc/tmnt4/music/23 Konami Logo.spc
-spc/tmnt4/music/24 In the Nick of Time.spc
-spc/tmnt4/music/25 Under Pressure.spc
-spc/zelda3/music/01 Title.spc
-spc/zelda3/music/02 Hyrule Field.spc
-spc/zelda3/music/03 Time of the Falling Rain.spc
-spc/zelda3/music/04 The Silly Pink Rabbit.spc
-spc/zelda3/music/05 Forest of Mystery.spc
-spc/zelda3/music/06 Seal of Seven Maidens.spc
-spc/zelda3/music/07 Kakariko Village.spc
-spc/zelda3/music/08 Mirror Warp.spc
-spc/zelda3/music/09 Dark Golden Land.spc
-spc/zelda3/music/0A Unsealing the Master Sword.spc
-spc/zelda3/music/0B Beginning of the Journey.spc
-spc/zelda3/music/0C Soldiers of Kakariko Village.spc
-spc/zelda3/music/0D Black Mist.spc
-spc/zelda3/music/0E Guessing-Game House.spc
-spc/zelda3/music/0F Intro Fanfare.spc
-spc/zelda3/music/10 Majestic Castle.spc
-spc/zelda3/music/11 Lost Ancient Ruins.spc
-spc/zelda3/music/12 Dank Dungeons.spc
-spc/zelda3/music/13 Great Victory.spc
-spc/zelda3/music/14 Safety in the Sanctuary.spc
-spc/zelda3/music/15 Anger of the Guardians.spc
-spc/zelda3/music/16 Dungeon of Shadows.spc
-spc/zelda3/music/17 Fortune Teller.spc
-spc/zelda3/music/19 Princess Zelda's Rescue.spc
-spc/zelda3/music/1A Meeting the Maidens.spc
-spc/zelda3/music/1B The Goddess Appears.spc
-spc/zelda3/music/1C Priest of the Dark Order.spc
-spc/zelda3/music/1D Release of Ganon.spc
-spc/zelda3/music/1E Ganon's Message.spc
-spc/zelda3/music/1F The Prince of Darkness.spc
-spc/zelda3/music/20 Power of the Gods.spc
-spc/zelda3/music/21 Epilogue.spc
-spc/zelda3/music/22 Staff Roll.spc
-spc/smw/music/1-01 Title.spc
-spc/smw/music/1-02 Donut Plains.spc
-spc/smw/music/1-03 Yoshi's Island.spc
-spc/smw/music/1-04 Vanilla Dome.spc
-spc/smw/music/1-05 Star World.spc
-spc/smw/music/1-06 Forest of Illusion.spc
-spc/smw/music/1-07 Valley of Bowser.spc
-spc/smw/music/1-08 Valley of Bowser Opens.spc
-spc/smw/music/1-09 Special World.spc
-spc/smw/music/2-01 Athletic.spc
-spc/smw/music/2-02 Overworld.spc
-spc/smw/music/2-03 Underwater.spc
-spc/smw/music/2-04 Bowser Appears.spc
-spc/smw/music/2-05 Boss Battle.spc
-spc/smw/music/2-06 Underground.spc
-spc/smw/music/2-07 Ghost House.spc
-spc/smw/music/2-08 Castle.spc
-spc/smw/music/2-09 Player Down.spc
-spc/smw/music/2-0A Game Over.spc
-spc/smw/music/2-0B Boss Clear.spc
-spc/smw/music/2-0C Course Clear.spc
-spc/smw/music/2-0D Invincible.spc
-spc/smw/music/2-0E P Switch.spc
-spc/smw/music/2-0F Keyhole.spc
-spc/smw/music/2-11 Goal Spotlight.spc
-spc/smw/music/2-12 Bonus Game.spc
-spc/smw/music/2-13 Cutscene.spc
-spc/smw/music/2-14 Bonus Game Over.spc
-spc/smw/music/2-15 Introduction.spc
-spc/smw/music/2-17 Bowser Zooms Out.spc
-spc/smw/music/2-18 Bowser Zooms In.spc
-spc/smw/music/2-19 Bowser Phase 2.spc
-spc/smw/music/2-1A Bowser Phase 3.spc
-spc/smw/music/2-1B Bowser Defeated.spc
-spc/smw/music/2-1C Peach Is Saved.spc
-spc/smw/music/2-1D Bowser Interlude.spc
-spc/smw/music/3-09 Staff Roll.spc
-spc/smw/music/3-0A The Yoshis Are Home.spc
-spc/smw/music/3-0B Cast List.spc
-spc/smw/music/3-0C Cast List (Looped).spc
-spc/smetroid/music/00-01 Samus Appears.spc
-spc/smetroid/music/00-02 Item Acquired.spc
-spc/smetroid/music/00-03 Item Room and Elevator.spc
-spc/smetroid/music/00-04 Before the Statues.spc
-spc/smetroid/music/00-07 Title (Unused Version).spc
-spc/smetroid/music/03-05 Title.spc
-spc/smetroid/music/03-06 Title Without Intro.spc
-spc/smetroid/music/06-05 Empty Crateria (Storm).spc
-spc/smetroid/music/06-06 Rainstorm.spc
-spc/smetroid/music/06-07 Empty Crateria.spc
-spc/smetroid/music/09-05 Lower Crateria.spc
-spc/smetroid/music/09-06 Tourian Entrance.spc
-spc/smetroid/music/0C-05 Upper Crateria.spc
-spc/smetroid/music/0F-05 Green Brinstar.spc
-spc/smetroid/music/12-05 Red Brinstar.spc
-spc/smetroid/music/15-05 Upper Norfair.spc
-spc/smetroid/music/18-05 Lower Norfair.spc
-spc/smetroid/music/1B-05 Sandy Maridia.spc
-spc/smetroid/music/1B-06 Maridia.spc
-spc/smetroid/music/1E-05 Tourian.spc
-spc/smetroid/music/21-05 Mother Brain.spc
-spc/smetroid/music/24-05 Boss Battle 1.spc
-spc/smetroid/music/24-06 Chozo Statue Awakens.spc
-spc/smetroid/music/24-07 Escape.spc
-spc/smetroid/music/27-05 Boss Battle 2.spc
-spc/smetroid/music/27-06 Boss Tension.spc
-spc/smetroid/music/2A-05 Miniboss Battle.spc
-spc/smetroid/music/2D-05 Flying to Ceres.spc
-spc/smetroid/music/2D-06 Ceres.spc
-spc/smetroid/music/2D-07 Flying to Zebes.spc
-spc/smetroid/music/2D-08 Ceres Time Up.spc
-spc/smetroid/music/30-05 Wrecked Ship (Power Off).spc
-spc/smetroid/music/30-06 Wrecked Ship.spc
-spc/smetroid/music/33-05 Zebes Explodes.spc
-spc/smetroid/music/36-05 Introduction.spc
-spc/smetroid/music/39-05 Samus Dies.spc
-spc/smetroid/music/3C-05 Credits.spc
-spc/smetroid/music/3F-05 Last Metroid in Captivity.spc
-spc/smetroid/music/42-05 Galaxy Is at Peace.spc
-spc/smas/music/Menu-01 Title.spc
-spc/smas/music/Menu-02 Game Select.spc
-spc/smas/music/SMB1-01 Bonus.spc
-spc/smas/music/SMB1-02 Overworld.spc
-spc/smas/music/SMB1-03 Swimming.spc
-spc/smas/music/SMB1-04 King Bowser.spc
-spc/smas/music/SMB1-05 Last Battle.spc
-spc/smas/music/SMB1-06 Underworld.spc
-spc/smas/music/SMB1-08 Castle.spc
-spc/smas/music/SMB1-09 Player Down.spc
-spc/smas/music/SMB1-0A Game Over.spc
-spc/smas/music/SMB1-0B World Clear.spc
-spc/smas/music/SMB1-0C Course Clear.spc
-spc/smas/music/SMB1-0D Invincible.spc
-spc/smas/music/SMB1-0E Ending.spc
-spc/smas/music/SMB1-0F.spc
-spc/smas/music/SMB1-10 Lost Levels Ending.spc
-spc/smas/music/SMB1-13 Going Underground.spc
-spc/smas/music/SMB1-14 Title.spc
-spc/smas/music/SMB1-15 Lost Levels Title.spc
-spc/smas/music/SMB2-01 Overworld.spc
-spc/smas/music/SMB2-04 Player Select.spc
-spc/smas/music/SMB2-05 Subspace.spc
-spc/smas/music/SMB2-06 Underworld.spc
-spc/smas/music/SMB2-07 Wart.spc
-spc/smas/music/SMB2-08 Birdo.spc
-spc/smas/music/SMB2-09 Player Down.spc
-spc/smas/music/SMB2-0A Game Over.spc
-spc/smas/music/SMB2-0B World Clear.spc
-spc/smas/music/SMB2-0C Power Up Fanfare.spc
-spc/smas/music/SMB2-0D Invincible.spc
-spc/smas/music/SMB2-0E Ending.spc
-spc/smas/music/SMB2-10 Victory.spc
-spc/smas/music/SMB2-11 Title.spc
-spc/smas/music/SMB2-12 Bonus Game.spc
-spc/smas/music/SMB2-13 Warp.spc
-spc/smas/music/SMB3 Map-01 Ending.spc
-spc/smas/music/SMB3 Map-02 Grass Land.spc
-spc/smas/music/SMB3 Map-03 Desert Land.spc
-spc/smas/music/SMB3 Map-04 Ocean Land.spc
-spc/smas/music/SMB3 Map-05 Giant Land.spc
-spc/smas/music/SMB3 Map-06 Sky Land.spc
-spc/smas/music/SMB3 Map-07 Bonus Win.spc
-spc/smas/music/SMB3 Map-08 Ice Land.spc
-spc/smas/music/SMB3 Map-09 Pipe Land.spc
-spc/smas/music/SMB3 Map-0A Dark Land.spc
-spc/smas/music/SMB3 Map-0B Warp Zone.spc
-spc/smas/music/SMB3 Map-0C Toad's House.spc
-spc/smas/music/SMB3 Map-0D Bonus Game.spc
-spc/smas/music/SMB3 Map-0E Music Box.spc
-spc/smas/music/SMB3 Map-0F.spc
-spc/smas/music/SMB3 Map-10 In the Clouds.spc
-spc/smas/music/SMB3-01 Athletic.spc
-spc/smas/music/SMB3-02 Overworld.spc
-spc/smas/music/SMB3-03 Swimming.spc
-spc/smas/music/SMB3-04 Toad's House.spc
-spc/smas/music/SMB3-05 Evil King Bowser.spc
-spc/smas/music/SMB3-06 Underworld.spc
-spc/smas/music/SMB3-07.spc
-spc/smas/music/SMB3-08 Fortress.spc
-spc/smas/music/SMB3-09 Player Down.spc
-spc/smas/music/SMB3-0A Game Over.spc
-spc/smas/music/SMB3-0B Fireworks.spc
-spc/smas/music/SMB3-0C Course Clear.spc
-spc/smas/music/SMB3-0D Invincible.spc
-spc/smas/music/SMB3-0E Defeat of Bowser.spc
-spc/smas/music/SMB3-0F King's Chamber.spc
-spc/smas/music/SMB3-10 Airship.spc
-spc/smas/music/SMB3-11 Enemy Battle.spc
-spc/smas/music/SMB3-12 Boss Battle.spc
-spc/smas/music/SMB3-13 World Clear.spc
-spc/smas/music/SMB3-14 In the Clouds.spc
-spc/smas/music/SMB3-15 Title.spc
-spc/smas/music/SMB3-16 Battle Mode.spc
-spc/smas/music/SMB3-17 Message From Bowser.spc
-spc/smas/music/SMB3-18 Princess' Message.spc
+spc/kirbyss/music/01_victory_star_1.spc
+spc/kirbyss/music/02_peanut_plain.spc
+spc/kirbyss/music/03_grape_garden.spc
+spc/kirbyss/music/04_going_after_dynablade.spc
+spc/kirbyss/music/05_boss_battle.spc
+spc/kirbyss/music/06_battle_windows.spc
+spc/kirbyss/music/07_king_dededes_theme.spc
+spc/kirbyss/music/08_candy_mountain.spc
+spc/kirbyss/music/09_kirby_dance.spc
+spc/kirbyss/music/0a_kirby_dance_short.spc
+spc/kirbyss/music/0b_cocoa_cave.spc
+spc/kirbyss/music/0c_hes_done_for.spc
+spc/kirbyss/music/0d_marshmallow_castle.spc
+spc/kirbyss/music/0e_game_over.spc
+spc/kirbyss/music/0f_green_greens.spc
+spc/kirbyss/music/10_float_islands.spc
+spc/kirbyss/music/11_bubbly_clouds.spc
+spc/kirbyss/music/12_together_with_the_spring_breeze.spc
+spc/kirbyss/music/13_choose_your_weapon.spc
+spc/kirbyss/music/14_invincibility.spc
+spc/kirbyss/music/15_kirby_super_star.spc
+spc/kirbyss/music/16_corkboard.spc
+spc/kirbyss/music/17_time_to_learn.spc
+spc/kirbyss/music/18_dynas_chicks.spc
+spc/kirbyss/music/19_dynablade_overworld.spc
+spc/kirbyss/music/1a_white_wing_dynablade.spc
+spc/kirbyss/music/1b_interrupted_sleep.spc
+spc/kirbyss/music/1c_shooting_star.spc
+spc/kirbyss/music/1d_flying_through_outer_space.spc
+spc/kirbyss/music/1e_victory_star_2.spc
+spc/kirbyss/music/1f_kirby_wins.spc
+spc/kirbyss/music/20_counting_the_wins.spc
+spc/kirbyss/music/21_winner.spc
+spc/kirbyss/music/22_king_dedede_wins.spc
+spc/kirbyss/music/23_run_kirby_run.spc
+spc/kirbyss/music/24_hilltop_chase.spc
+spc/kirbyss/music/25_dreaming_of_food.spc
+spc/kirbyss/music/26_crash_gourmet_race.spc
+spc/kirbyss/music/27_nighttime_activities.spc
+spc/kirbyss/music/28_crystal_field_and_mystery_paradise.spc
+spc/kirbyss/music/29_trees_in_the_depths_of_the_earth.spc
+spc/kirbyss/music/2a_save_hut.spc
+spc/kirbyss/music/2b_great_cave_offensive.spc
+spc/kirbyss/music/2c_mine_cart_riding.spc
+spc/kirbyss/music/2d_marxs_theme.spc
+spc/kirbyss/music/2e_kirbys_triumphant_return.spc
+spc/kirbyss/music/2f_wishing_with_nova.spc
+spc/kirbyss/music/30_way_of_the_fighting_king.spc
+spc/kirbyss/music/31_gladiator_kirby.spc
+spc/kirbyss/music/32_taking_over_the_halberd.spc
+spc/kirbyss/music/33_halberd_-_nightmare_warship.spc
+spc/kirbyss/music/34_meta_knights_theme.spc
+spc/kirbyss/music/35_halberd_escape.spc
+spc/kirbyss/music/36_meta_knights_scheme.spc
+spc/kirbyss/music/37_dynablades_nest.spc
+spc/kirbyss/music/38_above_the_halberd.spc
+spc/kirbyss/music/39_revenge_of_meta_knight.spc
+spc/kirbyss/music/3a_heart_of_nova.spc
+spc/kirbyss/music/3b_floating_away.spc
+spc/kirbyss/music/3c_milky_way_wishes.spc
+spc/kirbyss/music/3d_megaton_punch.spc
+spc/kirbyss/music/3e_instant_sword_death.spc
+spc/kirbyss/music/3f_meta_knight_defeated.spc
+spc/kirbyss/music/40_victory_star_3.spc
+spc/kirbyss/music/41_staff_roll.spc
+spc/pilotwings/music/01_choose_aircraft.spc
+spc/pilotwings/music/02_failure.spc
+spc/pilotwings/music/03_light_plane.spc
+spc/pilotwings/music/04_hang_glider.spc
+spc/pilotwings/music/05_rocketbelt.spc
+spc/pilotwings/music/06_skydiving.spc
+spc/pilotwings/music/07_helicopter.spc
+spc/pilotwings/music/08_successfully_rescued.spc
+spc/pilotwings/music/09_licence.spc
+spc/pilotwings/music/0a_game_over.spc
+spc/pilotwings/music/0b_flight_club.spc
+spc/pilotwings/music/0c_opening.spc
+spc/pilotwings/music/0d_great_landing.spc
+spc/pilotwings/music/0e_mission_finished.spc
+spc/pilotwings/music/0f_secret_command.spc
+spc/pilotwings/music/10_pilotwing_medal.spc
+spc/pilotwings/music/11_rough_landing.spc
+spc/pilotwings/music/12_staff_roll.spc
+spc/pilotwings/music/13_bonus_game.spc
+spc/pilotwings/music/14_good_points.spc
+spc/pilotwings/music/15_bad_points.spc
+spc/simcity/music/01_village.spc
+spc/simcity/music/02_town.spc
+spc/simcity/music/03_city.spc
+spc/simcity/music/04_capital.spc
+spc/simcity/music/05_metropolis.spc
+spc/simcity/music/06_megalopolis.spc
+spc/simcity/music/07_title.spc
+spc/simcity/music/08_menu.spc
+spc/simcity/music/09_budget.spc
+spc/simcity/music/0a_bonus.spc
+spc/simcity/music/0b_growth.spc
+spc/simcity/music/0c_problem.spc
+spc/simcity/music/0d_good_evaluation.spc
+spc/simcity/music/0e_bad_evaluation.spc
+spc/simcity/music/0f_dr_wright.spc
+spc/simcity/music/10_congratulations_on_megalopolis.spc
+spc/simcity/music/11_congratulations.spc
+spc/simcity/music/12_fired.spc
+spc/simcity/music/13_good_night.spc
+spc/tmnt4/music/00_big_apple_3_am.spc
+spc/tmnt4/music/01_climactic_battle.spc
+spc/tmnt4/music/02_all_clear.spc
+spc/tmnt4/music/03_bummer.spc
+spc/tmnt4/music/04_alleycat_blues.spc
+spc/tmnt4/music/05_turtle_select.spc
+spc/tmnt4/music/06_turtle_power.spc
+spc/tmnt4/music/07_sparring_match.spc
+spc/tmnt4/music/08_the_lady_liberty_vanishes.spc
+spc/tmnt4/music/09_sewer_surfin.spc
+spc/tmnt4/music/0b_prehistoric_turtlesaurus.spc
+spc/tmnt4/music/0c_skull_and_crossbones.spc
+spc/tmnt4/music/0d_bury_my_shell_at_wounded_knee.spc
+spc/tmnt4/music/0e_neon_night-riders.spc
+spc/tmnt4/music/0f_star_base.spc
+spc/tmnt4/music/10_technodrome_-_the_final_shell_shock.spc
+spc/tmnt4/music/12_lets_do_the_time_warp_again.spc
+spc/tmnt4/music/14_bouncing_back.spc
+spc/tmnt4/music/15_signing_off.spc
+spc/tmnt4/music/16_flying_high.spc
+spc/tmnt4/music/17_technodrome_-_lets_kick_shell.spc
+spc/tmnt4/music/18_warming_up.spc
+spc/tmnt4/music/19_the_technodrome_appears.spc
+spc/tmnt4/music/1a_turning_back_the_clock.spc
+spc/tmnt4/music/1b_going_up.spc
+spc/tmnt4/music/1c_thanks_for_the_memories.spc
+spc/tmnt4/music/1d_shredders_trump_card.spc
+spc/tmnt4/music/1e_try_harder.spc
+spc/tmnt4/music/1f_eye_of_the_turtle.spc
+spc/tmnt4/music/20_boss_explosion.spc
+spc/tmnt4/music/21_crowd_cheer.spc
+spc/tmnt4/music/22_super_shredder_scream.spc
+spc/tmnt4/music/23_konami_logo.spc
+spc/tmnt4/music/24_in_the_nick_of_time.spc
+spc/tmnt4/music/25_under_pressure.spc
+spc/zelda3/music/01_title.spc
+spc/zelda3/music/02_hyrule_field.spc
+spc/zelda3/music/03_time_of_the_falling_rain.spc
+spc/zelda3/music/04_the_silly_pink_rabbit.spc
+spc/zelda3/music/05_forest_of_mystery.spc
+spc/zelda3/music/06_seal_of_seven_maidens.spc
+spc/zelda3/music/07_kakariko_village.spc
+spc/zelda3/music/08_mirror_warp.spc
+spc/zelda3/music/09_dark_golden_land.spc
+spc/zelda3/music/0a_unsealing_the_master_sword.spc
+spc/zelda3/music/0b_beginning_of_the_journey.spc
+spc/zelda3/music/0c_soldiers_of_kakariko_village.spc
+spc/zelda3/music/0d_black_mist.spc
+spc/zelda3/music/0e_guessing-game_house.spc
+spc/zelda3/music/0f_intro_fanfare.spc
+spc/zelda3/music/10_majestic_castle.spc
+spc/zelda3/music/11_lost_ancient_ruins.spc
+spc/zelda3/music/12_dank_dungeons.spc
+spc/zelda3/music/13_great_victory.spc
+spc/zelda3/music/14_safety_in_the_sanctuary.spc
+spc/zelda3/music/15_anger_of_the_guardians.spc
+spc/zelda3/music/16_dungeon_of_shadows.spc
+spc/zelda3/music/17_fortune_teller.spc
+spc/zelda3/music/19_princess_zeldas_rescue.spc
+spc/zelda3/music/1a_meeting_the_maidens.spc
+spc/zelda3/music/1b_the_goddess_appears.spc
+spc/zelda3/music/1c_priest_of_the_dark_order.spc
+spc/zelda3/music/1d_release_of_ganon.spc
+spc/zelda3/music/1e_ganons_message.spc
+spc/zelda3/music/1f_the_prince_of_darkness.spc
+spc/zelda3/music/20_power_of_the_gods.spc
+spc/zelda3/music/21_epilogue.spc
+spc/zelda3/music/22_staff_roll.spc
+spc/smw/music/1-01_title.spc
+spc/smw/music/1-02_donut_plains.spc
+spc/smw/music/1-03_yoshis_island.spc
+spc/smw/music/1-04_vanilla_dome.spc
+spc/smw/music/1-05_star_world.spc
+spc/smw/music/1-06_forest_of_illusion.spc
+spc/smw/music/1-07_valley_of_bowser.spc
+spc/smw/music/1-08_valley_of_bowser_opens.spc
+spc/smw/music/1-09_special_world.spc
+spc/smw/music/2-01_athletic.spc
+spc/smw/music/2-02_overworld.spc
+spc/smw/music/2-03_underwater.spc
+spc/smw/music/2-04_bowser_appears.spc
+spc/smw/music/2-05_boss_battle.spc
+spc/smw/music/2-06_underground.spc
+spc/smw/music/2-07_ghost_house.spc
+spc/smw/music/2-08_castle.spc
+spc/smw/music/2-09_player_down.spc
+spc/smw/music/2-0a_game_over.spc
+spc/smw/music/2-0b_boss_clear.spc
+spc/smw/music/2-0c_course_clear.spc
+spc/smw/music/2-0d_invincible.spc
+spc/smw/music/2-0e_p_switch.spc
+spc/smw/music/2-0f_keyhole.spc
+spc/smw/music/2-11_goal_spotlight.spc
+spc/smw/music/2-12_bonus_game.spc
+spc/smw/music/2-13_cutscene.spc
+spc/smw/music/2-14_bonus_game_over.spc
+spc/smw/music/2-15_introduction.spc
+spc/smw/music/2-17_bowser_zooms_out.spc
+spc/smw/music/2-18_bowser_zooms_in.spc
+spc/smw/music/2-19_bowser_phase_2.spc
+spc/smw/music/2-1a_bowser_phase_3.spc
+spc/smw/music/2-1b_bowser_defeated.spc
+spc/smw/music/2-1c_peach_is_saved.spc
+spc/smw/music/2-1d_bowser_interlude.spc
+spc/smw/music/3-09_staff_roll.spc
+spc/smw/music/3-0a_the_yoshis_are_home.spc
+spc/smw/music/3-0b_cast_list.spc
+spc/smw/music/3-0c_cast_list_looped.spc
+spc/smetroid/music/00-01_samus_appears.spc
+spc/smetroid/music/00-02_item_acquired.spc
+spc/smetroid/music/00-03_item_room_and_elevator.spc
+spc/smetroid/music/00-04_before_the_statues.spc
+spc/smetroid/music/00-07_title_unused_version.spc
+spc/smetroid/music/03-05_title.spc
+spc/smetroid/music/03-06_title_without_intro.spc
+spc/smetroid/music/06-05_empty_crateria_storm.spc
+spc/smetroid/music/06-06_rainstorm.spc
+spc/smetroid/music/06-07_empty_crateria.spc
+spc/smetroid/music/09-05_lower_crateria.spc
+spc/smetroid/music/09-06_tourian_entrance.spc
+spc/smetroid/music/0c-05_upper_crateria.spc
+spc/smetroid/music/0f-05_green_brinstar.spc
+spc/smetroid/music/12-05_red_brinstar.spc
+spc/smetroid/music/15-05_upper_norfair.spc
+spc/smetroid/music/18-05_lower_norfair.spc
+spc/smetroid/music/1b-05_sandy_maridia.spc
+spc/smetroid/music/1b-06_maridia.spc
+spc/smetroid/music/1e-05_tourian.spc
+spc/smetroid/music/21-05_mother_brain.spc
+spc/smetroid/music/24-05_boss_battle_1.spc
+spc/smetroid/music/24-06_chozo_statue_awakens.spc
+spc/smetroid/music/24-07_escape.spc
+spc/smetroid/music/27-05_boss_battle_2.spc
+spc/smetroid/music/27-06_boss_tension.spc
+spc/smetroid/music/2a-05_miniboss_battle.spc
+spc/smetroid/music/2d-05_flying_to_ceres.spc
+spc/smetroid/music/2d-06_ceres.spc
+spc/smetroid/music/2d-07_flying_to_zebes.spc
+spc/smetroid/music/2d-08_ceres_time_up.spc
+spc/smetroid/music/30-05_wrecked_ship_power_off.spc
+spc/smetroid/music/30-06_wrecked_ship.spc
+spc/smetroid/music/33-05_zebes_explodes.spc
+spc/smetroid/music/36-05_introduction.spc
+spc/smetroid/music/39-05_samus_dies.spc
+spc/smetroid/music/3c-05_credits.spc
+spc/smetroid/music/3f-05_last_metroid_in_captivity.spc
+spc/smetroid/music/42-05_galaxy_is_at_peace.spc
+spc/smas/music/menu-01_title.spc
+spc/smas/music/menu-02_game_select.spc
+spc/smas/music/smb1-01_bonus.spc
+spc/smas/music/smb1-02_overworld.spc
+spc/smas/music/smb1-03_swimming.spc
+spc/smas/music/smb1-04_king_bowser.spc
+spc/smas/music/smb1-05_last_battle.spc
+spc/smas/music/smb1-06_underworld.spc
+spc/smas/music/smb1-08_castle.spc
+spc/smas/music/smb1-09_player_down.spc
+spc/smas/music/smb1-0a_game_over.spc
+spc/smas/music/smb1-0b_world_clear.spc
+spc/smas/music/smb1-0c_course_clear.spc
+spc/smas/music/smb1-0d_invincible.spc
+spc/smas/music/smb1-0e_ending.spc
+spc/smas/music/smb1-0f.spc
+spc/smas/music/smb1-10_lost_levels_ending.spc
+spc/smas/music/smb1-13_going_underground.spc
+spc/smas/music/smb1-14_title.spc
+spc/smas/music/smb1-15_lost_levels_title.spc
+spc/smas/music/smb2-01_overworld.spc
+spc/smas/music/smb2-04_player_select.spc
+spc/smas/music/smb2-05_subspace.spc
+spc/smas/music/smb2-06_underworld.spc
+spc/smas/music/smb2-07_wart.spc
+spc/smas/music/smb2-08_birdo.spc
+spc/smas/music/smb2-09_player_down.spc
+spc/smas/music/smb2-0a_game_over.spc
+spc/smas/music/smb2-0b_world_clear.spc
+spc/smas/music/smb2-0c_power_up_fanfare.spc
+spc/smas/music/smb2-0d_invincible.spc
+spc/smas/music/smb2-0e_ending.spc
+spc/smas/music/smb2-10_victory.spc
+spc/smas/music/smb2-11_title.spc
+spc/smas/music/smb2-12_bonus_game.spc
+spc/smas/music/smb2-13_warp.spc
+spc/smas/music/smb3_map-01_ending.spc
+spc/smas/music/smb3_map-02_grass_land.spc
+spc/smas/music/smb3_map-03_desert_land.spc
+spc/smas/music/smb3_map-04_ocean_land.spc
+spc/smas/music/smb3_map-05_giant_land.spc
+spc/smas/music/smb3_map-06_sky_land.spc
+spc/smas/music/smb3_map-07_bonus_win.spc
+spc/smas/music/smb3_map-08_ice_land.spc
+spc/smas/music/smb3_map-09_pipe_land.spc
+spc/smas/music/smb3_map-0a_dark_land.spc
+spc/smas/music/smb3_map-0b_warp_zone.spc
+spc/smas/music/smb3_map-0c_toads_house.spc
+spc/smas/music/smb3_map-0d_bonus_game.spc
+spc/smas/music/smb3_map-0e_music_box.spc
+spc/smas/music/smb3_map-0f.spc
+spc/smas/music/smb3_map-10_in_the_clouds.spc
+spc/smas/music/smb3-01_athletic.spc
+spc/smas/music/smb3-02_overworld.spc
+spc/smas/music/smb3-03_swimming.spc
+spc/smas/music/smb3-04_toads_house.spc
+spc/smas/music/smb3-05_evil_king_bowser.spc
+spc/smas/music/smb3-06_underworld.spc
+spc/smas/music/smb3-07.spc
+spc/smas/music/smb3-08_fortress.spc
+spc/smas/music/smb3-09_player_down.spc
+spc/smas/music/smb3-0a_game_over.spc
+spc/smas/music/smb3-0b_fireworks.spc
+spc/smas/music/smb3-0c_course_clear.spc
+spc/smas/music/smb3-0d_invincible.spc
+spc/smas/music/smb3-0e_defeat_of_bowser.spc
+spc/smas/music/smb3-0f_kings_chamber.spc
+spc/smas/music/smb3-10_airship.spc
+spc/smas/music/smb3-11_enemy_battle.spc
+spc/smas/music/smb3-12_boss_battle.spc
+spc/smas/music/smb3-13_world_clear.spc
+spc/smas/music/smb3-14_in_the_clouds.spc
+spc/smas/music/smb3-15_title.spc
+spc/smas/music/smb3-16_battle_mode.spc
+spc/smas/music/smb3-17_message_from_bowser.spc
+spc/smas/music/smb3-18_princess_message.spc

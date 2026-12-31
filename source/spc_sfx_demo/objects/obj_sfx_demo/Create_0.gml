@@ -27,7 +27,7 @@ add_files = function(_list, _game, _files)
         // Labels come from the files' own tags: some platforms rename included files.
         var _info = read_tags ? spc_get_info(_files[_i]) : undefined;
         var _label = _info == undefined ? "" : _info.title;
-        if (_label == "") _label = filename_change_ext(filename_name(_files[_i]), "");
+        if (_label == "") _label = string_replace_all(filename_change_ext(filename_name(_files[_i]), ""), "_", " ");
         else if (_info.game != "") _heading.label = _info.game;
         array_push(_list.rows, { label: _label, file: _files[_i], data: -1 });
     }

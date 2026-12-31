@@ -27,7 +27,7 @@ for (var _g = 0; _g < array_length(_games); _g++)
 }
 
 // Android and web browsers can't list included files. There, take the names from
-// a text file with one song per line, such as spc/zelda3/music/01 Title.spc, and don't open them all just for their tags.
+// a text file with one song per line, such as spc/zelda3/music/01_title.spc, and don't open them all just for their tags.
 if (array_length(rows) == 0 && file_exists("spc_songs.txt"))
 {
     var _list = file_text_open_read("spc_songs.txt");
@@ -38,7 +38,7 @@ if (array_length(rows) == 0 && file_exists("spc_songs.txt"))
         if (array_length(_parts) != 4 || _parts[2] != "music") continue;
         if (_parts[1] != _game) array_push(rows, { label: _parts[1], file: "" });
         _game = _parts[1];
-        array_push(rows, { label: filename_change_ext(_parts[3], ""), file: string_join_ext("/", _parts) });
+        array_push(rows, { label: string_replace_all(filename_change_ext(_parts[3], ""), "_", " "), file: string_join_ext("/", _parts) });
     }
     file_text_close(_list);
 }

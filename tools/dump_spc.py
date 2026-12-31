@@ -8,7 +8,7 @@ from a ROM of your own. Needs Python 3.8 or newer and nothing else.
 
 Without a ROM, it takes the ones it knows from the folder that this script is in and
 from the current folder. This puts them in all the projects of this repository. Each gets the files that it
-lists as Included Files, under the names that it lists. To get everything in a
+lists as Included Files. To get everything in a
 folder of your own instead, add -o folder.
 """
 import argparse
@@ -40,9 +40,8 @@ class Project:
             r'"filePath":"datafiles/spc/([^"]*)","name":"([^"]*[.]spc)"', found[0].read_text(encoding="utf-8"))}
         self.written = 0
 
-    def names(self, sound_folder, name):
-        return {path for path in (sound_folder + name + ".spc", sound_folder + lowercase(name) + ".spc")
-                if path in self.listed}
+    def wants(self, name):
+        return name in self.listed
 
     def report(self):
         missing = sorted(path for path in self.listed if not (self.out / path).exists())
@@ -54,11 +53,11 @@ class Project:
 class Folder:
     """A plain folder, which gets everything."""
 
-    def __init__(self, out, lower):
-        self.name, self.out, self.lower, self.written = out, out, lower, 0
+    def __init__(self, out):
+        self.name, self.out, self.written = out, out, 0
 
-    def names(self, sound_folder, name):
-        return {sound_folder + (lowercase(name) if self.lower else name) + ".spc"}
+    def wants(self, name):
+        return True
 
     def report(self):
         print("%s: wrote %d files" % (self.name, self.written))
@@ -101,9 +100,10 @@ def makes_sound(apu, seconds):
     return True
 
 
-def lowercase(name):
-    """"0A Ganon's Message" as "0a_ganons_message"."""
-    return re.sub(r"[^a-z0-9-]+", "_", re.sub(r"['.!]", "", name.lower())).strip("_")
+def file_name(name):
+    """"0A Ganon's Message" as "0a_ganons_message.spc". GameMaker changes capitals and
+    spaces in the names of included files on some systems."""
+    return re.sub(r"[^a-z0-9-]+", "_", re.sub(r"['.!]", "", name.lower())).strip("_") + ".spc"
 
 
 def dump(path, targets, only):
@@ -118,8 +118,9 @@ def dump(path, targets, only):
         if not makes_sound(apu, 10 if sound.folder == "music" else 3):  # some songs fade in
             silent.append("%s/%s" % (sound.folder, sound.name))
             continue
+        name = "%s/%s/%s" % (game.folder, sound.folder, file_name(sound.name))
         for target in targets:
-            for name in target.names("%s/%s/" % (game.folder, sound.folder), sound.name):
+            if target.wants(name):
                 file = target.out / name
                 file.parent.mkdir(parents=True, exist_ok=True)
                 file.write_bytes(data)
@@ -156,16 +157,11 @@ def main():
                         help="folder of another GameMaker project to fill as well, "
                              "such as ../dungeons-of-infinity")
     parser.add_argument("--only", choices=("music", "sfx"))
-    parser.add_argument("--lowercase", action="store_true",
-                        help="with -o: name files like 02_hyrule_field.spc instead of 02 Hyrule Field.spc, "
-                             "as Dungeons of Infinity does")
     args = parser.parse_args()
     if args.out and args.also:
         parser.error("--also cannot be used with -o")
-    if args.lowercase and not args.out:
-        parser.error("--lowercase only works with -o: projects get the names that they list")
     try:
-        targets = ([Folder(args.out, args.lowercase)] if args.out
+        targets = ([Folder(args.out)] if args.out
                    else [Project(folder) for folder in [SOURCE / name for name in PROJECTS] + args.also])
     except OSError as error:
         sys.exit(str(error))
