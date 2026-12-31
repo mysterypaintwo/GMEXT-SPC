@@ -2,7 +2,7 @@
 // Copyright (c) 2026 mysterypaint
 //
 // The computer's sound output, on a thread of its own: sound goes on while the
-// game is busy. Not on the web, where open() returns false.
+// game is busy. The web has its own, in platform/web.js; there open() returns false.
 #pragma once
 #include <cstdint>
 

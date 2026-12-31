@@ -15,7 +15,7 @@ set -eu
 cd "$(dirname "$0")"
 dest=../spc_gml/extensions/SPC
 sources="src/apu.cpp src/sdsp.cpp src/spc_file.cpp src/loudness.cpp src/loop_finder.cpp src/seek_job.cpp src/sfx_mixer.cpp src/audio_device.cpp src/gm_api.cpp"
-# Has the extension play the sound itself, on its own thread. On the web, GameMaker does that.
+# Has the extension play the sound itself, on its own thread. The web version does that in web.js.
 device="-DSPC_AUDIO_DEVICE"
 flags="-std=c++17 -O2 -fvisibility=hidden -fvisibility-inlines-hidden"
 zig=${ZIG:-zig}

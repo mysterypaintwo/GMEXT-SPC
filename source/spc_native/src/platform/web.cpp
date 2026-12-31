@@ -4,11 +4,14 @@
 // What the WebAssembly module offers to web.js on top of gm_api.cpp: memory to
 // exchange data in, and sound at the browser's own sample rate.
 #include "../apu.hpp"
+#include "../spc_file.hpp"
 #include <cmath>
 #include <cstdlib>
 #include <vector>
 
 extern "C" double __spc_native_render(char* out, double frame_count);
+extern "C" void spc_output_fill(int16_t* out, int frames); // these two are in gm_api.cpp
+extern "C" int spc_prepare(double seconds);
 
 namespace {
 
@@ -86,6 +89,17 @@ std::vector<int16_t>& raw = *new std::vector<int16_t>;
 std::vector<int16_t>& converted = *new std::vector<int16_t>;
 int converted_frames = 0;
 
+// Brings `raw` to the rate set with web_set_rate().
+void convert(int frames) {
+    if (rate == Apu::kSampleRate) {
+        converted = raw;
+        converted_frames = frames;
+    } else {
+        converted.resize(size_t(std::ceil(frames * rate / Apu::kSampleRate) + 2) * 2);
+        converted_frames = resampler.run(raw.data(), frames, converted.data());
+    }
+}
+
 } // namespace
 
 extern "C" {
@@ -104,15 +118,21 @@ void web_set_rate(double new_rate) {
 double web_render(int frames) {
     raw.resize(size_t(frames) * 2);
     const double live = __spc_native_render(reinterpret_cast<char*>(raw.data()), frames);
-    if (rate == Apu::kSampleRate) {
-        converted = raw;
-        converted_frames = frames;
-    } else {
-        converted.resize(size_t(std::ceil(frames * rate / Apu::kSampleRate) + 2) * 2);
-        converted_frames = resampler.run(raw.data(), frames, converted.data());
-    }
+    convert(frames);
     return live;
 }
+
+// The same with volume and pausing, for the extension's own sound output.
+void web_play(int frames) {
+    raw.resize(size_t(frames) * 2);
+    spc_output_fill(raw.data(), frames);
+    convert(frames);
+}
+
+int web_prepare(double seconds) { return spc_prepare(seconds); }
+
+int web_is_spc(const uint8_t* file, int size) { return spc_file::is_valid(file, size_t(size)); }
+
 const void* web_sound() { return converted.data(); }
 int web_sound_bytes() { return converted_frames * 4; }
 

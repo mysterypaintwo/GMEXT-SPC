@@ -381,10 +381,9 @@ GM_EXPORT double __spc_native_render(char* out, double frame_count) {
 //   8 returns whether the song has come to its end
 //   9 falls silent (a = 1) while the player has left the app, or goes on (a = 0).
 //     The mobile versions of the extension do that by themselves
+// On the web, platform/web.js does 0 to 4 and 9.
 GM_EXPORT double __spc_native_output(double command, double a, double b) {
-#ifdef SPC_NO_THREADS
-    return 0;
-#else
+#ifndef SPC_NO_THREADS
     // These wait for the audio thread, which may be waiting for the player.
     if (command == Output::Open) {
         return audio_device::open(Apu::kSampleRate, [](int16_t* out, int frames) {
@@ -395,11 +394,11 @@ GM_EXPORT double __spc_native_output(double command, double a, double b) {
     if (command == Output::Close) { audio_device::close(); return 1; }
     if (command == Output::Running) return audio_device::running();
     if (command == Output::Suspend) { audio_device::suspend(a >= 0.5); return 1; }
-
+    if (command == Output::Hold) { player_mutex.lock(); return 1; }
+    if (command == Output::Release) { player_mutex.unlock(); return 1; }
+#endif
     LOCK_PLAYER();
     switch (int(command)) {
-    case Output::Hold: player_mutex.lock(); return 1;
-    case Output::Release: player_mutex.unlock(); return 1;
     case Output::Pause:
         if (output.paused != (a >= 0.5)) output.cut = true;
         output.paused = a >= 0.5;
@@ -409,8 +408,19 @@ GM_EXPORT double __spc_native_output(double command, double a, double b) {
     case Output::SongOver: return player.song_over();
     default: return 0;
     }
-#endif
 }
+
+#ifdef SPC_NO_THREADS
+// What the audio thread plays elsewhere, for platform/web.cpp.
+extern "C" void spc_output_fill(int16_t* out, int frames) { output.fill(out, frames); }
+
+// Like __spc_native_ready(), but works on only this many seconds of the song.
+extern "C" int spc_prepare(double seconds) {
+    if (player.job) player.job->advance(seconds);
+    if (player.seek) player.seek->advance(seconds);
+    return player.poll();
+}
+#endif
 
 // ---- Sound effects ----
 
