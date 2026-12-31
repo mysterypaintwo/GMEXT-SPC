@@ -59,7 +59,7 @@ struct Meters {
 static double play(const File& f, int channel, double gain = 1) {
     return __spc_native_sfx_play(f.data(), double(f.size()), channel, gain);
 }
-enum { Pitch, Speed, Pan, Gain, Paused };
+enum { Pitch, Speed, Pan, Gain, Paused, Delay, Length, Repeat, GainTime, SongEcho };
 static double level(const Sound& v, int side) {
     double s = 0;
     for (size_t k = size_t(side); k < v.size(); k += 2) s += double(v[k]) * v[k];
@@ -164,7 +164,7 @@ int main(int argc, char** argv) {
         render_chunks(2);
         id = play(file, -1);
         for (int setting : { Pitch, Speed, Pan }) CHECK(__spc_native_sfx_set(id, setting, setting != Pan) == 1);
-        CHECK(__spc_native_sfx_set(id, 5, 1) == 0 && __spc_native_sfx_set(id + 1, Pitch, 1) == 0);
+        CHECK(__spc_native_sfx_set(id, 10, 1) == 0 && __spc_native_sfx_set(id + 1, Pitch, 1) == 0);
         CHECK(__spc_native_sfx_set(0, Pitch, 1) == 0 && __spc_native_sfx_set(id, Pitch, NAN) == 0);
         CHECK(render_chunks(190) == alone);
         __spc_native_sfx_stop(0);
@@ -241,6 +241,57 @@ int main(int argc, char** argv) {
         __spc_native_set_echo(1);
         render_chunks(3);
 
+        // A delayed one is the same, only later. The delay stands still while paused.
+        __spc_native_set_echo(0);
+        render_chunks(3);
+        play(file, -1);
+        const Sound undelayed = render_chunks(60);
+        __spc_native_sfx_stop(0);
+        render_chunks(2);
+        id = play(file, -1);
+        __spc_native_sfx_set(id, Delay, 10 * kChunk / 32000.0);
+        CHECK(rms(render_chunks(10)) == 0 && __spc_native_sfx_playing(id) == 1);
+        CHECK(render_chunks(60) == undelayed);
+        __spc_native_sfx_stop(0);
+        render_chunks(2);
+        id = play(file, -1);
+        __spc_native_sfx_set(id, Delay, 10 * kChunk / 32000.0);
+        __spc_native_sfx_set(id, Paused, 1);
+        CHECK(rms(render_chunks(40)) == 0);
+        __spc_native_sfx_set(id, Paused, 0);
+        CHECK(rms(render_chunks(9)) == 0);
+        __spc_native_sfx_stop(0);
+        render_chunks(2);
+
+        // With a length it ends exactly then, even if it is silent before.
+        id = play(file, -1);
+        __spc_native_sfx_set(id, Length, 5 * kChunk / 32000.0);
+        render_chunks(5);
+        CHECK(__spc_native_sfx_playing(id) == 1);
+        render_chunks(1);
+        CHECK(__spc_native_sfx_playing(id) == 0 && __spc_native_sfx_playing(-1) == 0);
+        id = play(file, -1);
+        __spc_native_sfx_set(id, Gain, 0);
+        __spc_native_sfx_set(id, Length, 20);
+        render_chunks(62 * 19);
+        CHECK(__spc_native_sfx_playing(id) == 1);
+        render_chunks(80);
+        CHECK(__spc_native_sfx_playing(id) == 0);
+
+        // Each repetition sounds like the first, also at another pitch, and goes on.
+        id = play(file, -1);
+        __spc_native_sfx_set(id, Pitch, 0.5);
+        __spc_native_sfx_set(id, Speed, 2);
+        __spc_native_sfx_set(id, Repeat, 8 * kChunk / 32000.0);
+        const Sound first = render_chunks(8), second = render_chunks(8);
+        CHECK(first == second);
+        render_chunks(200);
+        CHECK(__spc_native_sfx_playing(id) == 1);
+        __spc_native_sfx_stop(0);
+        render_chunks(2);
+        __spc_native_set_echo(1);
+        render_chunks(3);
+
         // Muted channels are still free for effects.
         mute_song(true);
         start_song();
@@ -312,12 +363,58 @@ int main(int argc, char** argv) {
     render_chunks(2);
     start_song();
 
+    // Told to, they go to the echo only where the song does.
+    for (int channel = 0; channel < 8; channel++) {
+        std::vector<Meters> plain;
+        start_song();
+        render_chunks(125);
+        for (int k = 0; k < 60; k++) { render_chunks(1); plain.emplace_back(); }
+        start_song();
+        render_chunks(125);
+        const double id = play(effect, channel);
+        __spc_native_sfx_set(id, SongEcho, 1);
+        bool steady = false; // the first and last bits have some of the song in them
+        for (const Meters& expected : plain) {
+            render_chunks(1);
+            const Meters now;
+            const bool on = now.effect[channel] == float(id);
+            if (on && steady) CHECK(now.channel[channel][7] == expected.channel[channel][7]);
+            steady = on;
+        }
+        __spc_native_sfx_stop(0);
+        render_chunks(1);
+    }
+
+    // A change of the gain can take a set time.
+    __spc_native_unload();
+    __spc_native_set_echo(0);
+    render_chunks(3);
+    const auto over_time = [&](double seconds) {
+        const double id = play(effect, -1);
+        __spc_native_sfx_set(id, Repeat, 4 * kChunk / 32000.0); // steady enough to compare
+        if (seconds > 0) __spc_native_sfx_set(id, GainTime, seconds);
+        if (seconds > 0) __spc_native_sfx_set(id, Gain, 0);
+        std::vector<double> levels;
+        for (int k = 0; k < 20; k++) levels.push_back(rms(render_chunks(4)));
+        __spc_native_sfx_stop(0);
+        render_chunks(2);
+        return levels;
+    };
+    const std::vector<double> steady_levels = over_time(0), fading = over_time(64 * kChunk / 32000.0);
+    for (size_t k = 0; k < 20; k++) {
+        const double wanted = std::fmax(0, 1 - (double(k) + 0.5) / 16);
+        CHECK(std::fabs(fading[k] - steady_levels[k] * wanted) < 0.03 * steady_levels[k] + 1);
+    }
+    __spc_native_set_echo(1);
+    render_chunks(3);
+    start_song();
+
     // Newer effects win a channel, and too many at once push out the oldest.
     std::vector<double> ids;
-    for (int k = 0; k < 12; k++) ids.push_back(play(effect, 5));
+    for (int k = 0; k < 20; k++) ids.push_back(play(effect, 5));
     for (int k = 0; k < 100 && Meters().effect[5] == 0; k++) render_chunks(1);
     CHECK(Meters().effect[5] == ids.back());
-    CHECK(__spc_native_sfx_playing(ids[0]) == 0 && __spc_native_sfx_playing(ids[11]) == 1);
+    CHECK(__spc_native_sfx_playing(ids[0]) == 0 && __spc_native_sfx_playing(ids[19]) == 1);
     // They outlive the song, and damaged files are refused.
     play(effect, 5);
     __spc_native_unload();

@@ -17,40 +17,56 @@ const int kNeverHeard = 3 * kSecond;
 // Games take a moment to start a note. That much is left out.
 const int kLeadIn = kSecond / 10;
 const double kGlide = 1.0 / 800; // of what is left to the new gain, per sample
+const int kRepeatFade = 64; // samples before it starts over, against clicks
 }
 
 int SfxMixer::play(const uint8_t* file, size_t size, int channel, double gain) {
     std::unique_ptr<Effect> effect(new Effect);
-    if (!effect->apu.load_spc(file, size)) return 0;
+    if (!file) return 0;
+    effect->file.assign(file, file + size);
+    if (!start(*effect)) return 0;
     std::fill(effect->target, effect->target + 8, -1);
     effect->channel = channel;
     effect->gain = effect->gain_target = gain;
     if (effects.size() >= kMost) remove(effects.front()->id);
     last_id = last_id == 0x7FFFFFFF ? 1 : last_id + 1;
     effect->id = last_id;
-
-    bool note = false;
-    for (int i = 0; i < kLeadIn && !note; i++) {
-        effect->apu.skip(true);
-        for (int v = 0; v < 8; v++) note |= effect->apu.note_count(v) > 0;
-    }
-    if (!note) effect->apu.load_spc(file, size); // a later start is on purpose
     effects.push_back(std::move(effect));
     return last_id;
+}
+
+// From the beginning of the file, or rather from its first note.
+bool SfxMixer::start(Effect& e) {
+    if (!e.apu.load_spc(e.file.data(), e.file.size())) return false;
+    bool note = false;
+    for (int i = 0; i < kLeadIn && !note; i++) {
+        e.apu.skip(true);
+        for (int v = 0; v < 8; v++) note |= e.apu.note_count(v) > 0;
+    }
+    if (!note) e.apu.load_spc(e.file.data(), e.file.size()); // a later start is on purpose
+    std::fill(e.notes, e.notes + 8, 0);
+    e.since_start = 0;
+    e.silence = 0;
+    return true;
 }
 
 bool SfxMixer::set(int id, int setting, double value) {
     for (const auto& e : effects) {
         if (e->id != id) continue;
         switch (setting) {
-        case Pitch: e->apu.dsp.set_pitch(value); return true;
+        case Pitch: e->apu.dsp.set_pitch(e->pitch = value); return true;
         case Speed:
-            e->apu.set_speed(value);
+            e->apu.set_speed(e->speed = value);
             e->pace = std::min(value, 1.0);
             return true;
-        case Pan: e->apu.dsp.set_pan(value); return true;
-        case Gain: e->gain_target = value; return true;
+        case Pan: e->apu.dsp.set_pan(e->pan = value); return true;
+        case Gain: e->gain_target = value; e->gain_left = e->gain_time; return true;
         case Paused: e->paused = value != 0; return true;
+        case Delay: e->delay = std::llround(value * kSecond); return true;
+        case Length: e->length = std::llround(value * kSecond); return true;
+        case Repeat: e->repeat = std::llround(value * kSecond); return true;
+        case GainTime: e->gain_time = int(std::lround(value * kSecond)); return true;
+        case SongEcho: e->song_echo = value != 0; return true;
         default: return false;
         }
     }
@@ -119,8 +135,14 @@ void SfxMixer::claim(Effect& effect, int voice) {
     owner.silence = 0;
 }
 
+void SfxMixer::glide(Effect& e) {
+    if (e.gain_left > 0) e.gain += (e.gain_target - e.gain) / e.gain_left--;
+    else e.gain += (e.gain_target - e.gain) * kGlide;
+    if (std::fabs(e.gain_target - e.gain) < 1e-4) e.gain = e.gain_target;
+}
+
 void SfxMixer::tick(SDsp::Takeover& takeover, int dry[2]) {
-    takeover.taken = takeover.sends = 0;
+    takeover.taken = takeover.sends = takeover.follows = 0;
     int over = 0;
     for (const auto& pointer : effects) {
         Effect& e = *pointer;
@@ -128,14 +150,25 @@ void SfxMixer::tick(SDsp::Takeover& takeover, int dry[2]) {
         if (e.paused && e.presence == 0) continue;
         e.presence += e.paused ? -1 : e.presence < kFade;
         if (e.presence == 0) { release_channels(e.id); continue; }
-        e.gain += (e.gain_target - e.gain) * kGlide;
-        if (std::fabs(e.gain_target - e.gain) < 1e-4) e.gain = e.gain_target;
+        glide(e);
+        if (e.length > 0 && e.age >= e.length && e.fade == kFade) e.fade--;
+        e.age++;
+        if (e.delay > 0) { e.delay--; continue; }
+        if (e.repeat > 0 && e.since_start >= e.repeat) {
+            start(e);
+            e.apu.dsp.set_pitch(e.pitch);
+            e.apu.dsp.set_pan(e.pan);
+            e.apu.set_speed(e.speed);
+        }
+        const int64_t left = e.repeat > 0 ? e.repeat - e.since_start : kRepeatFade;
+        e.since_start++;
         int16_t unused[2];
         e.apu.render(unused, 1);
         const SDsp& dsp = e.apu.dsp;
         bool sounds = false;
         int sum[2] = {};
-        const double gain = e.gain * e.fade / kFade * e.presence / kFade;
+        double gain = e.gain * e.fade / kFade * e.presence / kFade;
+        if (left < kRepeatFade) gain = gain * double(left) / kRepeatFade;
         for (int v = 0; v < 8; v++) {
             const int* const amp = dsp.voice_output(v);
             const bool audible = amp[0] || amp[1];
@@ -151,7 +184,8 @@ void SfxMixer::tick(SDsp::Takeover& takeover, int dry[2]) {
 
             const uint8_t bit = uint8_t(1 << e.target[v]);
             takeover.taken |= bit;
-            if (dsp.echo_setting(SDsp::EchoChannel0 + v)) takeover.sends |= bit;
+            if (e.song_echo) takeover.follows |= bit;
+            else if (dsp.echo_setting(SDsp::EchoChannel0 + v)) takeover.sends |= bit;
             for (int ch = 0; ch < 2; ch++) {
                 takeover.amp[e.target[v]][ch] = int(amp[ch] * gain);
                 // The chip clips the sum of its voices. Some effects make use of that.
@@ -162,7 +196,8 @@ void SfxMixer::tick(SDsp::Takeover& takeover, int dry[2]) {
         e.heard |= sounds;
         e.silence = sounds ? 0 : e.silence + 1;
         // Played slowly, its rests are longer too.
-        if (e.silence * e.pace > (e.heard ? kOver : kNeverHeard)) over = e.id;
+        const bool goes_on = e.length > 0 || e.repeat > 0;
+        if (!goes_on && e.silence * e.pace > (e.heard ? kOver : kNeverHeard)) over = e.id;
     }
     if (over) remove(over); // others, if any, in the next sample
 }

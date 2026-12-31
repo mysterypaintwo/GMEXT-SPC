@@ -436,7 +436,7 @@ void SDsp::mix(const int dry[2], const int song_send[2], const int user_send[2],
 // The effect's voice goes through the song's echo; its direct sound is added
 // elsewhere. Returns whether it is sent to the echo.
 bool SDsp::add_effect(int channel, int amp[2], int song_send[2], int user_send[2]) {
-    const bool wants = takeover.sends >> channel & 1;
+    const bool wants = (takeover.sends | (takeover.follows & regs[EON])) >> channel & 1;
     const int setting = EchoChannel0 + channel;
     const bool sends = user.overridden[setting] ? user.value[setting] : wants;
     for (int ch = 0; ch < 2; ch++) {

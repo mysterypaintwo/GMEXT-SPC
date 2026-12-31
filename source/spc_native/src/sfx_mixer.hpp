@@ -23,7 +23,12 @@ public:
     // Settings of a single effect, also while it plays. Pitch and speed are factors
     // that don't affect each other; for pan, see SDsp::set_pan. While paused, 0 or 1,
     // an effect gives its channels back to the song.
-    enum Setting { Pitch, Speed, Pan, Gain, Paused };
+    // The times are in seconds, and 0 turns them off. Delay: it waits this long from
+    // now. Length: it ends this long after play(), no sooner and no later. Repeat: it
+    // starts over each time this has passed. GainTime: how long the next changes of
+    // the gain take. SongEcho, 0 or 1: the song's settings of the channels it is on
+    // decide whether it goes to the echo, not its own.
+    enum Setting { Pitch, Speed, Pan, Gain, Paused, Delay, Length, Repeat, GainTime, SongEcho };
     bool set(int id, int setting, double value);    // false if there is no such effect
 
     void stop(int id);                      // 0: all. Fades out within 8 ms
@@ -41,13 +46,16 @@ public:
     const SDsp* chip_on(int channel, int& voice) const;
 
 private:
-    static constexpr size_t kMost = 8;      // at once; then the oldest has to go
+    static constexpr size_t kMost = 16;     // at once; then the oldest has to go
     static constexpr int kFade = 256;       // samples
 
     struct Effect {
         Apu apu;
+        std::vector<uint8_t> file;          // to start over
         int id = 0, channel = -1, voices_used = 0;
+        double pitch = 1, speed = 1, pan = 0;
         double gain = 1, gain_target = 1;   // glides, so that fades are smooth
+        int gain_time = 0, gain_left = 0;   // samples; 0: as quick as is smooth
         bool paused = false;
         int presence = kFade;               // goes to 0 when paused, then it stands still
         int target[8];                      // for each voice; -1: no note yet
@@ -56,9 +64,14 @@ private:
         int silence = 0;                    // samples since anything was heard
         bool heard = false;
         int fade = kFade;                   // counts down once stopped
+        // In samples. The last two are 0 if not set.
+        int64_t delay = 0, age = 0, since_start = 0, length = 0, repeat = 0;
+        bool song_echo = false;
     };
     struct Owner { int id = 0, voice = 0, silence = 0; };
 
+    static bool start(Effect& effect);
+    static void glide(Effect& effect);
     static bool new_note(Effect& effect, int voice);
     void claim(Effect& effect, int voice);
     int free_channel(const Effect& effect) const;

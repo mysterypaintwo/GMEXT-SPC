@@ -71,14 +71,16 @@ spc_is_playing()                     // -> bool; also true while paused or still
 spc_is_paused()                      // -> bool
 
 // ---- Sound effects ----
-spc_sfx_play(source, [channel = SPC_SFX_OWN_CHANNEL], [gain = 1], [pitch = 1], [pan = 0], [speed = 1])
+spc_sfx_play(source, [channel = SPC_SFX_OWN_CHANNEL], [gain = 1], [pitch = 1], [pan = 0], [speed = 1],
+             [delay = 0], [length = 0], [repeat_after = 0], [song_echo = false])
                                      // -> number of the effect, or 0 if it can't be played
                                      // channel: 0 to 7; effects that need several also take the ones after it
                                      // or SPC_SFX_FREE_CHANNEL: channels no other effect is on
+                                     // delay, length, repeat_after: seconds, 0 = none
 spc_sfx_set_pitch(effect, pitch)     // 1/16 to 16: 2 = an octave higher, same speed. Setters -> false if the effect is over
 spc_sfx_set_pan(effect, pan)         // -1 to 1: moves it left or right of where it was made to be
 spc_sfx_set_speed(effect, speed)     // 0.25 to 4: 2 = twice as fast, same pitch
-spc_sfx_set_gain(effect, gain)       // 0 to 16, as in spc_sfx_play()
+spc_sfx_set_gain(effect, gain, [seconds = 0]) // 0 to 16, as in spc_sfx_play(). seconds: how long the change takes
 spc_sfx_pause(effect)
 spc_sfx_resume(effect)
 spc_sfx_stop([effect])               // one effect, or all
@@ -168,6 +170,10 @@ spc_sfx_play(jump, 6);                        // every time
 // The same a fourth higher, on the right
 spc_sfx_play(jump, 6, 1, power(2, 5 / 12), 0.8);
 
+// A door: a click, and a tenth of a second later the hinge, a little lower
+spc_sfx_play(click, SPC_SFX_FREE_CHANNEL);
+spc_sfx_play(hinge, SPC_SFX_FREE_CHANNEL, 1, 0.9, 0, 1, 0.1);
+
 // Fade out over a second
 spc_set_volume(0, 1000);
 ```
@@ -196,14 +202,25 @@ An effect is an `.spc` file like any other. It plays on some of the eight channe
 
 | Function | What it does |
 |---|---|
-| `spc_sfx_play(source, [channel], [gain], [pitch], [pan], [speed])` | Plays an effect, on top of the song if there is one. `source` is a file name or a buffer containing a whole `.spc` file. `channel` is 0 to 7. An effect that needs several channels also takes the ones after it, and continues at 0 after 7. Without `channel` it plays on the channels it was made for. `gain` works as in `spc_play()`, and the rest as in the functions below. Returns a number for the functions below, or 0 if the file can't be played. |
+| `spc_sfx_play(source, [channel], [gain], [pitch], [pan], [speed], [delay], [length], [repeat_after], [song_echo])` | Plays an effect, on top of the song if there is one. `source` is a file name or a buffer containing a whole `.spc` file. `channel` is 0 to 7. An effect that needs several channels also takes the ones after it, and continues at 0 after 7. Without `channel` it plays on the channels it was made for. `gain` works as in `spc_play()`, and `pitch`, `pan` and `speed` as in the functions below. The last four are explained [below](#timing-and-echo-of-an-effect). Up to 16 effects play at once; one more ends the oldest. Returns a number for the functions below, or 0 if the file can't be played. |
 | `spc_sfx_set_pitch(effect, pitch)` | Plays the effect higher or lower at the same speed. 1 is unchanged, 2 an octave higher, 0.5 an octave lower; from 1/16 to 16. For semitones, use `power(2, semitones / 12)`. Noise changes too. The SNES can't play samples faster than 4 times their own rate, so notes that would have to be higher stay there. |
 | `spc_sfx_set_pan(effect, pan)` | Moves the effect to the left (down to -1) or right (up to 1) of where it was made to be. 0 is unchanged, and -1 takes what is in the middle to the far left. Channels stop at the edges, so they never come out on the other side, and stay about as loud as they were. *A Link to the Past* pans its effects by about 0.865. |
 | `spc_sfx_set_speed(effect, speed)` | Plays the effect faster or slower at the same pitch, from 0.25 to 4. Pitch and speed with the same factor sound like a tape at another speed. |
-| `spc_sfx_set_gain(effect, gain)` | Makes the effect louder or quieter, from 0 to 16. For a fade, call it every step. |
+| `spc_sfx_set_gain(effect, gain, [seconds])` | Makes the effect louder or quieter, from 0 to 16. For a fade, give the `seconds` it should take. |
 | `spc_sfx_pause(effect)`, `spc_sfx_resume(effect)` | Pauses one effect and continues it from the same place. Meanwhile the song is heard on its channels, and it still counts as playing. |
 | `spc_sfx_stop([effect])` | Stops an effect, or all of them. Engines, rain and the like never end by themselves. |
 | `spc_sfx_is_playing([effect])` | Whether an effect is playing, or any at all. An effect counts as over after a second of silence, because it might only be pausing. |
+
+#### Timing and echo of an effect
+
+These are given to `spc_sfx_play()`. Times are in seconds and exact to the sample, whatever the frame rate of the game.
+
+| Argument | What it does |
+|---|---|
+| `delay` | Waits before the effect starts. To play several effects as a sequence, start them all at once with different delays. An effect that is waiting counts as playing, and pausing it also stops the wait. |
+| `length` | Ends the effect after this time, which includes the delay. An effect that is silent earlier still counts as playing until then. |
+| `repeat_after` | Starts the effect over each time this has passed, until it is stopped or its `length` is over. At least 0.02. |
+| `song_echo` | With `true`, the effect goes to the echo if the song's notes on the same channel do, as in many SNES games. With `false`, it goes there if it was made to. Either way, the echo itself is the song's. |
 | `spc_set_buffers(count)`, `spc_get_buffers()` | How much sound is prepared in advance, in steps of 16 ms. It decides how soon an effect is heard: with the usual 6, about 0.1 seconds after the call. The sound effects demo uses 4. It changes the next time playing starts after silence. |
 
 - **The song keeps its place.** It continues unheard on the channels an effect has taken, and is heard there again from its next note on, not in the middle of one.

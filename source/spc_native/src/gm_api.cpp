@@ -312,7 +312,9 @@ GM_EXPORT double __spc_native_sfx_playing(double id) {
 }
 
 // Changes one effect. Settings are numbered as in SfxMixer::Setting: 0 is the pitch,
-// 1 the speed, 2 the pan, 3 the gain, 4 whether it is paused. Returns 0 if the effect is over.
+// 1 the speed, 2 the pan, 3 the gain, 4 whether it is paused, 5 the delay, 6 the length,
+// 7 the repeat interval, 8 the time for gain changes, 9 whether it takes the song's echo
+// settings. Returns 0 if the effect is over.
 GM_EXPORT double __spc_native_sfx_set(double id, double setting, double value) {
     const int i = int(setting);
     if (std::isnan(value)) return 0;
@@ -321,7 +323,11 @@ GM_EXPORT double __spc_native_sfx_set(double id, double setting, double value) {
     case SfxMixer::Speed: value = std::fmax(1.0 / 4, std::fmin(4, value)); break;
     case SfxMixer::Pan: value = std::fmax(-1, std::fmin(1, value)); break;
     case SfxMixer::Gain: value = std::fmax(0, std::fmin(16, value)); break;
-    case SfxMixer::Paused: break;
+    case SfxMixer::Paused: case SfxMixer::SongEcho: break;
+    case SfxMixer::Delay: case SfxMixer::Length: case SfxMixer::GainTime:
+        value = std::fmax(0, std::fmin(3600, value));
+        break;
+    case SfxMixer::Repeat: value = value > 0 ? std::fmax(0.02, std::fmin(3600, value)) : 0; break;
     default: return 0;
     }
     return player.effects.set(int(id), i, value) ? 1 : 0;
