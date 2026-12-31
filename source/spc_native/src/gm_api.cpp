@@ -2,8 +2,11 @@
 // Copyright (c) 2026 mysterypaint
 //
 // Functions exported to GameMaker. GameMaker only passes doubles and strings;
-// buffer addresses arrive as char*. All calls come from the game thread.
+// buffer addresses arrive as char*. All calls come from the game thread. Where the
+// extension has an audio thread, that uses the player too, so every function that
+// touches it has to lock it first.
 #include "apu.hpp"
+#include "audio_device.hpp"
 #include "loudness.hpp"
 #include "output_stage.hpp"
 #include "seek_job.hpp"
@@ -14,6 +17,7 @@
 #include <cstring>
 #include <map>
 #include <memory>
+#include <mutex>
 #include <tuple>
 #include <unordered_map>
 #include <vector>
@@ -180,6 +184,31 @@ struct Player {
         output.process(out, size_t(frames), adding ? effects_sound.data() : nullptr, with_song);
     }
 
+    // Renders the song and its effects, and silence where there are neither. Returns
+    // for how many frames there was a song.
+    int64_t render_all(int16_t* out, int64_t frames) {
+        const bool ready = poll();
+        int64_t live = file.empty() || !ready ? 0 : frames;
+        if (live && fade_start >= 0) {
+            const int64_t left = fade_start + fade_length - position;
+            if (left < live) live = left > 0 ? left : 0;
+        }
+        if (live) {
+            started = true;
+            render(out, live, true);
+            position += live;
+        }
+        if (live < frames) {
+            if (effects.active()) render(out + live * 2, frames - live, false);
+            else std::memset(out + live * 2, 0, size_t(frames - live) * 4);
+        }
+        return live;
+    }
+
+    bool song_over() const {
+        return !file.empty() && fade_start >= 0 && position >= fade_start + fade_length;
+    }
+
     // The end of a song that doesn't loop.
     void fade(int16_t* out, int64_t frames) const {
         for (int64_t i = 0; i < frames; i++) {
@@ -196,18 +225,74 @@ struct Player {
 Player& player = *new Player;
 spc_file::Tags& info = *new spc_file::Tags;
 
+#ifdef SPC_NO_THREADS
+#define LOCK_PLAYER()
+#else
+// Recursive, so that the game can hold it during several calls. See Output::Hold.
+std::recursive_mutex& player_mutex = *new std::recursive_mutex;
+#define LOCK_PLAYER() const std::lock_guard<std::recursive_mutex> player_lock(player_mutex)
+#endif
+
 uint64_t hash(const std::vector<uint8_t>& data) { // FNV-1a
     uint64_t h = 14695981039346656037u;
     for (uint8_t b : data) h = (h ^ b) * 1099511628211u;
     return h;
 }
 
+// What the audio thread plays: the player's sound, with a volume. When it is cut
+// off or set in at some point, a short slope takes the place of the click.
+struct Output {
+    enum Command { Open, Close, Running, Hold, Release, Pause, Volume, Position, SongOver };
+
+    static const int kSlope = 160; // frames
+
+    bool paused = false;
+    double volume = 1, volume_target = 1, volume_step = 0;
+    bool cut = false;               // the next frame does not follow from the last
+    double last[2] = {}, slope[2] = {};
+    int slope_left = 0;
+
+    void set_volume(double target, double seconds) {
+        volume_target = target;
+        const double frames = seconds * Apu::kSampleRate;
+        volume_step = frames >= 1 ? (target - volume) / frames : 0;
+        if (frames < 1) volume = target;
+    }
+
+    void fill(int16_t* out, int frames) {
+        if (paused) std::memset(out, 0, size_t(frames) * 4);
+        else player.render_all(out, frames);
+
+        for (int i = 0; i < frames; i++, out += 2) {
+            volume += volume_step;
+            if (volume_step > 0 ? volume >= volume_target : volume <= volume_target) {
+                volume = volume_target;
+                volume_step = 0;
+            }
+            for (int ch = 0; ch < 2; ch++) {
+                double value = out[ch] * volume;
+                if (cut) slope[ch] = last[ch] - value;
+                if (cut || slope_left > 0) value += slope[ch] * (cut ? kSlope : slope_left) / kSlope;
+                last[ch] = std::fmax(-32768, std::fmin(32767, value));
+                out[ch] = int16_t(std::lrint(last[ch]));
+            }
+            if (cut) slope_left = kSlope;
+            cut = false;
+            if (slope_left > 0) slope_left--;
+        }
+    }
+};
+
+Output& output = *new Output;
+
 } // namespace
 
 // Loads a song and rewinds to its start. Returns 1 on success, 0 if the data is
 // not an SPC file (in which case nothing is loaded).
 GM_EXPORT double __spc_native_load(const char* data, double size, double loop) {
+    LOCK_PLAYER();
     Player& p = player;
+    output.cut = true;
     const auto* bytes = reinterpret_cast<const uint8_t*>(data);
     p.stop_measuring();
     p.stop_seeking();
@@ -235,6 +320,7 @@ GM_EXPORT double __spc_native_load(const char* data, double size, double loop) {
 // Kinds, numbered as in StartPoint: 0 is the tick `a` (1/64000 s), 1 the loop
 // point, 2 the note-on number `b` (from 1) of channel `a`.
 GM_EXPORT double __spc_native_start_at(double kind, double a, double b) {
+    LOCK_PLAYER();
     StartPoint start;
     if (kind == 1) {
         start.kind = StartPoint::LoopPoint;
@@ -257,12 +343,15 @@ GM_EXPORT double __spc_native_start_at(double kind, double a, double b) {
 // The tick the song started at, once it is ready. -1 if it has no loop, or not
 // that many notes; then it plays from the beginning.
 GM_EXPORT double __spc_native_start_tick() {
+    LOCK_PLAYER();
     player.poll();
     return player.start_frame < 0 ? -1 : double(player.start_frame) * kTicksPerFrame;
 }
 
 // Gives up on any work in progress; the song is over.
 GM_EXPORT double __spc_native_unload() {
+    LOCK_PLAYER();
+    output.cut = true;
     player.stop_measuring();
     player.stop_seeking();
     player.file.clear();
@@ -274,26 +363,50 @@ GM_EXPORT double __spc_native_unload() {
 // before it is ready, and fewer than asked for once it is over.
 GM_EXPORT double __spc_native_render(char* out, double frame_count) {
     if (!out || !(frame_count > 0)) return 0;
-    Player& p = player;
-    const bool ready = p.poll();
-    const auto frames = int64_t(frame_count);
-    auto* samples = reinterpret_cast<int16_t*>(out);
+    LOCK_PLAYER();
+    return double(player.render_all(reinterpret_cast<int16_t*>(out), int64_t(frame_count)));
+}
 
-    int64_t live = p.file.empty() || !ready ? 0 : frames;
-    if (live && p.fade_start >= 0) {
-        const int64_t left = p.fade_start + p.fade_length - p.position;
-        if (left < live) live = left > 0 ? left : 0;
+// The extension's own sound output, which goes on while the game is busy. Commands
+// are numbered as in Output::Command:
+//   0 opens it. Returns 0 if there is none; then the game has to play what
+//     __spc_native_render() returns
+//   1 closes it
+//   2 returns whether it is running. It stops if the device is gone
+//   3 holds the sound for as short as possible, so that the calls up to
+//   4 take effect at the same time
+//   5 pauses (a = 1) or resumes (a = 0) everything
+//   6 sets the volume to `a`, 0 to 1, within `b` seconds
+//   7 returns the position in the song, in frames
+//   8 returns whether the song has come to its end
+GM_EXPORT double __spc_native_output(double command, double a, double b) {
+#ifdef SPC_NO_THREADS
+    return 0;
+#else
+    // These two wait for the audio thread, which may be waiting for the player.
+    if (command == Output::Open) {
+        return audio_device::open(Apu::kSampleRate, [](int16_t* out, int frames) {
+            LOCK_PLAYER();
+            output.fill(out, frames);
+        });
     }
-    if (live) {
-        p.started = true;
-        p.render(samples, live, true);
-        p.position += live;
+    if (command == Output::Close) { audio_device::close(); return 1; }
+    if (command == Output::Running) return audio_device::running();
+
+    LOCK_PLAYER();
+    switch (int(command)) {
+    case Output::Hold: player_mutex.lock(); return 1;
+    case Output::Release: player_mutex.unlock(); return 1;
+    case Output::Pause:
+        if (output.paused != (a >= 0.5)) output.cut = true;
+        output.paused = a >= 0.5;
+        return 1;
+    case Output::Volume: output.set_volume(a, b); return 1;
+    case Output::Position: return double(player.position);
+    case Output::SongOver: return player.song_over();
+    default: return 0;
     }
-    if (live < frames) {
-        if (p.effects.active()) p.render(samples + live * 2, frames - live, false);
-        else std::memset(samples + live * 2, 0, size_t(frames - live) * 4);
-    }
-    return double(live);
+#endif
 }
 
 // ---- Sound effects ----
@@ -301,6 +414,7 @@ GM_EXPORT double __spc_native_render(char* out, double frame_count) {
 // Plays an .spc file on top of the song. See SfxMixer::play. Returns a number for
 // it, or 0 if the data is not an SPC file.
 GM_EXPORT double __spc_native_sfx_play(const char* data, double size, double channel, double gain) {
+    LOCK_PLAYER();
     if (!data || !(size > 0)) return 0;
     const int first = channel == SfxMixer::kFreeChannel || (channel >= 0 && channel < 8) ? int(channel) : -1;
     return player.effects.play(reinterpret_cast<const uint8_t*>(data), size_t(size), first, gain);
@@ -308,8 +422,13 @@ GM_EXPORT double __spc_native_sfx_play(const char* data, double size, double cha
 
 // For one effect, or for all with 0. With -1, `playing` also counts effects that
 // have been stopped but are still fading out.
-GM_EXPORT double __spc_native_sfx_stop(double id) { player.effects.stop(int(id)); return 1; }
+GM_EXPORT double __spc_native_sfx_stop(double id) {
+    LOCK_PLAYER();
+    player.effects.stop(int(id));
+    return 1;
+}
 GM_EXPORT double __spc_native_sfx_playing(double id) {
+    LOCK_PLAYER();
     return (id < 0 ? player.effects.active() : player.effects.playing(int(id))) ? 1 : 0;
 }
 
@@ -318,6 +437,7 @@ GM_EXPORT double __spc_native_sfx_playing(double id) {
 // 7 the repeat interval, 8 the time for gain changes, 9 when it goes to the
 // echo, as in SfxMixer::EchoMode. Returns 0 if the effect is over.
 GM_EXPORT double __spc_native_sfx_set(double id, double setting, double value) {
+    LOCK_PLAYER();
     const int i = int(setting);
     if (std::isnan(value)) return 0;
     switch (i) {
@@ -337,6 +457,7 @@ GM_EXPORT double __spc_native_sfx_set(double id, double setting, double value) {
 }
 
 GM_EXPORT double __spc_native_sfx_set_gain(double db) {
+    LOCK_PLAYER();
     player.output.set_effects_gain(std::pow(10, db / 20), !player.effects.active());
     return 1;
 }
@@ -344,6 +465,7 @@ GM_EXPORT double __spc_native_sfx_set_gain(double db) {
 // ---- Settings ----
 
 GM_EXPORT double __spc_native_set_echo(double level) {
+    LOCK_PLAYER();
     player.echo_level = level;
     for (SDsp* dsp : { &player.apu.dsp, &player.idle }) dsp->set_echo_level(level, false);
     return 1;
@@ -352,6 +474,7 @@ GM_EXPORT double __spc_native_set_echo(double level) {
 // Settings are numbered as in SDsp::EchoSetting. With `enabled` 0 the song's own
 // value applies again.
 GM_EXPORT double __spc_native_set_echo_param(double setting, double value, double enabled) {
+    LOCK_PLAYER();
     const int i = int(setting);
     if (i < 0 || i >= SDsp::EchoSettingCount) return 0;
     for (SDsp* dsp : { &player.apu.dsp, &player.idle }) {
@@ -363,11 +486,13 @@ GM_EXPORT double __spc_native_set_echo_param(double setting, double value, doubl
 
 // The value in effect now, whoever set it: 0..255.
 GM_EXPORT double __spc_native_echo_param(double setting) {
+    LOCK_PLAYER();
     const int i = int(setting);
     return i < 0 || i >= SDsp::EchoSettingCount ? 0 : player.apu.dsp.echo_setting(i);
 }
 
 GM_EXPORT double __spc_native_set_channel_mute(double channel, double muted) {
+    LOCK_PLAYER();
     const int i = int(channel);
     if (i < 0 || i > 7) return 0;
     for (SDsp* dsp : { &player.apu.dsp, &player.idle }) dsp->set_mute(i, muted >= 0.5);
@@ -382,6 +507,7 @@ GM_EXPORT double __spc_native_set_channel_mute(double channel, double muted) {
 //   9 x 64 waveform points: the eight channels, then the echo
 //   8 x the number of the sound effect on the channel, 0 if none
 GM_EXPORT double __spc_native_monitor(char* out, double byte_offset) {
+    LOCK_PLAYER();
     if (!out || !(byte_offset >= 0)) return 0;
     const SDsp& dsp = *player.heard;
     const SDsp::Monitor& m = dsp.monitor();
@@ -411,12 +537,14 @@ GM_EXPORT double __spc_native_monitor(char* out, double byte_offset) {
 }
 
 GM_EXPORT double __spc_native_set_gain(double db) {
+    LOCK_PLAYER();
     player.gain_db = db;
     player.update_gain();
     return 1;
 }
 
 GM_EXPORT double __spc_native_set_normalize(double enabled, double target_lufs) {
+    LOCK_PLAYER();
     player.normalize = enabled >= 0.5;
     player.target_lufs = target_lufs;
     player.update_normalize();
@@ -427,6 +555,7 @@ GM_EXPORT double __spc_native_set_normalize(double enabled, double target_lufs) 
 // to where it should start.
 // The player calls this every step.
 GM_EXPORT double __spc_native_ready() {
+    LOCK_PLAYER();
 #ifdef SPC_NO_THREADS
     if (player.job) player.job->advance(0.5);
     if (player.seek) player.seek->advance(1);
@@ -435,7 +564,11 @@ GM_EXPORT double __spc_native_ready() {
 }
 
 // The gain normalizing applies to the loaded song, in dB.
-GM_EXPORT double __spc_native_normalize_db() { player.poll(); return player.normalize_db; }
+GM_EXPORT double __spc_native_normalize_db() {
+    LOCK_PLAYER();
+    player.poll();
+    return player.normalize_db;
+}
 
 // Parses tags without touching the song that is playing.
 GM_EXPORT double __spc_native_info_load(const char* data, double size) {

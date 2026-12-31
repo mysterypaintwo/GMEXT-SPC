@@ -14,7 +14,9 @@
 set -eu
 cd "$(dirname "$0")"
 dest=../spc_gml/extensions/SPC
-sources="src/apu.cpp src/sdsp.cpp src/spc_file.cpp src/loudness.cpp src/loop_finder.cpp src/seek_job.cpp src/sfx_mixer.cpp src/gm_api.cpp"
+sources="src/apu.cpp src/sdsp.cpp src/spc_file.cpp src/loudness.cpp src/loop_finder.cpp src/seek_job.cpp src/sfx_mixer.cpp src/audio_device.cpp src/gm_api.cpp"
+# Where the extension plays the sound itself, on its own thread. The other targets leave that to GameMaker.
+device="-DSPC_AUDIO_DEVICE"
 flags="-std=c++17 -O2 -fvisibility=hidden -fvisibility-inlines-hidden"
 zig=${ZIG:-zig}
 
@@ -58,11 +60,11 @@ for target in "$@"; do
   linux)
     # An old Debian keeps the glibc requirement low.
     docker run --rm --platform linux/amd64 -v "$PWD":/src -w /src gcc:9-buster \
-      g++ $flags -pthread -fPIC -shared -static-libstdc++ -static-libgcc -s $sources -o build/linux/SPC.so
+      g++ $flags $device -pthread -fPIC -shared -static-libstdc++ -static-libgcc -s $sources -ldl -lm -o build/linux/SPC.so
     cp build/linux/SPC.so "$dest/" ;;
   linux-arm)
-    $zig c++ -target aarch64-linux-gnu.2.17 $flags -fPIC -shared -s $sources -o build/linux-arm/SPC_arm64.so
-    $zig c++ -target arm-linux-gnueabihf.2.17 $flags -fPIC -shared -s $sources -o build/linux-arm/SPC_arm.so
+    $zig c++ -target aarch64-linux-gnu.2.17 $flags $device -pthread -fPIC -shared -s $sources -ldl -lm -o build/linux-arm/SPC_arm64.so
+    $zig c++ -target arm-linux-gnueabihf.2.17 $flags $device -pthread -fPIC -shared -s $sources -ldl -lm -o build/linux-arm/SPC_arm.so
     cp build/linux-arm/SPC_arm64.so build/linux-arm/SPC_arm.so "$dest/" ;;
   web)
     $zig c++ -target wasm32-wasi -mexec-model=reactor $flags -fno-exceptions -DSPC_NO_THREADS -s \

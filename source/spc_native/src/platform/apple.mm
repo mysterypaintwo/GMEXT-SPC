@@ -10,6 +10,7 @@ double __spc_native_unload();
 double __spc_native_start_at(double, double, double);
 double __spc_native_start_tick();
 double __spc_native_render(char*, double);
+double __spc_native_output(double, double, double);
 double __spc_native_sfx_play(const char*, double, double, double);
 double __spc_native_sfx_stop(double);
 double __spc_native_sfx_playing(double);
@@ -38,6 +39,7 @@ const char* __spc_native_web_fetch(double);
 - (double)__spc_native_start_at:(double)kind arg1:(double)a arg2:(double)b { return __spc_native_start_at(kind, a, b); }
 - (double)__spc_native_start_tick { return __spc_native_start_tick(); }
 - (double)__spc_native_render:(char*)out arg1:(double)frames { return __spc_native_render(out, frames); }
+- (double)__spc_native_output:(double)command arg1:(double)a arg2:(double)b { return __spc_native_output(command, a, b); }
 - (double)__spc_native_sfx_play:(char*)data arg1:(double)size arg2:(double)channel arg3:(double)gain { return __spc_native_sfx_play(data, size, channel, gain); }
 - (double)__spc_native_sfx_stop:(double)effect { return __spc_native_sfx_stop(effect); }
 - (double)__spc_native_sfx_playing:(double)effect { return __spc_native_sfx_playing(effect); }

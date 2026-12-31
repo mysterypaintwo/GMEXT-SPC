@@ -15,8 +15,10 @@ public:
     // in the order in which they first play a note. At -1 they take the channels
     // the effect was made for. Returns a number to refer to it by, 0 if the data
     // is not an .spc file.
-    // At kFreeChannel, each voice takes the last channel that no effect is on, or
-    // that of the oldest effect if there is none, much like A Link to the Past does.
+    // At kFreeChannel, each voice takes the channel of an effect that has just been
+    // stopped, so that replacing an effect takes no further channel from the song. Or
+    // else the last channel that no effect is on, or that of the oldest effect if
+    // there is none, much like A Link to the Past does.
     static constexpr int kFreeChannel = -2;
     int play(const uint8_t* file, size_t size, int channel, double gain);
 
@@ -70,6 +72,7 @@ private:
         int silence = 0;                    // samples since anything was heard
         bool heard = false;
         int fade = kFade;                   // counts down once stopped
+        uint8_t on = 0;                     // bit per voice: it has a channel, or had when it was stopped
         // In samples. The last two are 0 if not set.
         int64_t delay = 0, age = 0, since_start = 0, length = 0, repeat = 0;
         int echo = EchoAsMade;

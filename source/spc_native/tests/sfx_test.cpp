@@ -488,6 +488,40 @@ int main(int argc, char** argv) {
     render_chunks(3);
     start_song();
 
+    // An effect that replaces another takes over its channel, not a further one.
+    const auto taken_within = [&](int chunks) {
+        int taken = 0;
+        while (chunks--) {
+            render_chunks(1);
+            const Meters meters;
+            for (int c = 0; c < 8; c++) if (meters.effect[c] != 0) taken |= 1 << c;
+        }
+        return taken;
+    };
+    double replaced = play(effect, -2);
+    const int channels = taken_within(12);
+    for (int k = 0; k < 6; k++) {
+        __spc_native_sfx_stop(replaced);
+        replaced = play(effect, -2);
+        CHECK((taken_within(12) & ~channels) == 0);
+    }
+    __spc_native_sfx_stop(0);
+    render_chunks(2);
+
+    // One that no longer repeats plays to its end.
+    if (length_of(effect, 1, 400) < 400) {
+        const double id = play(effect, -1);
+        __spc_native_sfx_set(id, Repeat, 0.1);
+        render_chunks(100);
+        CHECK(__spc_native_sfx_playing(id) == 1);
+        __spc_native_sfx_set(id, Repeat, 0);
+        render_chunks(3);
+        CHECK(__spc_native_sfx_playing(id) == 1);
+        render_chunks(500);
+        CHECK(__spc_native_sfx_playing(id) == 0);
+    }
+    start_song();
+
     // Newer effects win a channel, and too many at once push out the oldest.
     std::vector<double> ids;
     for (int k = 0; k < 20; k++) ids.push_back(play(effect, 5));

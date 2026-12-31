@@ -115,6 +115,8 @@ bool SfxMixer::new_note(Effect& effect, int voice) {
 
 int SfxMixer::free_channel(const Effect& effect) const {
     int oldest = -1;
+    for (int c = 7; c >= 0; c--)
+        for (const auto& e : effects) if (e->id == owners[c].id && e->fade < kFade) return c;
     for (int c = 7; c >= 0; c--) {
         // Not one of its own either, even if that is silent at the moment.
         if (std::find(effect.target, effect.target + 8, c) != effect.target + 8) continue;
@@ -187,10 +189,18 @@ void SfxMixer::tick(SDsp::Takeover& takeover, int dry[2]) {
             }
             // A note can also go silent and swell up again, or the whole effect.
             const bool back = audible && e.notes[v] > 0 && (e.target[v] < 0 || owners[e.target[v]].id == 0);
-            if (starts || back) claim(e, v);
+            if ((starts || back) && e.fade == kFade) claim(e, v);
             if (e.target[v] < 0) continue;
             Owner& owner = owners[e.target[v]];
-            if (owner.id != e.id || owner.voice != v) continue;
+            const uint8_t voice_bit = uint8_t(1 << v);
+            if (owner.id != e.id || owner.voice != v) {
+                // Once stopped, it still fades out when another effect has its channel.
+                if (e.fade == kFade) e.on &= uint8_t(~voice_bit);
+                if (e.on & voice_bit)
+                    for (int ch = 0; ch < 2; ch++) sum[ch] = std::max(-0x8000, std::min(0x7FFF, sum[ch] + amp[ch]));
+                continue;
+            }
+            e.on |= voice_bit;
             owner.silence = audible ? 0 : owner.silence + 1;
             if (owner.silence * e.pace > kHold) { owner = Owner(); continue; }
 

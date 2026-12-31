@@ -82,11 +82,12 @@ spc_sfx_set_pan(effect, pan)         // -1 to 1: moves it left or right of where
 spc_sfx_set_speed(effect, speed)     // 0.25 to 4: 2 = twice as fast, same pitch
 spc_sfx_set_gain(effect, gain, [seconds = 0]) // 0 to 16, as in spc_sfx_play(). seconds: how long the change takes
 spc_sfx_set_echo(effect, echo)       // SPC_SFX_ECHO_AS_MADE, _AS_SONG, _ON or _OFF
+spc_sfx_set_repeat(effect, seconds)  // as repeat_after. 0 = stop repeating and play to the end
 spc_sfx_pause(effect)
 spc_sfx_resume(effect)
 spc_sfx_stop([effect])               // one effect, or all
 spc_sfx_is_playing([effect])         // -> bool; one effect, or any
-spc_set_buffers(count)               // 2 to SPC_BUFFER_COUNT_MAX, 16 ms each: fewer = effects start sooner
+spc_set_buffers(count)               // web and mobile: 2 to SPC_BUFFER_COUNT_MAX, 16 ms each: fewer = effects start sooner
 spc_get_buffers()                    // -> count
 
 // ---- Position ----
@@ -210,6 +211,7 @@ An effect is an `.spc` file like any other. It plays on some of the eight channe
 | `spc_sfx_set_speed(effect, speed)` | Plays the effect faster or slower at the same pitch, from 0.25 to 4. Pitch and speed with the same factor sound like a tape at another speed. |
 | `spc_sfx_set_gain(effect, gain, [seconds])` | Makes the effect louder or quieter, from 0 to 16. For a fade, give the `seconds` it should take. |
 | `spc_sfx_set_echo(effect, echo)` | Chooses whether the effect goes to the echo, as [explained below](#timing-and-echo-of-an-effect). |
+| `spc_sfx_set_repeat(effect, seconds)` | Changes `repeat_after` while the effect plays. With 0 it doesn't start over again and plays to its end, which often sounds better than stopping it. |
 | `spc_sfx_pause(effect)`, `spc_sfx_resume(effect)` | Pauses one effect and continues it from the same place. Meanwhile the song is heard on its channels, and it still counts as playing. |
 | `spc_sfx_stop([effect])` | Stops an effect, or all of them. Engines, rain and the like never end by themselves. |
 | `spc_sfx_is_playing([effect])` | Whether an effect is playing, or any at all. An effect counts as over after a second of silence, because it might only be pausing. |
@@ -226,7 +228,7 @@ These are given to `spc_sfx_play()`. Times are in seconds and exact to the sampl
 | `echo` | `SPC_SFX_ECHO_AS_MADE`: the effect goes to the echo if it was made to. `SPC_SFX_ECHO_AS_SONG`: if the song's notes on the same channel do, as in many SNES games. `SPC_SFX_ECHO_ON`: always. `SPC_SFX_ECHO_OFF`: never. The echo itself is always the song's, so without one there is nothing to hear. |
 
 An effect whose gain is 0 plays on without taking a channel from the song.
-| `spc_set_buffers(count)`, `spc_get_buffers()` | How much sound is prepared in advance, in steps of 16 ms. It decides how soon an effect is heard: with the usual 6, about 0.1 seconds after the call. The sound effects demo uses 4. It changes the next time playing starts after silence. |
+| `spc_set_buffers(count)`, `spc_get_buffers()` | How much sound is prepared in advance on the web and on mobile devices, in steps of 16 ms. It changes nothing where the extension [plays the sound itself](#good-to-know). It decides how soon an effect is heard: with the usual 6, about 0.1 seconds after the call. The sound effects demo uses 4. It changes the next time playing starts after silence. |
 
 - **The song keeps its place.** It continues unheard on the channels an effect has taken, and is heard there again from its next note on, not in the middle of one.
 - **Effects can come from any game,** not just the one the song is from. They use the song's echo, if they were made to be echoed.
@@ -286,7 +288,9 @@ Volume, echo, muted channels, gain and normalizing keep their settings from song
 
 ### Good to know
 
-- **Delay:** volume, pause and stop are immediate. Echo, mute, gain and normalizing are heard about 0.1 seconds after you change them, because that much sound is prepared in advance. Lower this with `spc_set_buffers()`, or for good with `SPC_BUFFER_COUNT` in `SPC_Functions`. Raise it if the music has gaps when your game freezes briefly, for example while loading a room.
+- **Sound goes on while your game is busy.** On Windows, macOS and Linux the extension plays the sound itself, on a thread of its own, so freezes such as loading a room don't interrupt it, and everything you change is heard within a few hundredths of a second. This sound doesn't go through GameMaker's audio engine: `audio_master_gain()`, `audio_stop_all()` and the like don't affect it, so use the `spc_` functions.
+- **Delay on the web and on mobile devices:** there GameMaker plays the sound, and it has to be kept supplied. The same happens elsewhere if no sound output can be opened. Volume, pause and stop are immediate. Echo, mute, gain and normalizing are heard about 0.1 seconds after you change them, because that much sound is prepared in advance. Lower this with `spc_set_buffers()`, or for good with `SPC_BUFFER_COUNT` in `SPC_Functions`. Raise it if the music has gaps when your game freezes briefly.
+- **Replacing an effect:** if you stop an effect and start another one with `SPC_SFX_FREE_CHANNEL`, the new one gets the old one's channel, so no further one is taken from the song.
 - **Normalizing** measures up to the first 30 seconds of a song in the background. The first time a song is played this delays its start a little (about a quarter of a second on an Apple silicon Mac). Songs with sharp peaks may end up quieter than the target, because they are never pushed into clipping.
 - **Changing the echo is safe for the song.** On a real SNES the echo shares memory with the song, so a longer delay would destroy it. Here your echo gets memory of its own.
 - **Restoring is instant and exact.** The song's own settings and echo keep running unheard while yours are active. After `spc_restore_song()` it sounds exactly as if you had never changed anything, however long it has been playing or looping.
@@ -306,7 +310,9 @@ Volume, echo, muted channels, gain and normalizing keep their settings from song
 | Linux ARM (32-bit) | Compiled, never run. |
 | Android (arm64-v8a, armeabi-v7a, x86_64) | Compiled. The Java and native parts work together in a desktop Java VM. Never run on Android. |
 | iOS, tvOS (devices and simulators) | Compiled. The same code works on macOS. Never run on a device. |
-| Consoles | Not supported. They need libraries built with each console's private SDK. The C++ code has no dependencies, so licensed developers can compile it themselves. |
+| Consoles | Not supported. They need libraries built with each console's private SDK. Without the sound output, the C++ code has no dependencies, so licensed developers can compile it themselves. |
+
+The extension's own sound output, on its own thread, has been tested on macOS with `output_test`, but not in GameMaker yet. On Windows and Linux it is only compiled.
 
 Sound effects, and the changes to playback that came with them, have been tested in GameMaker on macOS (VM) only. On the web, the library passes its tests.
 
@@ -337,11 +343,14 @@ Configure CMake with `-DSPC_TESTS=ON` to build these:
 
 - `api_test <song.spc>...` runs the exported functions on real songs.
 - `sfx_test <song.spc> <effect.spc>...` plays sound effects over a song, on every channel.
+- `output_test <song.spc> <effect.spc>` checks that sound goes on by itself while nothing else runs. It needs a sound output, but is silent.
 - `node tests/web_test.js <song.spc>...` does the same for the web version, `SPC.js`. It needs no CMake.
 - `cpu_vectors` checks the SPC700 processor core, including the timing of each memory access, against the [SingleStepTests](https://github.com/SingleStepTests/spc700) vectors. Run it with `tests/run_cpu_vectors.py`.
 
 ## Licence
 
 [MIT](LICENSE). Songs are not covered.
+
+The sound output uses [miniaudio](https://miniaud.io) by David Reid, which is in the public domain, or [MIT No Attribution](source/spc_native/third_party/miniaudio/LICENSE) if you prefer.
 
 The emulator was written for this project and contains no code from other players. [spcplay](https://github.com/dgrfactory/spcplay) (GPL-2.0-or-later) and Shay Green's SPC_DSP as shipped in [Furnace](https://github.com/tildearrow/furnace) (LGPL-2.1-or-later) were consulted as references. SPC_DSP was read to learn how the hardware behaves, and its output was compared with this emulator's during development.

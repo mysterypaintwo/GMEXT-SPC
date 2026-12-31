@@ -10,6 +10,7 @@ double __spc_native_unload();
 double __spc_native_start_at(double, double, double);
 double __spc_native_start_tick();
 double __spc_native_render(char*, double);
+double __spc_native_output(double, double, double);
 double __spc_native_sfx_play(const char*, double, double, double);
 double __spc_native_sfx_stop(double);
 double __spc_native_sfx_playing(double);
@@ -88,6 +89,7 @@ extern "C" JNIEXPORT jint JNICALL JNI_OnLoad(JavaVM* vm, void*) {
         method("startAt", "(DDD)D", call3<__spc_native_start_at>),
         method("startTick", "()D", call0<__spc_native_start_tick>),
         method("render", "(Ljava/nio/ByteBuffer;D)D", render),
+        method("output", "(DDD)D", call3<__spc_native_output>),
         method("sfxPlay", "(Ljava/nio/ByteBuffer;DDD)D", sfx_play),
         method("sfxStop", "(D)D", call1<__spc_native_sfx_stop>),
         method("sfxPlaying", "(D)D", call1<__spc_native_sfx_playing>),

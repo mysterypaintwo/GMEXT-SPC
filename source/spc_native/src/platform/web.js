@@ -116,6 +116,7 @@ function __spc_native_unload() { return __spc_web.call("__spc_native_unload"); }
 function __spc_native_start_at(kind, a, b) { return __spc_web.call("__spc_native_start_at", kind, a, b); }
 function __spc_native_start_tick() { return __spc_web.call("__spc_native_start_tick"); }
 function __spc_native_render(unused, frames) { return __spc_web.render(frames); }
+function __spc_native_output(command, a, b) { return 0; } // the queue plays the sound here
 function __spc_native_sfx_play(file, size, channel, gain) { return __spc_web.sfx_play(file, channel, gain); }
 function __spc_native_sfx_stop(effect) { return __spc_web.call("__spc_native_sfx_stop", effect); }
 function __spc_native_sfx_playing(effect) { return __spc_web.call("__spc_native_sfx_playing", effect); }
