@@ -82,6 +82,7 @@ sfx_gain = 1;
 sfx_semitones = 0;              // pitch, up or down
 sfx_speed = 1;
 sfx_pan = 0;
+sfx_paused = false;
 tape = false;                   // speed follows pitch
 song_row = -1;
 effect_row = -1;
@@ -105,6 +106,7 @@ play_effect = function(_row)
     message = last_effect != 0 ? "" : "Could not play " + _effect.file;
     if (last_effect != 0) effect_names[$ string(last_effect)] = _effect.label;
     effect_row = _row;
+    sfx_paused = false;
 }
 
 // Semitones as the factor that the extension takes.
@@ -120,6 +122,7 @@ update_effect = function()
     spc_sfx_set_pitch(last_effect, sfx_pitch());
     spc_sfx_set_speed(last_effect, sfx_speed);
     spc_sfx_set_pan(last_effect, sfx_pan);
+    spc_sfx_set_gain(last_effect, sfx_gain);
 }
 
 // Plays the next or previous effect in the list, stepping over headings.

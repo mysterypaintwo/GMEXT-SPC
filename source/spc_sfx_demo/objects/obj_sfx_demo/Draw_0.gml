@@ -7,7 +7,8 @@ if (_clicked >= 0) play_effect(_clicked);
 var _x = 590, _y = 10;
 ui_text(_x, _y, "Play effects on channel", c_yellow);
 _y += 24;
-if (ui_button(_x, _y, 140, 28, "Its own (0)", channel == SPC_SFX_OWN_CHANNEL)) channel = SPC_SFX_OWN_CHANNEL;
+if (ui_button(_x, _y, 68, 28, "Own (0)", channel == SPC_SFX_OWN_CHANNEL)) channel = SPC_SFX_OWN_CHANNEL;
+if (ui_button(_x + 74, _y, 68, 28, "Free (9)", channel == SPC_SFX_FREE_CHANNEL)) channel = SPC_SFX_FREE_CHANNEL;
 for (var _i = 0; _i < SPC_CHANNELS; _i++)
     if (ui_button(_x + 150 + _i * 50, _y, 44, 28, string(_i + 1), channel == _i)) channel = _i;
 _y += 34;
@@ -42,9 +43,9 @@ ui_text(_x, _y, "Volume " + string(round(spc_get_volume())) + "%");
 var _volume = ui_slider("volume", _x + 130, _y, 200, spc_get_volume(), 100);
 if (dragging == "volume") spc_set_volume(_volume);
 ui_text(_x + 350, _y, "Effects x " + string_format(sfx_gain, 1, 1));
-sfx_gain = ui_slider("sfx_gain", _x + 480, _y, 190, sfx_gain, 4); // for the next effect
+sfx_gain = ui_slider("sfx_gain", _x + 480, _y, 190, sfx_gain, 4);
 
-// These also change the effect that is playing.
+// These, like the gain, also change the effect that is playing.
 _y += 28;
 ui_text(_x, _y, "Pitch " + (sfx_semitones > 0 ? "+" : "") + string_format(sfx_semitones, 1, 1));
 sfx_semitones = ui_centre_slider("sfx_semitones", _x + 130, _y, 200, sfx_semitones, 24);
@@ -62,18 +63,23 @@ if (_reset) { sfx_semitones = 0; sfx_speed = 1; sfx_pan = 0; }
 if (_switched || _reset || string_starts_with(dragging, "sfx_")) update_effect();
 
 _y += 32;
-if (ui_button(_x, _y, 130, 24, "Stop song (M)")) spc_stop();
-if (ui_button(_x + 140, _y, 130, 24, spc_is_paused() ? "Resume song" : "Pause song"))
+if (ui_button(_x, _y, 112, 24, "Stop song (M)")) spc_stop();
+if (ui_button(_x + 118, _y, 112, 24, spc_is_paused() ? "Resume song" : "Pause song"))
 {
     if (spc_is_paused()) spc_resume(); else spc_pause();
 }
-if (ui_button(_x + 280, _y, 150, 24, "Stop effects (S)")) spc_sfx_stop();
-ui_text(_x + 450, _y + 3, "Prepared: " + string(spc_get_buffers() * 16) + " ms");
-if (ui_button(_x + 600, _y, 30, 24, "-")) spc_set_buffers(spc_get_buffers() - 1);
-if (ui_button(_x + 636, _y, 30, 24, "+")) spc_set_buffers(spc_get_buffers() + 1);
+if (ui_button(_x + 236, _y, 130, 24, "Stop effects (S)")) spc_sfx_stop();
+if (ui_button(_x + 372, _y, 130, 24, sfx_paused ? "Resume effect (P)" : "Pause effect (P)", sfx_paused) || keyboard_check_pressed(ord("P")))
+{
+    sfx_paused = !sfx_paused;
+    if (sfx_paused) spc_sfx_pause(last_effect); else spc_sfx_resume(last_effect);
+}
+ui_text(_x + 510, _y + 3, string(spc_get_buffers() * 16) + " ms ahead");
+if (ui_button(_x + 610, _y, 28, 24, "-")) spc_set_buffers(spc_get_buffers() - 1);
+if (ui_button(_x + 642, _y, 28, 24, "+")) spc_set_buffers(spc_get_buffers() + 1);
 
 _y += 36;
 ui_text(_x, _y, "Less prepared: effects start sooner. More: no gaps if the game stutters.\nIt changes the next time playing starts after silence.", c_ltgray);
 _y += 54;
-ui_text(_x, _y, "Click a song or an effect.   Space: effect again   Up/Down: other effects\n0-8: channel for effects   S: stop effects   M: stop song", c_ltgray);
+ui_text(_x, _y, "Click a song or an effect.   Space: effect again   Up/Down: other effects\n0-9: channel for effects   S: stop effects   M: stop song", c_ltgray);
 if (message != "") ui_text(_x, _y + 44, message, #FF8080);

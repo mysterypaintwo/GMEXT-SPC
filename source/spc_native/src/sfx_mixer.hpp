@@ -15,11 +15,15 @@ public:
     // in the order in which they first play a note. At -1 they take the channels
     // the effect was made for. Returns a number to refer to it by, 0 if the data
     // is not an .spc file.
+    // At kFreeChannel, each voice takes the last channel that no effect is on, or
+    // that of the oldest effect if there is none, much like A Link to the Past does.
+    static constexpr int kFreeChannel = -2;
     int play(const uint8_t* file, size_t size, int channel, double gain);
 
     // Settings of a single effect, also while it plays. Pitch and speed are factors
-    // that don't affect each other; for pan, see SDsp::set_pan.
-    enum Setting { Pitch, Speed, Pan };
+    // that don't affect each other; for pan, see SDsp::set_pan. While paused, 0 or 1,
+    // an effect gives its channels back to the song.
+    enum Setting { Pitch, Speed, Pan, Gain, Paused };
     bool set(int id, int setting, double value);    // false if there is no such effect
 
     void stop(int id);                      // 0: all. Fades out within 8 ms
@@ -43,7 +47,9 @@ private:
     struct Effect {
         Apu apu;
         int id = 0, channel = -1, voices_used = 0;
-        double gain = 1;
+        double gain = 1, gain_target = 1;   // glides, so that fades are smooth
+        bool paused = false;
+        int presence = kFade;               // goes to 0 when paused, then it stands still
         int target[8];                      // for each voice; -1: no note yet
         int notes[8] = {};
         double pace = 1;                    // the speed, but at most 1
@@ -55,6 +61,8 @@ private:
 
     static bool new_note(Effect& effect, int voice);
     void claim(Effect& effect, int voice);
+    int free_channel(const Effect& effect) const;
+    void release_channels(int id);
     void remove(int id);
 
     std::vector<std::unique_ptr<Effect>> effects; // oldest first

@@ -300,7 +300,7 @@ GM_EXPORT double __spc_native_render(char* out, double frame_count) {
 // it, or 0 if the data is not an SPC file.
 GM_EXPORT double __spc_native_sfx_play(const char* data, double size, double channel, double gain) {
     if (!data || !(size > 0)) return 0;
-    const int first = channel >= 0 && channel < 8 ? int(channel) : -1;
+    const int first = channel == SfxMixer::kFreeChannel || (channel >= 0 && channel < 8) ? int(channel) : -1;
     return player.effects.play(reinterpret_cast<const uint8_t*>(data), size_t(size), first, gain);
 }
 
@@ -312,7 +312,7 @@ GM_EXPORT double __spc_native_sfx_playing(double id) {
 }
 
 // Changes one effect. Settings are numbered as in SfxMixer::Setting: 0 is the pitch,
-// 1 the speed, 2 the pan. Returns 0 if the effect is over.
+// 1 the speed, 2 the pan, 3 the gain, 4 whether it is paused. Returns 0 if the effect is over.
 GM_EXPORT double __spc_native_sfx_set(double id, double setting, double value) {
     const int i = int(setting);
     if (std::isnan(value)) return 0;
@@ -320,6 +320,8 @@ GM_EXPORT double __spc_native_sfx_set(double id, double setting, double value) {
     case SfxMixer::Pitch: value = std::fmax(1.0 / 16, std::fmin(16, value)); break;
     case SfxMixer::Speed: value = std::fmax(1.0 / 4, std::fmin(4, value)); break;
     case SfxMixer::Pan: value = std::fmax(-1, std::fmin(1, value)); break;
+    case SfxMixer::Gain: value = std::fmax(0, std::fmin(16, value)); break;
+    case SfxMixer::Paused: break;
     default: return 0;
     }
     return player.effects.set(int(id), i, value) ? 1 : 0;

@@ -59,7 +59,7 @@ struct Meters {
 static double play(const File& f, int channel, double gain = 1) {
     return __spc_native_sfx_play(f.data(), double(f.size()), channel, gain);
 }
-enum { Pitch, Speed, Pan };
+enum { Pitch, Speed, Pan, Gain, Paused };
 static double level(const Sound& v, int side) {
     double s = 0;
     for (size_t k = size_t(side); k < v.size(); k += 2) s += double(v[k]) * v[k];
@@ -164,7 +164,7 @@ int main(int argc, char** argv) {
         render_chunks(2);
         id = play(file, -1);
         for (int setting : { Pitch, Speed, Pan }) CHECK(__spc_native_sfx_set(id, setting, setting != Pan) == 1);
-        CHECK(__spc_native_sfx_set(id, 3, 1) == 0 && __spc_native_sfx_set(id + 1, Pitch, 1) == 0);
+        CHECK(__spc_native_sfx_set(id, 5, 1) == 0 && __spc_native_sfx_set(id + 1, Pitch, 1) == 0);
         CHECK(__spc_native_sfx_set(0, Pitch, 1) == 0 && __spc_native_sfx_set(id, Pitch, NAN) == 0);
         CHECK(render_chunks(190) == alone);
         __spc_native_sfx_stop(0);
@@ -209,6 +209,35 @@ int main(int argc, char** argv) {
             if (std::abs(slow - usual * 2) > 8) printf("%d chunks, but %d at half speed: %s\n", usual, slow, name);
             CHECK(std::abs(slow - usual * 2) <= 8);
         }
+        __spc_native_set_echo(1);
+        render_chunks(3);
+
+        // Paused, it is silent, leaves its channels, and goes on where it was. Its echo
+        // would still ring, for some effects endlessly, so leave that out.
+        __spc_native_unload();
+        __spc_native_set_echo(0);
+        render_chunks(2);
+        id = play(file, -1);
+        render_chunks(20);
+        __spc_native_sfx_set(id, Paused, 1);
+        render_chunks(1);
+        CHECK(rms(render_chunks(80)) == 0 && Meters().taken() == 0 && __spc_native_sfx_playing(id) == 1);
+        __spc_native_sfx_set(id, Paused, 0);
+        render_chunks(1);
+        const Sound after_pause = render_chunks(150);
+        const bool more = rms(Sound(alone.begin() + 24 * kChunk * 2, alone.end())) > 20;
+        if (more) CHECK(rms(after_pause) > 1);
+        // It can be stopped while paused, and its gain can be changed.
+        __spc_native_sfx_set(id, Paused, 1);
+        render_chunks(1);
+        __spc_native_sfx_stop(id);
+        render_chunks(1);
+        CHECK(__spc_native_sfx_playing(-1) == 0);
+        id = play(file, -1);
+        __spc_native_sfx_set(id, Gain, 0);
+        render_chunks(16);
+        CHECK(rms(render_chunks(60)) == 0);
+        __spc_native_sfx_stop(0);
         __spc_native_set_echo(1);
         render_chunks(3);
 
@@ -262,6 +291,26 @@ int main(int argc, char** argv) {
         difference.push_back(int16_t(std::abs(touched[k] - untouched[k + 10 * kChunk * 2]) / 2));
     printf("song: rms %.0f, difference afterwards %.2f\n", rms(untouched), rms(difference));
     CHECK(rms(difference) < 0.01 * rms(untouched));
+
+    // On free channels they stay out of each other's way, from the last one down.
+    __spc_native_unload();
+    __spc_native_sfx_stop(0);
+    render_chunks(2);
+    std::vector<double> together;
+    for (int k = 0; k < 3; k++) together.push_back(play(effect, -2));
+    int most = 0;
+    for (int k = 0; k < 60; k++) {
+        render_chunks(1);
+        const Meters now;
+        int different = 0;
+        for (double id : together) different += std::find(now.effect, now.effect + 8, float(id)) != now.effect + 8;
+        if (now.taken()) CHECK(now.effect[7] != 0 || k > 5);
+        most = std::max(most, different);
+    }
+    CHECK(most == 3);
+    __spc_native_sfx_stop(0);
+    render_chunks(2);
+    start_song();
 
     // Newer effects win a channel, and too many at once push out the oldest.
     std::vector<double> ids;

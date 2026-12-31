@@ -22,6 +22,7 @@
 #macro SPC_TICKS_PER_SECOND 64000 // positions in a song are counted in these
 #macro SPC_LOOP_POINT -1          // for spc_find_position()
 #macro SPC_SFX_OWN_CHANNEL -1     // for spc_sfx_play()
+#macro SPC_SFX_FREE_CHANNEL -2    // the same
 
 global.__spc = {
     volume: 100,
@@ -172,7 +173,7 @@ function spc_is_paused()
 
 /// @desc Plays a sound effect, on top of the song if there is one. Up to 8 play at once; one more ends the oldest. Where two want the same channel, the newer one gets it.
 /// @param {String|Id.Buffer} source  File name, or a buffer holding a whole .spc file. A buffer is quicker for effects you play often
-/// @param {Real} [channel]  0 to 7: the channel to play on. Effects that need several also take the ones after it, going on at 0 after 7. SPC_SFX_OWN_CHANNEL: the channels it was made for
+/// @param {Real} [channel]  0 to 7: the channel to play on. Effects that need several also take the ones after it, going on at 0 after 7. SPC_SFX_OWN_CHANNEL: the channels it was made for. SPC_SFX_FREE_CHANNEL: channels no other effect is on, from the last one down
 /// @param {Real} [gain]  1 is unchanged, 2 is twice the amplitude, up to 16. Comes on top of spc_set_gain(). The gain given to spc_play(), normalizing and muted channels don't apply to effects
 /// @param {Real} [pitch]  See spc_sfx_set_pitch()
 /// @param {Real} [pan]  See spc_sfx_set_pan()
@@ -211,7 +212,7 @@ function spc_sfx_stop(_effect = undefined)
     else if (_effect > 0) __spc_native_sfx_stop(_effect);
 }
 
-// The next three change one effect while it plays. They return false if it is over.
+// The next ones change one effect while it plays. They return false if it is over.
 // The emulated chip plays it differently; its finished sound is not altered.
 
 /// @desc Plays an effect higher or lower, at the same speed. The SNES can't play a sample faster than 4 times its own rate, so notes that would need more stay there.
@@ -231,6 +232,22 @@ function spc_sfx_set_speed(_effect, _speed) { return __spc_native_sfx_set(_effec
 /// @param {Real} pan  -1 to 1: 0 is unchanged, -1 takes what is in the middle to the far left, 1 to the far right
 /// @returns {Bool}
 function spc_sfx_set_pan(_effect, _pan) { return __spc_native_sfx_set(_effect, 2, _pan) != 0; }
+
+/// @desc Makes one effect louder or quieter. The change takes a few hundredths of a second, so calling this every step makes a smooth fade.
+/// @param {Real} effect  What spc_sfx_play() returned
+/// @param {Real} gain  0 to 16: 1 is unchanged, 2 is twice the amplitude
+/// @returns {Bool}
+function spc_sfx_set_gain(_effect, _gain) { return __spc_native_sfx_set(_effect, 3, _gain) != 0; }
+
+/// @desc Pauses one effect. The song is heard on its channels meanwhile. It still counts as playing.
+/// @param {Real} effect  What spc_sfx_play() returned
+/// @returns {Bool}
+function spc_sfx_pause(_effect) { return __spc_native_sfx_set(_effect, 4, 1) != 0; }
+
+/// @desc Continues a paused effect from the same place.
+/// @param {Real} effect  What spc_sfx_play() returned
+/// @returns {Bool}
+function spc_sfx_resume(_effect) { return __spc_native_sfx_set(_effect, 4, 0) != 0; }
 
 /// @desc True until a sound effect ends or is stopped. An effect counts as ended after a second of silence, since it might only be pausing.
 /// @param {Real} [effect]  What spc_sfx_play() returned. Any effect if not given
@@ -499,6 +516,20 @@ function spc_set_gain(_db)
 function spc_get_gain()
 {
     return global.__spc.gain;
+}
+
+/// @desc Changes the gain that was given to spc_play(), while the song plays. Sound effects keep their loudness, except for their echo, which is part of the song's. For fades, call it every step.
+/// @param {Real} gain  0 to 16: 1 is unchanged, 2 is twice the amplitude. The next spc_play() sets it anew
+function spc_set_song_gain(_gain)
+{
+    global.__spc.song_gain = clamp(_gain, 0, 16);
+    __spc_apply_gain();
+}
+
+/// @returns {Real} 0 to 16
+function spc_get_song_gain()
+{
+    return global.__spc.song_gain;
 }
 
 /// @desc Plays every song equally loud. Kept for later songs, and applies to the current one.

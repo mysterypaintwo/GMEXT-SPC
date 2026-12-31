@@ -74,9 +74,13 @@ spc_is_paused()                      // -> bool
 spc_sfx_play(source, [channel = SPC_SFX_OWN_CHANNEL], [gain = 1], [pitch = 1], [pan = 0], [speed = 1])
                                      // -> number of the effect, or 0 if it can't be played
                                      // channel: 0 to 7; effects that need several also take the ones after it
+                                     // or SPC_SFX_FREE_CHANNEL: channels no other effect is on
 spc_sfx_set_pitch(effect, pitch)     // 1/16 to 16: 2 = an octave higher, same speed. Setters -> false if the effect is over
 spc_sfx_set_pan(effect, pan)         // -1 to 1: moves it left or right of where it was made to be
 spc_sfx_set_speed(effect, speed)     // 0.25 to 4: 2 = twice as fast, same pitch
+spc_sfx_set_gain(effect, gain)       // 0 to 16, as in spc_sfx_play()
+spc_sfx_pause(effect)
+spc_sfx_resume(effect)
 spc_sfx_stop([effect])               // one effect, or all
 spc_sfx_is_playing([effect])         // -> bool; one effect, or any
 spc_set_buffers(count)               // 2 to SPC_BUFFER_COUNT_MAX, 16 ms each: fewer = effects start sooner
@@ -97,6 +101,8 @@ spc_get_gain()                       // -> decibels
 spc_set_normalize(enabled, [target_lufs = -18])  // make all songs equally loud; target -40 to -8
 spc_get_normalize()                  // -> bool
 spc_get_normalize_gain()             // -> decibels it gives the current song
+spc_set_song_gain(gain)              // changes the gain given to spc_play(); effects stay as they are
+spc_get_song_gain()                  // -> 0 to 16
 spc_set_echo(percent)                // echo mix: 0 = none, 100 = as composed
 spc_get_echo()                       // -> 0 to 100
 
@@ -138,6 +144,7 @@ spc_get_info(source)                 // -> { title, game, artist, dumper, commen
 | `SPC_SCOPE_POINTS` | 64 | Length of the waveform arrays. |
 | `SPC_SAMPLE_RATE` | 32000 | Samples per second the SNES produces. |
 | `SPC_SFX_OWN_CHANNEL` | -1 | For `spc_sfx_play()`: the channels the effect was made for. |
+| `SPC_SFX_FREE_CHANNEL` | -2 | For `spc_sfx_play()`: each voice takes the last channel that no other effect is on, or that of the oldest effect if there is none. Many effects of a game were made for the same channel, so use this to hear several at once. |
 | `SPC_BUFFER_COUNT` | 6 | Where `spc_set_buffers()` starts out. Can be edited: more survives longer freezes, fewer reacts faster. See [Good to know](#good-to-know). |
 | `SPC_BUFFER_COUNT_MAX` | 16 | The most that `spc_set_buffers()` takes. |
 
@@ -176,6 +183,7 @@ spc_set_volume(0, 1000);
 | `spc_set_volume(percent, [fade_ms])`, `spc_get_volume()` | 0 to 100. `fade_ms` makes the change gradual. |
 | `spc_set_echo(percent)`, `spc_get_echo()` | Scales the echo, 0 to 100. Has no effect on songs that don't use the SNES's echo. |
 | `spc_set_gain(db)`, `spc_get_gain()` | -60 to +24 decibels. 0 leaves songs as they are. Peaks that would clip are limited. |
+| `spc_set_song_gain(gain)`, `spc_get_song_gain()` | Changes the gain that was given to `spc_play()`, while the song plays. Effects keep their loudness, except for their echo, which is part of the song's. For a fade, call it every step. |
 | `spc_set_normalize(enabled, [target_lufs])`, `spc_get_normalize()` | Plays all songs equally loud. The target is -40 to -8 LUFS, and -18 by default. |
 | `spc_get_normalize_gain()` | The decibels that normalizing gives the current song. |
 | `spc_restore_song()` | Undoes every change to how the song sounds: echo settings, channel echo, muted channels, `spc_set_echo()` and `spc_set_gain()`. Volume, normalizing, the gain given to `spc_play()` and the position stay as they are. |
@@ -192,6 +200,8 @@ An effect is an `.spc` file like any other. It plays on some of the eight channe
 | `spc_sfx_set_pitch(effect, pitch)` | Plays the effect higher or lower at the same speed. 1 is unchanged, 2 an octave higher, 0.5 an octave lower; from 1/16 to 16. For semitones, use `power(2, semitones / 12)`. Noise changes too. The SNES can't play samples faster than 4 times their own rate, so notes that would have to be higher stay there. |
 | `spc_sfx_set_pan(effect, pan)` | Moves the effect to the left (down to -1) or right (up to 1) of where it was made to be. 0 is unchanged, and -1 takes what is in the middle to the far left. Channels stop at the edges, so they never come out on the other side, and stay about as loud as they were. *A Link to the Past* pans its effects by about 0.865. |
 | `spc_sfx_set_speed(effect, speed)` | Plays the effect faster or slower at the same pitch, from 0.25 to 4. Pitch and speed with the same factor sound like a tape at another speed. |
+| `spc_sfx_set_gain(effect, gain)` | Makes the effect louder or quieter, from 0 to 16. For a fade, call it every step. |
+| `spc_sfx_pause(effect)`, `spc_sfx_resume(effect)` | Pauses one effect and continues it from the same place. Meanwhile the song is heard on its channels, and it still counts as playing. |
 | `spc_sfx_stop([effect])` | Stops an effect, or all of them. Engines, rain and the like never end by themselves. |
 | `spc_sfx_is_playing([effect])` | Whether an effect is playing, or any at all. An effect counts as over after a second of silence, because it might only be pausing. |
 | `spc_set_buffers(count)`, `spc_get_buffers()` | How much sound is prepared in advance, in steps of 16 ms. It decides how soon an effect is heard: with the usual 6, about 0.1 seconds after the call. The sound effects demo uses 4. It changes the next time playing starts after silence. |
