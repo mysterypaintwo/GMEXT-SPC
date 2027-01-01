@@ -4,6 +4,9 @@
 // Effects should be heard soon after the click, so prepare less sound in advance.
 spc_set_buffers(4);
 
+// Shown when there are no SPC files.
+#macro NO_SPC_HELP "Put your own game ROMs (.sfc or .smc) in this repository's \"tools\" folder, close GameMaker, and run: python3 tools/dump_spc.py"
+
 // ---- What there is to play ----
 songs = { title: "Songs", rows: [], scroll: 0, x: 10, w: 300 };
 effects = { title: "Sound effects", rows: [], scroll: 0, x: 320, w: 250 };
@@ -11,6 +14,9 @@ list_top = 34;
 list_rows = 33;
 row_height = 20;
 #macro SCROLLBAR_WIDTH 12
+#macro TICKER_SPEED 50         // pixels per second, for text that is too long
+#macro TICKER_GAP 60           // pixels between its end and its beginning
+#macro TICKER_WAIT 1500        // milliseconds before it starts to move
 #macro ROWS_PER_JUMP 5         // for the left and right arrow keys
 read_tags = true;
 
@@ -65,7 +71,8 @@ if (array_length(songs.rows) + array_length(effects.rows) == 0 && file_exists("s
         var _name = string_trim(file_text_readln(_text));
         var _parts = string_split(_name, "/");
         if (array_length(_parts) != 4) continue;
-        _names[$ _parts[1]] ??= { music: [], sfx: [] };
+        // The list has every game, also those that were never dumped.
+        _names[$ _parts[1]] ??= { music: [], sfx: [], found: file_exists(_name) };
         array_push(_names[$ _parts[1]][$ _parts[2]], _name);
     }
     file_text_close(_text);
@@ -73,6 +80,7 @@ if (array_length(songs.rows) + array_length(effects.rows) == 0 && file_exists("s
     array_sort(_games, true);
     for (var _i = 0; _i < array_length(_games); _i++)
     {
+        if (!_names[$ _games[_i]].found) continue;
         add_files(songs, _games[_i], _names[$ _games[_i]].music);
         add_files(effects, _games[_i], _names[$ _games[_i]].sfx);
     }
@@ -91,7 +99,7 @@ effect_row = -1;
 last_effect = 0;
 effect_names = {};              // by the number spc_sfx_play() returned
 message = array_length(songs.rows) + array_length(effects.rows) > 0 ? ""
-    : "Nothing to play yet. See \"Sound effects\" in the README for how to add songs and effects.";
+    : "Nothing to play yet. " + NO_SPC_HELP;
 
 play_song = function(_row)
 {
@@ -142,6 +150,7 @@ step_effect = function(_distance)
 
 // ---- A tiny user interface, drawn and clicked in the Draw event ----
 dragging = "";
+tickers = {};                   // text that scrolls, by its place
 drag_offset = 0;                // where on a scrollbar's handle the mouse is
 levels = {};
 
@@ -157,19 +166,35 @@ ui_box = function(_x, _y, _w, _h, _colour)
     draw_set_colour(c_white);
 }
 
-ui_text = function(_x, _y, _text, _colour = c_white)
+// Draws text in a width in pixels, by default up to the edge of the room. Text that
+// is too long for it scrolls to the left like a news ticker, and comes back in on the right.
+ui_text = function(_x, _y, _text, _colour = c_white, _w = room_width - _x)
 {
     draw_set_colour(_colour);
-    draw_text(_x, _y, _text);
-    draw_set_colour(c_white);
-}
+    var _length = string_width(_text);
+    if (_length <= _w) draw_text(_x, _y, _text);
+    else
+    {
+        // New text starts at its beginning and waits a moment.
+        var _place = string(_x) + "," + string(_y), _ticker = tickers[$ _place];
+        if (_ticker == undefined || _ticker.text != _text)
+        {
+            _ticker = { text: _text, start: current_time + TICKER_WAIT };
+            tickers[$ _place] = _ticker;
+        }
+        var _round = _length + TICKER_GAP;
+        var _moved = floor(max(0, current_time - _ticker.start) * TICKER_SPEED / 1000) mod _round;
 
-// Shortens text to a width in pixels.
-ui_fit = function(_text, _w)
-{
-    if (string_width(_text) <= _w) return _text;
-    while (_text != "" && string_width(_text + "...") > _w) _text = string_delete(_text, string_length(_text), 1);
-    return _text + "...";
+        // Clips in pixels of the surface, which can have another size than the room.
+        var _old = gpu_get_scissor();
+        var _scale_x = surface_get_width(application_surface) / room_width;
+        var _scale_y = surface_get_height(application_surface) / room_height;
+        gpu_set_scissor(_x * _scale_x, _y * _scale_y, _w * _scale_x, string_height(_text) * _scale_y);
+        draw_text(_x - _moved, _y, _text);
+        draw_text(_x - _moved + _round, _y, _text);
+        gpu_set_scissor(_old);
+    }
+    draw_set_colour(c_white);
 }
 
 // Returns true when clicked.
@@ -178,11 +203,8 @@ ui_button = function(_x, _y, _w, _h, _label, _on = false)
     var _colour = _on ? #207040 : #404040;
     var _over = ui_over(_x, _y, _w, _h);
     ui_box(_x, _y, _w, _h, _over ? merge_colour(_colour, c_white, 0.25) : _colour);
-    draw_set_halign(fa_center);
-    draw_set_valign(fa_middle);
-    draw_text(_x + _w div 2, _y + _h div 2, _label);
-    draw_set_halign(fa_left);
-    draw_set_valign(fa_top);
+    var _room = _w - 4; // for the label
+    ui_text(_x + 2 + max(0, _room - string_width(_label)) div 2, _y + (_h - string_height(_label)) div 2, _label, c_white, _room);
     return _over && mouse_check_button_pressed(mb_left);
 }
 
@@ -257,8 +279,9 @@ ui_scope = function(_x, _y, _w, _h, _points, _colour)
 // Returns the row that was clicked, or -1.
 ui_list = function(_list, _playing_row, _playing)
 {
-    ui_text(_list.x, 10, _list.title, c_yellow);
+    ui_text(_list.x, 10, _list.title, c_yellow, _list.w - 10);
     var _count = array_length(_list.rows);
+    if (_count == 0) draw_text_ext(_list.x + 4, list_top, "None found.\n\n" + NO_SPC_HELP, row_height, _list.w - 20);
     var _h = list_rows * row_height, _w = _list.w - SCROLLBAR_WIDTH;
     if (ui_over(_list.x, list_top, _list.w, _h)) _list.scroll += 3 * (mouse_wheel_down() - mouse_wheel_up());
     _list.scroll = clamp(_list.scroll, 0, max(0, _count - list_rows));
@@ -272,8 +295,8 @@ ui_list = function(_list, _playing_row, _playing)
         if (_row == _playing_row) ui_box(_list.x, _y, _w, row_height, #404040);
         else if (_hover) ui_box(_list.x, _y, _w, row_height, #282828);
         var _indent = _heading ? 4 : 18;
-        ui_text(_list.x + _indent, _y, ui_fit(_list.rows[_row].label, _w - _indent - 4),
-            _heading ? c_ltgray : (_row == _playing_row && _playing ? c_aqua : c_white));
+        ui_text(_list.x + _indent, _y, _list.rows[_row].label,
+            _heading ? c_ltgray : (_row == _playing_row && _playing ? c_aqua : c_white), _w - _indent - 4);
         if (_hover && mouse_check_button_pressed(mb_left)) _clicked = _row;
     }
     return _clicked;

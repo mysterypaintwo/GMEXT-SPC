@@ -10,6 +10,9 @@ instance_create_depth(0, 0, 0, obj_camera);
 sound_spc_load();
 sound_update_volumes();
 
+// Shown when there are no SPC files.
+#macro NO_SPC_HELP "Put your own game ROMs (.sfc or .smc) in this repository's \"tools\" folder, close GameMaker, and run: python3 tools/dump_spc.py"
+
 // ---- The table ----
 original = json_parse(sound_table_read_text(GAME_FILE_SOUNDS));
 table = json_parse(sound_table_read_text(GAME_FILE_SOUNDS));
@@ -19,11 +22,20 @@ comparing = false;              // hear the original instead
 message = global.sounds_file_is_games ? "Opened the game's own table."
     : "Opened this project's copy of the table: run sync_from_game.py to open the game's own.";
 message_colour = c_ltgray;
+no_spc_files = struct_names_count(global.spc_songs) + struct_names_count(global.spc_sounds) == 0;
+if (no_spc_files)
+{
+    message = "No SPC files found. " + NO_SPC_HELP;
+    message_colour = #FF8080;
+}
 
 list_top = 34;
 list_rows = 33;
 row_height = 20;
 #macro SCROLLBAR_WIDTH 12
+#macro TICKER_SPEED 50         // pixels per second, for text that is too long
+#macro TICKER_GAP 60           // pixels between its end and its beginning
+#macro TICKER_WAIT 1500        // milliseconds before it starts to move
 #macro ROWS_PER_JUMP 5         // for the left and right arrow keys
 
 make_list = function(_title, _entries, _x, _w)
@@ -281,6 +293,7 @@ save_to = function(_path)
 
 // ---- User interface ----
 dragging = "";
+tickers = {};                   // text that scrolls, by its place
 drag_offset = 0;                // where on a scrollbar's handle the mouse is
 editing = "";
 levels = {};
@@ -302,19 +315,43 @@ ui_box = function(_x, _y, _w, _h, _colour)
     draw_set_colour(c_white);
 }
 
-ui_text = function(_x, _y, _text, _colour = c_white)
+// Draws text in a width in pixels, by default up to the edge of the room. Text that
+// is too long for it scrolls to the left like a news ticker, and comes back in on the right.
+ui_text = function(_x, _y, _text, _colour = c_white, _w = room_width - _x)
 {
     draw_set_colour(_colour);
-    draw_text(_x, _y, _text);
+    var _length = string_width(_text);
+    if (_length <= _w) draw_text(_x, _y, _text);
+    else
+    {
+        // New text starts at its beginning and waits a moment.
+        var _place = string(_x) + "," + string(_y), _ticker = tickers[$ _place];
+        if (_ticker == undefined || _ticker.text != _text)
+        {
+            _ticker = { text: _text, start: current_time + TICKER_WAIT };
+            tickers[$ _place] = _ticker;
+        }
+        var _round = _length + TICKER_GAP;
+        var _moved = floor(max(0, current_time - _ticker.start) * TICKER_SPEED / 1000) mod _round;
+
+        // Clips in pixels of the surface, which can have another size than the room.
+        var _old = gpu_get_scissor();
+        var _scale_x = surface_get_width(application_surface) / room_width;
+        var _scale_y = surface_get_height(application_surface) / room_height;
+        gpu_set_scissor(_x * _scale_x, _y * _scale_y, _w * _scale_x, string_height(_text) * _scale_y);
+        draw_text(_x - _moved, _y, _text);
+        draw_text(_x - _moved + _round, _y, _text);
+        gpu_set_scissor(_old);
+    }
     draw_set_colour(c_white);
 }
 
-// Shortens text to a width in pixels.
-ui_fit = function(_text, _w)
+// What is being typed, with a cursor. Shows the end of it if it is too long.
+ui_typed = function(_x, _y, _w)
 {
-    if (string_width(_text) <= _w) return _text;
-    while (_text != "" && string_width(_text + "...") > _w) _text = string_delete(_text, string_length(_text), 1);
-    return _text + "...";
+    var _text = keyboard_string;
+    while (_text != "" && string_width(_text + "_") > _w) _text = string_delete(_text, 1, 1);
+    draw_text(_x, _y, _text + (current_time mod 600 < 300 ? "_" : ""));
 }
 
 // Returns true when clicked.
@@ -322,11 +359,8 @@ ui_button = function(_x, _y, _w, _h, _label, _colour = UI_OFF)
 {
     var _over = ui_over(_x, _y, _w, _h);
     ui_box(_x, _y, _w, _h, _over ? merge_colour(_colour, c_white, 0.25) : _colour);
-    draw_set_halign(fa_center);
-    draw_set_valign(fa_middle);
-    draw_text(_x + _w div 2, _y + _h div 2, _label);
-    draw_set_halign(fa_left);
-    draw_set_valign(fa_top);
+    var _room = _w - 4; // for the label
+    ui_text(_x + 2 + max(0, _room - string_width(_label)) div 2, _y + (_h - string_height(_label)) div 2, _label, c_white, _room);
     return _over && mouse_check_button_pressed(mb_left);
 }
 
@@ -384,7 +418,7 @@ ui_number = function(_name, _x, _y, _w, _value, _step, _low, _high, _colour = c_
     ui_box(_x, _y, _w, 20, _active ? #604000 : (_over ? #383838 : #202020));
     if (_active)
     {
-        draw_text(_x + 4, _y, keyboard_string + (current_time mod 600 < 300 ? "_" : ""));
+        ui_typed(_x + 4, _y, _w - 6);
         if (keyboard_check_pressed(vk_enter))
         {
             editing = "";
@@ -395,7 +429,7 @@ ui_number = function(_name, _x, _y, _w, _value, _step, _low, _high, _colour = c_
     }
     else
     {
-        ui_text(_x + 4, _y, sound_table_number(_value), _colour);
+        ui_text(_x + 4, _y, sound_table_number(_value), _colour, _w - 6);
         var _notches = _over ? mouse_wheel_up() - mouse_wheel_down() : 0;
         if (_notches != 0) _new = round((_value + _notches * _step) / _step) * _step;
     }
@@ -463,7 +497,7 @@ ui_scope = function(_x, _y, _w, _h, _points, _colour)
 // Returns the name that was clicked, or "".
 ui_list = function(_list, _selected)
 {
-    ui_text(_list.x, 10, _list.title, c_yellow);
+    ui_text(_list.x, 10, _list.title, c_yellow, _list.w - 10);
     var _count = array_length(_list.names), _clicked = "";
     var _h = list_rows * row_height, _w = _list.w - SCROLLBAR_WIDTH;
     if (ui_over(_list.x, list_top, _list.w, _h))
@@ -478,7 +512,7 @@ ui_list = function(_list, _selected)
         else if (_hover) ui_box(_list.x, _y, _w, row_height, #282828);
         var _colour = struct_exists(changed, _name) ? UI_CHANGED : c_white;
         if (sound_is_playing(_name)) _colour = c_aqua;
-        ui_text(_list.x + 6, _y, ui_fit((struct_exists(changed, _name) ? "* " : "") + _name, _w - 10), _colour);
+        ui_text(_list.x + 6, _y, (struct_exists(changed, _name) ? "* " : "") + _name, _colour, _w - 10);
         if (_hover && mouse_check_button_pressed(mb_left)) _clicked = _name;
     }
     return _clicked;
@@ -488,7 +522,7 @@ ui_list = function(_list, _selected)
 // Volumes that everything has in common. The game's options change the last two.
 draw_mix = function(_x, _y)
 {
-    ui_text(_x, _y, "Total gain " + string_format(global.sound_gain, 1, 2));
+    ui_text(_x, _y, "Total gain " + string_format(global.sound_gain, 1, 2), c_white, 176);
     var _new = ui_slider("gain", _x + 180, _y, 110, 20, global.sound_gain, 0, 1, table.Gain != original.Gain ? UI_CHANGED : UI_OWN);
     if (_new != undefined && can_edit())
     {
@@ -496,10 +530,10 @@ draw_mix = function(_x, _y)
         global.sound_gain = table.Gain;
         sound_update_volumes();
     }
-    ui_text(_x + 310, _y, "Music volume " + string(round(global.music_vol * 100)) + "%");
+    ui_text(_x + 310, _y, "Music volume " + string(round(global.music_vol * 100)) + "%", c_white, 148);
     _new = ui_slider("music", _x + 460, _y, 130, 20, global.music_vol, 0, 1);
     if (_new != undefined) global.music_vol = round(_new * 20) / 20;
-    ui_text(_x + 610, _y, "SFX volume " + string(round(global.sfx_vol * 100)) + "%");
+    ui_text(_x + 610, _y, "SFX volume " + string(round(global.sfx_vol * 100)) + "%", c_white, 156);
     _new = ui_slider("sfx", _x + 770, _y, 140, 20, global.sfx_vol, 0, 1);
     if (_new != undefined)
     {
@@ -511,8 +545,8 @@ draw_mix = function(_x, _y)
 draw_song = function(_x, _y)
 {
     var _entry = shown_entry(song);
-    ui_text(_x, _y, "Song: " + song, c_yellow);
-    ui_text(_x + 260, _y, _entry.File, c_ltgray);
+    ui_text(_x, _y, "Song: " + song, c_yellow, 254);
+    ui_text(_x + 260, _y, _entry.File, c_ltgray, 550);
     if (ui_button(_x + 820, _y, 90, 20, "Loop", song_loop ? UI_ON : UI_OFF))
     {
         song_loop = !song_loop;
@@ -526,7 +560,7 @@ draw_song = function(_x, _y)
     ui_switch(song, _at, _y, 160, "Effects get echo", _entry, "EffectEcho", true);
     if (!struct_exists(_entry, "Background")) return;
     _y += 24;
-    ui_text(_x, _y, "Background: " + _entry.Background.File, c_ltgray);
+    ui_text(_x, _y, "Background: " + _entry.Background.File, c_ltgray, 374);
     _at = ui_field(song + " background", _x + 380, _y, "Gain", _entry.Background, "Gain", undefined, 0.05, 0, 16);
     _at = ui_field(song + " background", _at, _y, "Channel", _entry.Background, "Channel", undefined, 1, 0, 7, 30);
     ui_field(song + " background", _at, _y, "Repeat after", _entry.Background, "RepeatAfter", undefined, 0.1, 0, 600);
@@ -535,17 +569,17 @@ draw_song = function(_x, _y)
 draw_channels = function(_x, _y)
 {
     var _echo = shown_entry(song)[$ "Echo"] ?? {};
-    ui_text(_x, _y, "Channel", c_ltgray);
-    ui_text(_x + 220, _y, "Level (L / R)", c_ltgray);
-    ui_text(_x + 360, _y, "Sent to echo (L / R)", c_ltgray);
-    ui_text(_x + 550, _y, "Heard on it", c_ltgray);
+    ui_text(_x, _y, "Channel", c_ltgray, 210);
+    ui_text(_x + 220, _y, "Level (L / R)", c_ltgray, 136);
+    ui_text(_x + 360, _y, "Sent to echo (L / R)", c_ltgray, 186);
+    ui_text(_x + 550, _y, "Heard on it", c_ltgray, 180);
     ui_text(_x + 740, _y, "Waveform", c_ltgray);
     for (var _i = 0; _i < SPC_CHANNELS; _i++)
     {
         var _cy = _y + 21 + _i * 27;
         var _state = spc_get_channel_state(_i), _muted = spc_get_channel_mute(_i);
         var _colour = _state.effect != 0 ? #F0A030 : #40C060;
-        ui_text(_x, _cy + 3, string(_i));
+        ui_text(_x, _cy + 3, string(_i), c_white, 14);
         if (ui_button(_x + 16, _cy + 1, 60, 22, _muted ? "Muted" : "Mute", _muted ? #903030 : UI_OFF)) spc_set_channel_mute(_i, !_muted);
 
         var _label = spc_get_channel_echo(_i) ? "Song: on" : "Song: off", _button = UI_OFF;
@@ -557,7 +591,7 @@ draw_channels = function(_x, _y)
         ui_meter("R" + string(_i), _x + 220, _cy + 13, 130, 10, _state.right, _colour);
         ui_meter("EL" + string(_i), _x + 360, _cy + 1, 180, 10, _state.echo_left, #C08030);
         ui_meter("ER" + string(_i), _x + 360, _cy + 13, 180, 10, _state.echo_right, #C08030);
-        ui_text(_x + 550, _cy + 3, ui_fit(channel_text(_state.effect), 180), _state.effect != 0 ? _colour : c_white);
+        ui_text(_x + 550, _cy + 3, channel_text(_state.effect), _state.effect != 0 ? _colour : c_white, 180);
         ui_scope(_x + 740, _cy, 170, 25, spc_get_channel_scope(_i), _colour);
     }
 }
@@ -566,7 +600,7 @@ draw_channels = function(_x, _y)
 draw_echo_row = function(_y, _x, _label, _key, _value, _low, _high)
 {
     var _colour = struct_exists(shown_entry(song)[$ "Echo"] ?? {}, _key) ? UI_CHANGED : UI_OWN;
-    ui_text(_x, _y, _label);
+    ui_text(_x, _y, _label, c_white, 86);
     var _new = ui_slider(_key, _x + 90, _y, 180, 20, _value, _low, _high, _colour);
     _new ??= ui_number("echo " + _key, _x + 276, _y, 48, _value, 1, _low, _high, _colour);
     if (_key != "Level" && ui_button(_x + 330, _y, 50, 20, "Own")) set_echo(_key, undefined);
@@ -580,7 +614,7 @@ draw_echo_row = function(_y, _x, _label, _key, _value, _low, _high)
 draw_filter = function(_x, _y, _fir, _feedback)
 {
     var _colour = struct_exists(shown_entry(song)[$ "Echo"] ?? {}, "Filter") ? UI_CHANGED : UI_OWN;
-    ui_text(_x, _y, "Filter (FIR)", c_ltgray);
+    ui_text(_x, _y, "Filter (FIR)", c_ltgray, 114);
     if (ui_button(_x + 116, _y, 50, 20, "Own")) set_echo("Filter", undefined);
     if (ui_button(_x + 172, _y, 96, 20, "No filter")) set_echo("Filter", [127, 0, 0, 0, 0, 0, 0, 0]);
     for (var _i = 0; _i < 8; _i++)
@@ -606,15 +640,15 @@ draw_filter = function(_x, _y, _fir, _feedback)
     }
     draw_primitive_end();
     draw_set_colour(c_white);
-    ui_text(_gx, _y, "0 to 16 kHz", c_ltgray);
+    ui_text(_gx, _y, "0 to 16 kHz", c_ltgray, 176);
     var _again = _most * abs(_feedback) / 128; // how much of a repeat is left in the next one, at most
-    ui_text(_gx, _y + 110, "Next repeat " + string(round(_again * 100)) + "%", _again >= 1 ? #FF8080 : c_ltgray);
+    ui_text(_gx, _y + 110, "Next repeat " + string(round(_again * 100)) + "%", _again >= 1 ? #FF8080 : c_ltgray, 176);
 }
 
 draw_echo = function(_x, _y)
 {
     var _echo = spc_get_echo_settings(), _own = shown_entry(song)[$ "Echo"] ?? {};
-    ui_text(_x, _y, "Echo of the song", c_yellow);
+    ui_text(_x, _y, "Echo of the song", c_yellow, 148);
     if (ui_button(_x + 150, _y, 98, 20, link_volume ? "L/R linked" : "L/R apart", link_volume ? UI_ON : UI_OFF)) link_volume = !link_volume;
     if (ui_button(_x + 254, _y, 126, 20, "Copy echo")) copy_echo();
     if (ui_button(_x + 390, _y, 300, 20, copied_echo == undefined ? "Paste echo" : "Paste echo of " + copied_from)) paste_echo();
@@ -631,19 +665,19 @@ draw_echo = function(_x, _y)
     draw_filter(_x + 390, _y + 27, _echo.fir, _echo.feedback);
 
     var _heard = spc_get_echo_state();
-    ui_text(_x, _y + 156, "Heard");
+    ui_text(_x, _y + 156, "Heard", c_white, 86);
     ui_meter("echo L", _x + 90, _y + 156, 180, 9, _heard.left, #C08030);
     ui_meter("echo R", _x + 90, _y + 167, 180, 9, _heard.right, #C08030);
-    ui_text(_x + 276, _y + 156, string(_echo.delay * 16) + " ms");
+    ui_text(_x + 276, _y + 156, string(_echo.delay * 16) + " ms", c_white, 104);
     ui_scope(_x + 390, _y + 162, 520, 24, spc_get_echo_scope(), #C08030);
 }
 
 draw_effect = function(_x, _y)
 {
     var _entry = shown_entry(effect);
-    ui_text(_x, _y, "Effect: " + effect, c_yellow);
+    ui_text(_x, _y, "Effect: " + effect, c_yellow, 344);
     var _pan = sound_get_pan();
-    ui_text(_x + 350, _y, "Position: " + (_pan < 0 ? "left" : (_pan > 0 ? "right" : "center")));
+    ui_text(_x + 350, _y, "Position: " + (_pan < 0 ? "left" : (_pan > 0 ? "right" : "center")), c_white, 166);
     var _new = ui_slider("position", _x + 520, _y, 180, 20, x, 0, 256);
     if (_new != undefined) x = _new;
     if (ui_button(_x + 710, _y, 90, 20, "Loop", effect_loop ? UI_ON : UI_OFF))
@@ -668,12 +702,12 @@ draw_effect = function(_x, _y)
     var _steps = [0.05, 0.01, 0.01, 0.01, 0.01], _lows = [0, 0.05, 0.05, 0, 0], _highs = [16, 8, 8, 60, 60];
     _y += 24;
     ui_text(_x, _y, "Parts", c_ltgray);
-    for (var _k = 0; _k < 5; _k++) ui_text(_x + 340 + _k * 74, _y, _names[_k], c_ltgray);
+    for (var _k = 0; _k < 5; _k++) ui_text(_x + 340 + _k * 74, _y, _names[_k], c_ltgray, 70);
     for (var _i = 0; _i < array_length(_entry.Parts); _i++)
     {
         var _part = _entry.Parts[_i], _name = effect + " " + string(_i);
         _y += 22;
-        ui_text(_x, _y, ui_fit(_part.File, 330));
+        ui_text(_x, _y, _part.File, c_white, 330);
         for (var _k = 0; _k < 5; _k++)
             ui_field(_name, _x + 340 + _k * 74, _y, "", _part, _names[_k], _defaults[_k], _steps[_k], _lows[_k], _highs[_k], 66);
         ui_switch(effect, _x + 714, _y, 94, "Centered", _part, "Centered", false);
@@ -685,12 +719,12 @@ draw_files = function(_x, _y)
 {
     var _count = struct_names_count(changed) + (table.Gain != original.Gain);
     if (ui_button(_x, _y, 160, 22, "Save (" + string(_count) + " changed)", _count > 0 ? UI_ON : UI_OFF)) save_to(GAME_FILE_SOUNDS);
-    if (ui_button(_x + 166, _y, 90, 22, "Save as..."))
+    if (ui_button(_x + 166, _y, 98, 22, "Save as..."))
         save_to(get_save_filename("Sound table|*.json", "sounds.json"));
-    if (ui_button(_x + 262, _y, 112, 22, "Copy song")) { clipboard_set_text(sound_table_entry(song, shown_entry(song))); say("Copied the entry of " + song + "."); }
+    if (ui_button(_x + 270, _y, 104, 22, "Copy song")) { clipboard_set_text(sound_table_entry(song, shown_entry(song))); say("Copied the entry of " + song + "."); }
     if (ui_button(_x + 380, _y, 112, 22, "Copy effect")) { clipboard_set_text(sound_table_entry(effect, shown_entry(effect))); say("Copied the entry of " + effect + "."); }
     _y += 27;
     if (ui_button(_x, _y, 243, 22, "Undo changes to the song")) reset_entry(song);
     if (ui_button(_x + 249, _y, 243, 22, "Undo changes to the effect")) reset_entry(effect);
-    ui_text(_x, _y + 28, ui_fit(message, 492), message_colour);
+    ui_text(_x, _y + 28, message, message_colour, 492);
 }

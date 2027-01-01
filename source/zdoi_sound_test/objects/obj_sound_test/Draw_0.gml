@@ -12,7 +12,8 @@ if (_clicked != "")
 
 var _x = 520, _compare = false;
 var _state = global.spc_song == noone ? "Click a song and an effect to play them." : "Playing " + song + (spc_is_paused() ? " (paused)" : "");
-ui_text(_x, 10, _state);
+if (no_spc_files) _state = "No SPC files found. " + NO_SPC_HELP;
+ui_text(_x, 10, _state, no_spc_files ? #FF8080 : c_white, 410);
 if (ui_button(_x + 420, 10, 70, 20, spc_is_paused() ? "Resume" : "Pause"))
 {
     if (spc_is_paused()) sound_resume(song); else sound_pause(song);
