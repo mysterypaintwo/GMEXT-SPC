@@ -7,12 +7,13 @@ if (_clicked >= 0) play_effect(_clicked);
 var _x = 590, _y = 10;
 ui_text(_x, _y, "Play effects on channel", c_yellow);
 _y += 24;
-if (ui_button(_x, _y, 68, 28, "Own (0)", channel == SPC_SFX_OWN_CHANNEL)) channel = SPC_SFX_OWN_CHANNEL;
-if (ui_button(_x + 74, _y, 68, 28, "Free (9)", channel == SPC_SFX_FREE_CHANNEL)) channel = SPC_SFX_FREE_CHANNEL;
+if (ui_button(_x, _y, 62, 28, "Own (0)", channel == SPC_SFX_OWN_CHANNEL)) channel = SPC_SFX_OWN_CHANNEL;
+if (ui_button(_x + 66, _y, 68, 28, "Free (9)", channel == SPC_SFX_FREE_CHANNEL)) channel = SPC_SFX_FREE_CHANNEL;
+if (ui_button(_x + 138, _y, 76, 28, "Extra (E)", channel == SPC_SFX_EXTRA_CHANNEL)) channel = SPC_SFX_EXTRA_CHANNEL;
 for (var _i = 0; _i < SPC_CHANNELS; _i++)
-    if (ui_button(_x + 150 + _i * 50, _y, 44, 28, string(_i + 1), channel == _i)) channel = _i;
+    if (ui_button(_x + 222 + _i * 42, _y, 38, 28, string(_i + 1), channel == _i)) channel = _i;
 _y += 34;
-ui_text(_x, _y, "Effects that need several channels also take the ones after it.", c_ltgray);
+ui_text(_x, _y, "Effects that need several also take the ones after it. Extra: none of the song's.", c_ltgray);
 
 // ---- Channels ----
 _y += 34;
@@ -81,5 +82,5 @@ if (ui_button(_x + 642, _y, 28, 24, "+")) spc_set_buffers(spc_get_buffers() + 1)
 _y += 36;
 ui_text(_x, _y, "Less prepared: effects start sooner. More: no gaps if the game stutters.\nIt changes the next time playing starts after silence.", c_ltgray);
 _y += 54;
-ui_text(_x, _y, "Click a song or an effect.   Space: effect again   Arrows: other effects\n0-9: channel for effects   S: stop effects   M: stop song", c_ltgray);
+ui_text(_x, _y, "Click a song or an effect.   Space: effect again   Arrows: other effects\n0-9, E: channel for effects   S: stop effects   M: stop song", c_ltgray);
 if (message != "") ui_text(_x, _y + 44, message, #FF8080);

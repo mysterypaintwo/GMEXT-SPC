@@ -22,9 +22,10 @@ public:
 
     // The echo of effects comes out with the song, so it gets the song's gain. What
     // goes into it is multiplied by this, which keeps it in proportion to the effects.
-    // Within limits: a song that is faded out takes the echo with it.
+    // It is never made louder, though, as that would overflow the echo's 16 bits: a
+    // song that is turned down takes the echo with it, as on a real chip.
     double echo_correction() const {
-        return gain * 8 > effects_gain ? effects_gain / gain : 8;
+        return gain > effects_gain ? effects_gain / gain : 1;
     }
 
     // Adds the effects, if any, to the song. Without a song, `samples` is just the

@@ -19,8 +19,6 @@ const int kLeadIn = kSecond / 10;
 const double kGlide = 1.0 / 800; // of what is left to the new gain, per sample
 // Below this gain an effect is not worth taking a channel from the song.
 const double kUnheard = 1e-3;
-// More than this, unless its own gain is higher, would overload the echo.
-const double kMostEchoGain = 4;
 const int kRepeatFade = 64; // samples before it starts over, against clicks
 }
 
@@ -114,22 +112,23 @@ bool SfxMixer::new_note(Effect& effect, int voice) {
 }
 
 int SfxMixer::free_channel(const Effect& effect) const {
+    const int first = effect.channel == kExtraChannel ? 8 : 0, last = first + 7;
     int oldest = -1;
-    for (int c = 7; c >= 0; c--)
+    for (int c = last; c >= first; c--)
         for (const auto& e : effects) if (e->id == owners[c].id && e->fade < kFade) return c;
-    for (int c = 7; c >= 0; c--) {
+    for (int c = last; c >= first; c--) {
         // Not one of its own either, even if that is silent at the moment.
         if (std::find(effect.target, effect.target + 8, c) != effect.target + 8) continue;
         if (owners[c].id == 0) return c;
         if (oldest < 0 || owners[c].id < owners[oldest].id) oldest = c;
     }
-    return oldest < 0 ? 7 : oldest;
+    return oldest < 0 ? last : oldest;
 }
 
 // Newer effects win, and an older one can't take its channel back from them.
 void SfxMixer::claim(Effect& effect, int voice) {
     int& target = effect.target[voice];
-    if (effect.channel == kFreeChannel) {
+    if (effect.channel == kFreeChannel || effect.channel == kExtraChannel) {
         const bool lost = target >= 0 && owners[target].id != 0 && owners[target].id != effect.id;
         if (target < 0 || lost) target = free_channel(effect);
     }
@@ -176,8 +175,7 @@ void SfxMixer::tick(SDsp::Takeover& takeover, int dry[2]) {
         double gain = e.gain * e.fade / kFade * e.presence / kFade;
         if (left < kRepeatFade) gain = gain * double(left) / kRepeatFade;
         const bool turned_down = e.gain < kUnheard;
-        const double echo_gain = echo_scale == 1 ? gain
-            : std::min(gain * echo_scale, std::max(gain, kMostEchoGain));
+        const double echo_gain = gain * echo_scale;
         for (int v = 0; v < 8; v++) {
             const int* const amp = dsp.voice_output(v);
             const bool audible = amp[0] || amp[1];
@@ -204,7 +202,7 @@ void SfxMixer::tick(SDsp::Takeover& takeover, int dry[2]) {
             owner.silence = audible ? 0 : owner.silence + 1;
             if (owner.silence * e.pace > kHold) { owner = Owner(); continue; }
 
-            const uint8_t bit = uint8_t(1 << e.target[v]);
+            const uint16_t bit = uint16_t(1 << e.target[v]);
             takeover.taken |= bit;
             if (e.echo == EchoAsSong) takeover.follows |= bit;
             else if (e.echo == EchoOn) takeover.sends |= bit;

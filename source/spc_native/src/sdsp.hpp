@@ -55,11 +55,14 @@ public:
     // before each tick. A song's voice makes room for an effect's at once, and is
     // heard again from its next note on, as when a game's own sound program does
     // this. It keeps running meanwhile, so the song never loses its place.
+    // Channels 8 to 15 are extra ones that no SNES has. Each has the echo settings of
+    // the channel 8 below it, but leaves the song's voice there alone.
+    static constexpr int kTakeoverChannels = 16;
     struct Takeover {
-        uint8_t taken = 0, sends = 0;   // one bit per channel; sends: to the echo
-        uint8_t follows = 0;            // to the echo if the song's own voice is
-        int amp[8][2] = {};             // after the voice's own volume
-        int echo_amp[8][2] = {};        // the same for what goes to the echo
+        uint16_t taken = 0, sends = 0;  // one bit per channel; sends: to the echo
+        uint16_t follows = 0;           // to the echo if the song's own voice is
+        int amp[kTakeoverChannels][2] = {};         // after the voice's own volume
+        int echo_amp[kTakeoverChannels][2] = {};    // the same for what goes to the echo
     } takeover;
 
     // What a voice contributed to the last tick, before the main volume.
@@ -152,7 +155,7 @@ private:
                             const int send[2], int wet[2], int16_t back[2]);
     void run_song_echo(const int send[2], int part[2]);
     void run_user_echo(const int send[2], int part[2]);
-    bool add_effect(int channel, int amp[2], int song_send[2], int user_send[2]);
+    bool send_effect(int channel, int song_send[2], int user_send[2]);
     void record(int row, int left, int right);
     void mix(const int dry[2], const int song_send[2], const int user_send[2], int16_t out[2]);
 

@@ -429,7 +429,8 @@ extern "C" int spc_prepare(double seconds) {
 GM_EXPORT double __spc_native_sfx_play(const char* data, double size, double channel, double gain) {
     LOCK_PLAYER();
     if (!data || !(size > 0)) return 0;
-    const int first = channel == SfxMixer::kFreeChannel || (channel >= 0 && channel < 8) ? int(channel) : -1;
+    const bool known = channel == SfxMixer::kFreeChannel || channel == SfxMixer::kExtraChannel || (channel >= 0 && channel < 8);
+    const int first = known ? int(channel) : -1;
     return player.effects.play(reinterpret_cast<const uint8_t*>(data), size_t(size), first, gain);
 }
 

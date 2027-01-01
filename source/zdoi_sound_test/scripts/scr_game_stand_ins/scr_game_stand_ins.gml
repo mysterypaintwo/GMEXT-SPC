@@ -19,6 +19,7 @@ if (file_exists("game_table.txt"))
 
 // The volume settings the game has before the player changes them.
 global.music_vol = 0.7;
+global.sfx_cuts_bgm = false; // the game's SFX Cuts Off BGM option
 global.sfx_vol = 1;
 global.paused = false;
 

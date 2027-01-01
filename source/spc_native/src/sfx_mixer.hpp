@@ -20,6 +20,10 @@ public:
     // else the last channel that no effect is on, or that of the oldest effect if
     // there is none, much like A Link to the Past does.
     static constexpr int kFreeChannel = -2;
+    // At kExtraChannel it is the same with eight more channels that only effects play
+    // on, so that nothing is taken from the song. Each has the echo of the song's
+    // channel in its place, so an effect sounds the same on either.
+    static constexpr int kExtraChannel = -3;
     int play(const uint8_t* file, size_t size, int channel, double gain);
 
     // Settings of a single effect, also while it plays. Pitch and speed are factors
@@ -42,7 +46,8 @@ public:
     void stop(int id);                      // 0: all. Fades out within 8 ms
     bool playing(int id) const;
     bool active() const { return !effects.empty(); } // also while fading out
-    int on_channel(int channel) const { return owners[channel].id; } // 0 if none
+    // The effect on one of the song's channels, 0 to 7. 0 if there is none.
+    int on_channel(int channel) const { return owners[channel].id; }
 
     // Advances every effect by one sample. Writes the voices that take part in
     // the song's sound into `takeover` and adds the rest of their sound to `dry`.
@@ -50,7 +55,7 @@ public:
 
     // The chip of the newest effect. Null if none is playing.
     const SDsp* newest() const { return effects.empty() ? nullptr : &effects.back()->apu.dsp; }
-    // The effect's voice that is heard on a channel, if any.
+    // The effect's voice that is heard on one of the song's channels, if any.
     const SDsp* chip_on(int channel, int& voice) const;
 
 private:
@@ -88,6 +93,6 @@ private:
     void remove(int id);
 
     std::vector<std::unique_ptr<Effect>> effects; // oldest first
-    Owner owners[8];
+    Owner owners[SDsp::kTakeoverChannels]; // the song's channels, then the extra ones
     int last_id = 0;
 };

@@ -159,6 +159,44 @@ int main(int argc, char** argv) {
             CHECK(Meters().taken() == 0);
         }
 
+        // On extra channels it takes nothing from the song, which goes on as if it were
+        // alone. With the song muted, it sounds the same as on the song's channels.
+        start_song();
+        render_chunks(125);
+        std::vector<Meters> all_channels;
+        render_chunks(1); // the last effect's fading end is not part of this
+        for (int k = 0; k < 60; k++) { render_chunks(1); all_channels.emplace_back(); }
+        start_song();
+        render_chunks(125);
+        id = play(file, -3);
+        CHECK(id > 0);
+        render_chunks(1);
+        for (const Meters& expected : all_channels) {
+            render_chunks(1);
+            const Meters now;
+            CHECK(now.taken() == 0 && !memcmp(now.channel, expected.channel, sizeof now.channel));
+            CHECK(!memcmp(now.scope, expected.scope, sizeof now.scope[0] * 8));
+        }
+        __spc_native_sfx_stop(0);
+        render_chunks(1);
+        mute_song(true);
+        for (int mode = 0; mode < 4; mode++) {
+            Sound on_song, on_extra;
+            for (Sound* sound : { &on_song, &on_extra }) {
+                __spc_native_unload();
+                render_chunks(1);
+                start_song();
+                render_chunks(125);
+                id = play(file, sound == &on_song ? -2 : -3);
+                __spc_native_sfx_set(id, Echo, mode);
+                *sound = render_chunks(60);
+                __spc_native_sfx_stop(0);
+                render_chunks(1);
+            }
+            CHECK(rms(on_extra) > 1 && on_extra == on_song);
+        }
+        mute_song(false);
+
         // Pitch, speed and pan. Neutral values change nothing at all.
         __spc_native_unload();
         __spc_native_sfx_stop(0);
@@ -363,6 +401,23 @@ int main(int argc, char** argv) {
     __spc_native_sfx_stop(0);
     render_chunks(2);
     start_song();
+
+    // Effects on the song's channels and on extra ones don't get in each other's way.
+    // A ninth voice on the extra ones ends the oldest there, not one of the song's.
+    start_song();
+    render_chunks(20);
+    const double on_song = play(effect, 3);
+    for (int k = 0; k < 12; k++) play(effect, -3);
+    bool kept = false;
+    for (int k = 0; k < 60; k++) {
+        render_chunks(1);
+        const Meters now;
+        for (int c = 0; c < 8; c++) CHECK(now.effect[c] == 0 || now.effect[c] == float(on_song));
+        kept |= now.effect[3] == float(on_song);
+    }
+    CHECK(kept);
+    __spc_native_sfx_stop(0);
+    render_chunks(2);
 
     // Told to, they go to the echo only where the song does.
     for (int channel = 0; channel < 8; channel++) {

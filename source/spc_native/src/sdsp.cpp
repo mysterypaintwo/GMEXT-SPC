@@ -55,7 +55,7 @@ void SDsp::continue_from(const SDsp& other) {
     echo_level = echo_target = level;
     user = settings;
     takeover = effects;
-    waiting = effects.taken; // or the channels would never come back if the effects are over by now
+    waiting = uint8_t(effects.taken); // or the channels would never come back if the effects are over by now
     for (int i = 0; i < 8; i++) yielded[i] = effects.taken >> i & 1 ? kMuteSteps : 0;
     for (int i = 0; i < 8; i++) if (user.muted[i]) loudness_of[i] = 0;
     refresh_echo();
@@ -435,16 +435,15 @@ void SDsp::mix(const int dry[2], const int song_send[2], const int user_send[2],
 
 // The effect's voice goes through the song's echo; its direct sound is added
 // elsewhere. Returns whether it is sent to the echo.
-bool SDsp::add_effect(int channel, int amp[2], int song_send[2], int user_send[2]) {
-    const bool wants = (takeover.sends | (takeover.follows & regs[EON])) >> channel & 1;
-    const int setting = EchoChannel0 + channel;
+bool SDsp::send_effect(int channel, int song_send[2], int user_send[2]) {
+    const int voice = channel % 8;
+    const bool wants = takeover.sends >> channel & 1 || (takeover.follows >> channel & regs[EON] >> voice & 1);
+    const int setting = EchoChannel0 + voice;
     const bool sends = user.overridden[setting] ? user.value[setting] : wants;
     for (int ch = 0; ch < 2; ch++) {
-        const int effect = takeover.amp[channel][ch];
         const int echoed = takeover.echo_amp[channel][ch];
         if (wants) song_send[ch] = clamp16(song_send[ch] + echoed);
         if (sends) user_send[ch] = clamp16(user_send[ch] + echoed);
-        amp[ch] = clamp16(amp[ch] + effect); // for the meters
     }
     return sends;
 }
@@ -493,7 +492,10 @@ void SDsp::tick(int16_t out[2]) {
             dry[ch] = clamp16(dry[ch] + amp[ch]);
             if (sends) user_send[ch] = clamp16(user_send[ch] + amp[ch]);
         }
-        if (taken) sends = add_effect(i, amp, song_send, user_send);
+        if (taken) {
+            sends = send_effect(i, song_send, user_send);
+            for (int ch = 0; ch < 2; ch++) amp[ch] = clamp16(amp[ch] + takeover.amp[i][ch]); // for the meters
+        }
         Monitor::Channel& m = meters.channel[i];
         m.sends = sends;
         const int l = std::abs(amp[0]), r = std::abs(amp[1]);
@@ -507,6 +509,8 @@ void SDsp::tick(int16_t out[2]) {
     }
     envelope_counter = count_down(envelope_counter, envelope_steps);
     if (silent) return;
+    for (int i = 8; i < kTakeoverChannels; i++)
+        if (takeover.taken >> i & 1) send_effect(i, song_send, user_send);
     mix(dry, song_send, user_send, out);
     meter_pos++;
 }

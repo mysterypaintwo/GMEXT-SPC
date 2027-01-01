@@ -16,7 +16,7 @@ Android and HTML5 games can't list the files inside them. There the demo reads t
 
 ### The sound effects demo
 
-`source/spc_sfx_demo/SPC_SFX.yyp` is a separate project that plays sound effects on top of songs. Click a song, then an effect, and choose which channel effects play on. Channels that an effect has taken over are shown in orange. The sliders for pitch, speed and pan change the effect while it plays.
+`source/spc_sfx_demo/SPC_SFX.yyp` is a separate project that plays sound effects on top of songs. Click a song, then an effect, and choose which channel effects play on. Channels that an effect has taken over are shown in orange. With **Extra**, effects take none. The sliders for pitch, speed and pan change the effect while it plays.
 
 It expects songs in `source/spc_sfx_demo/datafiles/spc/<game>/music/` and effects in `source/spc_sfx_demo/datafiles/spc/<game>/sfx/`. The next section shows how to make them. Android and HTML5 games read the names from `spc_files.txt`.
 
@@ -107,6 +107,7 @@ spc_sfx_play(source, [channel = SPC_SFX_OWN_CHANNEL], [gain = 1], [pitch = 1], [
                                      // -> number of the effect, or 0 if it can't be played
                                      // channel: 0 to 7; effects that need several also take the ones after it
                                      // or SPC_SFX_FREE_CHANNEL: channels no other effect is on
+                                     // or SPC_SFX_EXTRA_CHANNEL: beside the song, which keeps all of its channels
                                      // delay, length, repeat_after: seconds, 0 = none
 spc_sfx_set_pitch(effect, pitch)     // 1/16 to 16: 2 = an octave higher, same speed. Setters -> false if the effect is over
 spc_sfx_set_pan(effect, pan)         // -1 to 1: moves it left or right of where it was made to be
@@ -180,6 +181,7 @@ spc_get_info(source)                 // -> { title, game, artist, dumper, commen
 | `SPC_SAMPLE_RATE` | 32000 | Samples per second the SNES produces. |
 | `SPC_SFX_OWN_CHANNEL` | -1 | For `spc_sfx_play()`: the channels the effect was made for. |
 | `SPC_SFX_FREE_CHANNEL` | -2 | For `spc_sfx_play()`: each voice takes the last channel that no other effect is on, or that of the oldest effect if there is none. Many effects of a game were made for the same channel, so use this to hear several at once. |
+| `SPC_SFX_EXTRA_CHANNEL` | -3 | For `spc_sfx_play()`: the same as `SPC_SFX_FREE_CHANNEL`, but on eight more channels that only effects have. The song is never cut off, which no real SNES can do. See [below](#effects-that-dont-interrupt-the-song). |
 | `SPC_SFX_ECHO_AS_MADE`, `SPC_SFX_ECHO_AS_SONG`, `SPC_SFX_ECHO_ON`, `SPC_SFX_ECHO_OFF` | 0 to 3 | For the echo of effects. See [below](#timing-and-echo-of-an-effect). |
 | `SPC_BUFFER_COUNT` | 6 | Where `spc_set_buffers()` starts out. Can be edited: more survives longer freezes, fewer reacts faster. See [Good to know](#good-to-know). |
 | `SPC_BUFFER_COUNT_MAX` | 16 | The most that `spc_set_buffers()` takes. |
@@ -223,7 +225,7 @@ spc_set_volume(0, 1000);
 | `spc_set_volume(percent, [fade_ms])`, `spc_get_volume()` | 0 to 100. `fade_ms` makes the change gradual. |
 | `spc_set_echo(percent)`, `spc_get_echo()` | Scales the echo, 0 to 100. Has no effect on songs that don't use the SNES's echo. |
 | `spc_set_gain(db)`, `spc_get_gain()` | -60 to +24 decibels. 0 leaves songs as they are. Peaks that would clip are limited. |
-| `spc_set_song_gain(gain)`, `spc_get_song_gain()` | Changes the gain that was given to `spc_play()`, while the song plays. Effects and their echo keep their loudness, until the song is nearly silent. For a fade, call it every step. |
+| `spc_set_song_gain(gain)`, `spc_get_song_gain()` | Changes the gain that was given to `spc_play()`, while the song plays. Effects keep their loudness, but their echo gets quieter with the song. For a fade, call it every step. |
 | `spc_set_normalize(enabled, [target_lufs])`, `spc_get_normalize()` | Plays all songs equally loud. The target is -40 to -8 LUFS, and -18 by default. |
 | `spc_get_normalize_gain()` | The decibels that normalizing gives the current song. |
 | `spc_restore_song()` | Undoes every change to how the song sounds: echo settings, channel echo, muted channels, `spc_set_echo()` and `spc_set_gain()`. Volume, normalizing, the gain given to `spc_play()` and the position stay as they are. |
@@ -262,11 +264,26 @@ An effect whose gain is 0 plays on without taking a channel from the song.
 | `spc_set_buffers(count)`, `spc_get_buffers()` | How much sound is prepared in advance where GameMaker plays it, in steps of 16 ms. It changes nothing where the extension [plays the sound itself](#good-to-know). It decides how soon an effect is heard: with the usual 6, about 0.1 seconds after the call. The sound effects demo uses 4. It changes the next time playing starts after silence. |
 
 - **The song keeps its place.** It continues unheard on the channels an effect has taken, and is heard there again from its next note on, not in the middle of one.
+- **The echo is as limited as on a real SNES.** Songs and effects share its 16 bits, and too many loud effects overflow it, which cracks. Lower the gain of the effects if that happens.
 - **Effects can come from any game,** not just the one the song is from. They use the song's echo, if they were made to be echoed.
 - **Up to eight at once.** Where two want the same channel, the newer one gets it. A ninth effect ends the oldest.
 - **Keep a channel free** for effects with `spc_set_channel_mute()`: muting silences only the song.
 - **Volume and `spc_set_gain()` apply to effects too.** The gain given to `spc_play()` and normalizing don't, so effects are equally loud over every song.
 - **`spc_stop()` and `spc_play()` let effects finish.** While one is playing, the old song stops about 0.1 seconds late. `spc_pause()` pauses effects as well.
+
+#### Effects that don't interrupt the song
+
+A song and its effects share eight channels on a real SNES, so every effect silences some of the song's notes. With `SPC_SFX_EXTRA_CHANNEL` effects play on eight channels of their own instead:
+
+```gml
+spc_sfx_play(jump, SPC_SFX_EXTRA_CHANNEL);
+```
+
+- Apart from that, an effect sounds the same as with `SPC_SFX_FREE_CHANNEL`. It uses the song's echo, and with `SPC_SFX_ECHO_AS_SONG` each extra channel does what the song's channel in its place does.
+- When more than eight voices play there, the oldest effect loses its channel.
+- You choose this for each effect, so both kinds can play at once.
+- `spc_get_channel_state()` describes the song's channels only, so these effects don't show up there.
+- More is heard at once, so the limiter is more likely to turn loud moments down.
 
 ### Starting later in a song
 
